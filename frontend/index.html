@@ -83,12 +83,16 @@
     </div>
   </div>
     <script>
-    let userAddr, bridgeAddr, decimals = 18;
+    const DEFAULT_BRIDGE_ADDR = "0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8";
+    const DEFAULT_DAI_POOL = ""; // Вписать 0x-адрес пула PKOIN22/DAI после создания на Uniswap V3
+    let userAddr, bridgeAddr = DEFAULT_BRIDGE_ADDR, decimals = 18;
     const eth = () => window.ethereum;
 
-    window.onload = () => {
-      const s = localStorage.getItem("pkoin22_addr");
-      if (s) { document.getElementById("contractAddr").value = s; bridgeAddr = s; } loadBridgeStats();
+        window.onload = () => {
+      const s = localStorage.getItem("pkoin22_addr") || DEFAULT_BRIDGE_ADDR;
+      if (s) { document.getElementById("contractAddr").value = s; bridgeAddr = s; }
+      loadBridgeStats();
+      loadDaiPoolStats();
     };
 
     function isValidAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a); }
