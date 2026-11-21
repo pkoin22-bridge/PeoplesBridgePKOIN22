@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+oracle/config.env
+oracle/venv/
+oracle/__pycache__/
+cache/
+broadcast/
+out/

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Народный Мост PKOIN22</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#ef4444; --ok:#22c55e; }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 32px 16px; }
+    .container { width: 100%; max-width: 500px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .badge { font-size: 12px; background: #334155; padding: 4px 10px; border-radius: 999px; color: #38bdf8; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
+    button.sec { background: #334155; font-size: 13px; padding: 10px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { flex: 1; text-align: center; padding: 10px; border-radius: 10px; background: #0f172a; cursor: pointer; border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+    .tab.active { background: #334155; color: var(--text); }
+    .label { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: block; }
+    .mono { background: #0f172a; border: 1px dashed #475569; padding: 12px; border-radius: 10px; font-family: monospace; font-size: 13px; word-break: break-all; color: #38bdf8; margin-bottom: 10px; }
+    .status { font-size: 13px; margin-top: 12px; color: #cbd5e1; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div><b>Народный Мост PKOIN22</b><div style="font-size:12px;color:var(--muted);">Кворум 22% (22–55 нод)</div></div>
+      <span class="badge" id="netBadge">Не подключено</span>
+    </div>
+
+    <div class="card">
+      <label class="label">Адрес контракта PeopleBridgePKOIN22</label>
+      <div class="row">
+        <input id="contractAddr" placeholder="0x..." />
+        <button class="sec" style="width:auto;" onclick="saveContract()">OK</button>
+      </div>
+      <button id="connectBtn" onclick="connectWallet()">Подключите ваш Wallet</button>
+      <div id="walletInfo" class="status hidden"></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tabIn" onclick="switchTab('in')">Bastyon -&gt; Optimism</div>
+      <div class="tab" id="tabOut" onclick="switchTab('out')">Optimism -&gt; Bastyon</div>
+    </div>
+
+    <div class="card" id="panelIn">
+      <label class="label">1. Мультисиг-адрес моста в Bastyon</label>
+      <input id="lockAddr" placeholder="P-адрес хранилища..." style="margin-bottom:12px;" />
+      <label class="label">2. Код получателя для транзакции в сети Bastyon</label>
+      <div class="mono" id="opReturnBox">Подключите кошелёк...</div>
+      <button class="sec" onclick="copyPayload()">Скопировать код получателя</button>
+    </div>
+
+    <div class="card hidden" id="panelOut">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;">
+        <span style="color:var(--muted);">Баланс:</span>
+        <span id="wpkoinBalance" style="font-weight:700;">0.0 PKOIN22</span>
+      </div>
+      <label class="label">Сумма PKOIN22</label>
+      <input id="burnAmount" type="number" step="0.0001" placeholder="100" style="margin-bottom:12px;" />
+      <label class="label">Адрес получателя в Bastyon (P или Z)</label>
+      <input id="bastyonDest" placeholder="PGdCA2QDKKdNLgBupMwM8wJ61wDs7PX2nQ" style="margin-bottom:14px;" />
+      <button onclick="burnAndRelease()">Сжечь PKOIN22 и вывести PKOIN</button>
+      <div id="txStatus" class="status"></div>
+    </div>
+  </div>
+    <script>
+    let userAddr, bridgeAddr, decimals = 18;
+    const eth = () => window.ethereum;
+
+    window.onload = () => {
+      const s = localStorage.getItem("pkoin22_addr");
+      if (s) { document.getElementById("contractAddr").value = s; bridgeAddr = s; }
+    };
+
+    function isValidAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a); }
+
+    function saveContract() {
+      const a = document.getElementById("contractAddr").value.trim();
+      if (!isValidAddr(a)) return alert("Некорректный EVM-адрес");
+      localStorage.setItem("pkoin22_addr", a);
+      bridgeAddr = a;
+      if (userAddr) refreshBalance();
+      alert("Адрес контракта сохранён");
+    }
+
+    function switchTab(d) {
+      document.getElementById("tabIn").classList.toggle("active", d === "in");
+      document.getElementById("tabOut").classList.toggle("active", d === "out");
+      document.getElementById("panelIn").classList.toggle("hidden", d !== "in");
+      document.getElementById("panelOut").classList.toggle("hidden", d !== "out");
+    }
+
+    async function connectWallet() {
+      if (!eth()) return alert("Кошелёк не найден. Разблокируйте Brave Wallet или расширение.");
+      try {
+        const accounts = await eth().request({ method: "eth_requestAccounts" });
+        userAddr = accounts[0];
+                const targetChainHex = "0xaa37dc";
+        try {
+          await eth().request({ method: "wallet_switchEthereumChain", params: [{ chainId: targetChainHex }] });
+        } catch (swErr) {
+          if (swErr.code === 4902) {
+            await eth().request({
+              method: "wallet_addEthereumChain",
+              params: [{
+                chainId: targetChainHex,
+                chainName: "OP Sepolia",
+                nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+                rpcUrls: ["https://sepolia.optimism.io"],
+                blockExplorerUrls: ["https://sepolia-optimism.etherscan.io"]
+              }]
+            });
+          }
+        }
+        const chainHex = await eth().request({ method: "eth_chainId" });
+        const chainId = parseInt(chainHex, 16);
+        document.getElementById("netBadge").textContent =
+          chainId === 10 ? "OP Mainnet" : (chainId === 11155420 ? "OP Sepolia" : "Chain ID: " + chainId);
+        document.getElementById("walletInfo").classList.remove("hidden");
+        document.getElementById("walletInfo").textContent = "Адрес: " + userAddr;
+        document.getElementById("opReturnBox").textContent = "504b3232" + userAddr.slice(2).toLowerCase();
+        await refreshBalance();
+      } catch (e) {
+        alert("Ошибка подключения: " + (e.message || e));
+      }
+    }
+
+    async function refreshBalance() {
+      if (!bridgeAddr || !userAddr || !isValidAddr(bridgeAddr)) return;
+      try {
+        // balanceOf(address) selector: 0x70a08231
+        const data = "0x70a08231" + userAddr.slice(2).toLowerCase().padStart(64, "0");
+        const res = await eth().request({ method: "eth_call", params: [{ to: bridgeAddr, data }, "latest"] });
+        const raw = BigInt(res || "0x0");
+        const whole = raw / (10n ** 18n);
+        const frac = (raw % (10n ** 18n)).toString().padStart(18, "0").slice(0, 4);
+        document.getElementById("wpkoinBalance").textContent = whole + "." + frac + " PKOIN22";
+      } catch (e) { console.error(e); }
+    }
+
+    function copyPayload() {
+      const t = document.getElementById("opReturnBox").textContent;
+      if (!t.startsWith("504b3232")) return alert("Сначала подключите кошелёк");
+      navigator.clipboard.writeText(t);
+      alert("Скопировано!");
+    }
+
+    function encodeBurnAndRelease(amountStr, bastyonAddr) {
+      const [intPart, fracPart = ""] = amountStr.split(".");
+      const paddedFrac = (fracPart + "0".repeat(18)).slice(0, 18);
+      const amountWei = BigInt(intPart || "0") * (10n ** 18n) + BigInt(paddedFrac);
+      const amountHex = amountWei.toString(16).padStart(64, "0");
+      const offsetHex = (64).toString(16).padStart(64, "0");
+      const bytes = new TextEncoder().encode(bastyonAddr);
+      const lenHex = bytes.length.toString(16).padStart(64, "0");
+      let strHex = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+      strHex = strHex.padEnd(Math.ceil(strHex.length / 64) * 64, "0");
+      // burnAndRelease(uint256,string) selector: 0xb15f700c
+      return "0xb15f700c" + amountHex + offsetHex + lenHex + strHex;
+    }
+
+    async function burnAndRelease() {
+      const st = document.getElementById("txStatus");
+      if (!bridgeAddr || !userAddr) return alert("Укажите контракт и подключите кошелёк");
+      const amt = document.getElementById("burnAmount").value.trim();
+      const dst = document.getElementById("bastyonDest").value.trim();
+      if (!amt || Number(amt) <= 0) return alert("Введите сумму");
+      if (!dst.startsWith("P") && !dst.startsWith("Z")) return alert("Адрес должен начинаться на P или Z");
+      try {
+        st.textContent = "Подтвердите в кошельке...";
+        const data = encodeBurnAndRelease(amt, dst);
+        const txHash = await eth().request({
+          method: "eth_sendTransaction",
+          params: [{ from: userAddr, to: bridgeAddr, data }]
+        });
+        st.textContent = "Отправлено! Tx: " + txHash;
+      } catch (e) { st.textContent = "Ошибка: " + (e.message || e); }
+    }
+  </script>
+</body>
+</html>

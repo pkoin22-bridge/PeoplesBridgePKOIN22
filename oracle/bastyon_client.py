@@ -1,0 +1,175 @@
+import hashlib
+import os
+import requests
+from web3 import Web3
+
+BRIDGE_MAGIC_HEX = "504b3232"  # ASCII "PK22"
+
+def double_sha256(data: bytes) -> bytes:
+    return hashlib.sha256(hashlib.sha256(data).digest()).digest()
+
+def txid_be_to_le(txid_hex_be: str) -> bytes:
+    return bytes.fromhex(txid_hex_be)[::-1]
+
+def make_leaf(txid_le: bytes, recipient_evm: str, amount_wei: int) -> bytes:
+    addr_bytes = bytes.fromhex(Web3.to_checksum_address(recipient_evm)[2:])
+    packed = txid_le + addr_bytes + amount_wei.to_bytes(32, "big")
+    return double_sha256(packed)
+
+def build_merkle_tree(leaves: list[bytes]) -> tuple[bytes, list[list[bytes]]]:
+    if not leaves:
+        return b"\x00" * 32, []
+
+    proofs = [[] for _ in range(len(leaves))]
+    indices = list(range(len(leaves)))
+    level = leaves[:]
+
+    while len(level) > 1:
+        if len(level) % 2 == 1:
+            level.append(level[-1])
+
+        next_level = []
+        for i in range(0, len(level), 2):
+            left, right = level[i], level[i + 1]
+            next_level.append(double_sha256(left + right))
+
+            for leaf_idx, pos in enumerate(indices):
+                if pos == i:
+                    proofs[leaf_idx].append(right)
+                elif pos == i + 1:
+                    proofs[leaf_idx].append(left)
+
+        indices = [pos // 2 for pos in indices]
+        level = next_level
+
+    return level[0], proofs
+
+class BastyonRPC:
+    def __init__(self, url: str, user: str = "", password: str = "", cookie_path: str = ""):
+        self.url = url
+        self.user = user
+        self.password = password
+        self.cookie_path = cookie_path
+
+    def _get_auth(self) -> tuple[str, str]:
+        if self.cookie_path and os.path.exists(self.cookie_path):
+            with open(self.cookie_path, "r", encoding="utf-8") as f:
+                raw = f.read().strip()
+                if ":" in raw:
+                    u, p = raw.split(":", 1)
+                    return u, p
+        return self.user, self.password
+
+    def call(self, method: str, params: list = None):
+        payload = {"jsonrpc": "1.0", "id": "pk22", "method": method, "params": params or []}
+        r = requests.post(self.url, json=payload, auth=self._get_auth(), timeout=15)
+        r.raise_for_status()
+        data = r.json()
+        if data.get("error"):
+            raise RuntimeError(f"Bastyon RPC [{method}] error: {data['error']}")
+        return data["result"]
+
+    def extract_deposits(self, block_height: int, lock_address: str) -> list[dict]:
+        bhash = self.call("getblockhash", [block_height])
+        block = self.call("getblock", [bhash, 2])
+        deposits = []
+
+        for tx in block.get("tx", []):
+            if tx.get("coinbase") or tx.get("coinstake"):
+                continue
+
+            amount_satoshi = 0
+            recipient_evm = None
+
+            for vout in tx.get("vout", []):
+                spk = vout.get("scriptPubKey", {})
+                addrs = spk.get("addresses", [])
+                if lock_address in addrs:
+                    amount_satoshi += int(round(float(vout["value"]) * 10**8))
+
+                asm = spk.get("asm", "")
+                if asm.startswith("OP_RETURN "):
+                    parts = asm.split(" ")
+                    if len(parts) >= 2:
+                        hex_payload = parts[1].lower()
+                        if hex_payload.startswith(BRIDGE_MAGIC_HEX) and len(hex_payload) == 48:
+                            candidate = "0x" + hex_payload[8:]
+                            if Web3.is_address(candidate):
+                                recipient_evm = Web3.to_checksum_address(candidate)
+
+            if amount_satoshi > 0 and recipient_evm:
+                deposits.append({
+                    "txid_be": tx["txid"],
+                    "txid_le": txid_be_to_le(tx["txid"]),
+                    "recipient": recipient_evm,
+                    "amount_wei": amount_satoshi * 10**10,
+                })
+
+        return deposits
+
+    def build_and_sign_release_tx(
+        self,
+        nonce: int,
+        to_address: str,
+        amount_pkoin: float,
+        vault_address: str,
+        redeem_script_hex: str,
+        oracle_wif_key: str,
+        network_fee_pkoin: float = 0.001
+    ) -> dict:
+        """
+        Детерминированная сборка и частичная мультисиг-подпись вывода PKOIN из сейфа.
+        Все оракулы выбирают одинаковые UTXO (сортировка по txid, vout),
+        поэтому получают идентичный сырой hex транзакции для объединения подписей.
+        """
+        utxos = self.call("listunspent", [6, 9999999, [vault_address]])
+        utxos.sort(key=lambda u: (u["txid"], u["vout"]))
+
+        target_sat = int(round(amount_pkoin * 10**8))
+        fee_sat = int(round(network_fee_pkoin * 10**8))
+        net_send_sat = target_sat - fee_sat
+        if net_send_sat <= 0:
+            raise ValueError(f"Сумма вывода {amount_pkoin} меньше комиссии сети {network_fee_pkoin}")
+
+        selected = []
+        total_in_sat = 0
+        for u in utxos:
+            selected.append(u)
+            total_in_sat += int(round(float(u["amount"]) * 10**8))
+            if total_in_sat >= target_sat:
+                break
+
+        if total_in_sat < target_sat:
+            raise RuntimeError(f"Недостаточно средств в сейфе {vault_address}: есть {total_in_sat/1e8}, нужно {amount_pkoin}")
+
+        inputs = [{"txid": u["txid"], "vout": u["vout"]} for u in selected]
+        outputs = [{to_address: round(net_send_sat / 10**8, 8)}]
+
+        change_sat = total_in_sat - target_sat
+        if change_sat > 546:  # выше порога пыли (dust)
+            outputs.append({vault_address: round(change_sat / 10**8, 8)})
+
+        # Добавляем OP_RETURN с nonce вывода для защиты от повторов (replay protection)
+        nonce_hex = f"504b3232{nonce:016x}"
+        outputs.append({"data": nonce_hex})
+
+        raw_tx = self.call("createrawtransaction", [inputs, outputs])
+
+        prevtxs = [
+            {
+                "txid": u["txid"],
+                "vout": u["vout"],
+                "scriptPubKey": u["scriptPubKey"],
+                "redeemScript": redeem_script_hex,
+                "amount": u["amount"],
+            }
+            for u in selected
+        ]
+
+        signed = self.call("signrawtransactionwithkey", [raw_tx, [oracle_wif_key], prevtxs])
+        return {
+            "nonce": nonce,
+            "raw_tx": raw_tx,
+            "signed_hex": signed["hex"],
+            "complete": signed["complete"],
+        }
