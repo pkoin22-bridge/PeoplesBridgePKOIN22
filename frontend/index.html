@@ -43,17 +43,27 @@
       <div id="walletInfo" class="status hidden"></div>
     </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
       <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
-        <div style="font-size:11px; color:#94a3b8;">Активных нод в контракте</div>
-        <div id="activeNodesCount" style="font-size:18px; font-weight:700; color:#22c55e; margin-top:4px;">— / 22 min</div>
+        <div style="font-size:11px; color:#94a3b8;">Активных нод</div>
+        <div id="activeNodesCount" style="font-size:15px; font-weight:700; color:#22c55e; margin-top:4px;">— / 22</div>
+        <div style="font-size:10px; color:#64748b; margin-top:2px;">Сейф: 0xB79f...375D</div>
       </div>
       <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
-        <div style="font-size:11px; color:#94a3b8;">Пул PKOIN22 / DAI (30%)</div>
-        <div id="daiPoolStatus" style="font-size:13px; font-weight:600; color:#38bdf8; margin-top:6px;">
-          <a id="daiPoolLink" href="https://uniswap.org" target="_blank" style="color:#38bdf8; text-decoration:none;">Uniswap V3 &nearr;</a>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; color:#94a3b8;">PKOIN22 / ETH (70%)</span>
+          <a id="ethPoolLink" href="https://uniswap.org" target="_blank" style="font-size:10px; color:#38bdf8; text-decoration:none;">DEX &nearr;</a>
         </div>
-        <div style="font-size:10px; color:#64748b; margin-top:2px;">Сейф: 0xB79f...375D</div>
+        <div id="ethPoolPrice" style="font-size:14px; font-weight:700; color:#f8fafc; margin-top:4px;">Ожидает пул</div>
+        <div id="ethPoolLiq" style="font-size:10px; color:#64748b; margin-top:2px; cursor:pointer;" onclick="setPool('eth')" title="Указать адрес пула PKOIN22 / ETH">задать адрес &#9998;</div>
+      </div>
+      <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; color:#94a3b8;">PKOIN22 / DAI (30%)</span>
+          <a id="daiPoolLink" href="https://uniswap.org" target="_blank" style="font-size:10px; color:#38bdf8; text-decoration:none;">DEX &nearr;</a>
+        </div>
+        <div id="daiPoolPrice" style="font-size:14px; font-weight:700; color:#f8fafc; margin-top:4px;">Ожидает пул</div>
+        <div id="daiPoolLiq" style="font-size:10px; color:#64748b; margin-top:2px; cursor:pointer;" onclick="setPool('dai')" title="Указать адрес пула PKOIN22 / DAI">задать адрес &#9998;</div>
       </div>
     </div>
     <div class="tabs">
@@ -84,7 +94,8 @@
   </div>
     <script>
     const DEFAULT_BRIDGE_ADDR = "0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8";
-    const DEFAULT_DAI_POOL = ""; // Вписать 0x-адрес пула PKOIN22/DAI после создания на Uniswap V3
+    const DEFAULT_ETH_POOL = ""; // Вписать 0x-адрес пула PKOIN22/ETH после создания на Uniswap V3
+    const DEFAULT_DAI_POOL = ""; // Вписать 0x-адрес пула PKOIN22/DAI после создания на Uniswap V3 // Вписать 0x-адрес пула PKOIN22/DAI после создания на Uniswap V3
     let userAddr, bridgeAddr = DEFAULT_BRIDGE_ADDR, decimals = 18;
     const eth = () => window.ethereum;
 
@@ -92,7 +103,7 @@
       const s = localStorage.getItem("pkoin22_addr") || DEFAULT_BRIDGE_ADDR;
       if (s) { document.getElementById("contractAddr").value = s; bridgeAddr = s; }
       loadBridgeStats();
-      loadDaiPoolStats();
+      loadAllPools();
     };
 
     function isValidAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a); }
@@ -173,6 +184,66 @@
           if (el) el.textContent = cnt + " (кворум: " + Math.min(55, Math.max(22, Math.floor(cnt * 0.22))) + ")";
         }
       } catch (e) { console.error("Stats error:", e); }
+    }
+
+    async function rpcCall(to, data) {
+      const callData = { to, data };
+      if (eth()) return await eth().request({ method: "eth_call", params: [callData, "latest"] });
+      const r = await fetch("https://optimism.io", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [callData, "latest"] })
+      });
+      const j = await r.json();
+      return j.result;
+    }
+
+    function setPool(kind) {
+      const isEth = kind === "eth";
+      const key = isEth ? "pkoin22_eth_pool" : "pkoin22_dai_pool";
+      const label = isEth ? "PKOIN22 / ETH" : "PKOIN22 / DAI";
+      const cur = localStorage.getItem(key) || "";
+      const inp = prompt("Введите адрес пула " + label + " на Uniswap V3 (0x...):", cur);
+      if (inp === null) return;
+      const a = inp.trim();
+      if (a === "") {
+        localStorage.removeItem(key);
+        document.getElementById(kind + "PoolPrice").textContent = "Ожидает пул";
+        document.getElementById(kind + "PoolLiq").innerHTML = "задать адрес &#9998;";
+        return;
+      }
+      if (!isValidAddr(a)) return alert("Некорректный адрес пула");
+      localStorage.setItem(key, a);
+      loadAllPools();
+    }
+
+    async function loadSinglePool(kind, poolAddr, unit) {
+      if (!poolAddr || !isValidAddr(poolAddr)) return;
+      document.getElementById(kind + "PoolLink").href = "https://uniswap.org/" + poolAddr;
+      try {
+        const [slot0Res, liqRes] = await Promise.all([
+          rpcCall(poolAddr, "0x3850c7bd"),
+          rpcCall(poolAddr, "0x1a686502")
+        ]);
+        if (slot0Res && slot0Res.length >= 66) {
+          const sqrtPriceX96 = BigInt("0x" + slot0Res.slice(2, 66));
+          const num = Number(sqrtPriceX96) / (2 ** 96);
+          const rawPrice = num * num;
+          const price = rawPrice > 0 ? (rawPrice < 0.0001 ? rawPrice.toExponential(2) : rawPrice.toFixed(4)) : "0.0000";
+          document.getElementById(kind + "PoolPrice").textContent = price + " " + unit;
+        }
+        if (liqRes && liqRes !== "0x") {
+          const liq = BigInt(liqRes);
+          document.getElementById(kind + "PoolLiq").innerHTML = "Ликв.: " + (liq / 10n**15n) + "e15 &#9998;";
+        }
+      } catch (e) { console.error("Pool stats error:", e); }
+    }
+
+    async function loadAllPools() {
+      await Promise.all([
+        loadSinglePool("eth", localStorage.getItem("pkoin22_eth_pool") || DEFAULT_ETH_POOL, "ETH"),
+        loadSinglePool("dai", localStorage.getItem("pkoin22_dai_pool") || DEFAULT_DAI_POOL, "DAI")
+      ]);
     }
 
     async function refreshBalance() {
