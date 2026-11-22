@@ -115,7 +115,7 @@
     const I18N = {
       ru: {
         title: "Народный Мост PKOIN22", subtitle: "Кворум 22% (22–55 нод)", notConnected: "Не подключено",
-        contractPh: "Адрес контракта PeopleBridgePKOIN22 (0x...)", btnConnect: "Подключите ваш Wallet", btnCopyAddr: "Копировать",
+        contractPh: "Адрес контракта PeopleBridgePKOIN22 (0x...)", btnConnect: "Подключите ваш Wallet", btnConnected: "Wallet подключен ✓", btnCopyAddr: "Копировать",
         activeNodes: "Активных нод", vault: "Сейф: 0xB79f...375D", waitPool: "Ожидает пул",
         setAddr: "задать адрес &#9998;", liqPrefix: "Ликв.: ", quorumPrefix: "кворум: ",
         lblMultisig: "1. Мультисиг-адрес моста в Bastyon:", multisigVal: "P-адрес хранилища (уточняется после сбора 22 нод)",
@@ -131,7 +131,7 @@
       },
       en: {
         title: "People's Bridge PKOIN22", subtitle: "22% Quorum (22–55 nodes)", notConnected: "Not connected",
-        contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet", btnCopyAddr: "Copy",
+        contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet", btnConnected: "Wallet connected ✓", btnCopyAddr: "Copy",
         activeNodes: "Active nodes", vault: "Vault: 0xB79f...375D", waitPool: "Awaiting pool",
         setAddr: "set address &#9998;", liqPrefix: "Liq.: ", quorumPrefix: "quorum: ",
         lblMultisig: "1. Bridge Multisig Address on Bastyon:", multisigVal: "Vault P-address (finalized after 22 nodes join)",
@@ -158,7 +158,7 @@
       document.getElementById("t_subtitle").textContent = t("subtitle");
       if (!userAddr) document.getElementById("netBadge").textContent = t("notConnected");
       document.getElementById("contractAddr").placeholder = t("contractPh");
-      document.getElementById("t_btnConnect").textContent = t("btnConnect");
+      document.getElementById("t_btnConnect").textContent = userAddr ? t("btnConnected") : t("btnConnect");
       document.getElementById("t_btnCopyAddr").textContent = t("btnCopyAddr");
       document.getElementById("t_activeNodesLbl").textContent = t("activeNodes");
       document.getElementById("t_vaultLbl").textContent = t("vault");
@@ -167,6 +167,9 @@
       document.getElementById("t_lblPayload").textContent = t("lblPayload");
       if (!userAddr) document.getElementById("opReturnBox").textContent = t("connectFirst");
       else document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
+        const cBtn = document.getElementById("t_btnConnect");
+        cBtn.textContent = t("btnConnected");
+        cBtn.style.background = "#15803d";
       document.getElementById("t_btnCopy").textContent = t("btnCopy");
       const balText = document.getElementById("wpkoinBalance").textContent;
       document.getElementById("t_lblBal").innerHTML = t("lblBal") + '<b id="wpkoinBalance">' + balText + '</b>';
