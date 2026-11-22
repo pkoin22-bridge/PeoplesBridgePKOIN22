@@ -42,8 +42,8 @@
 
     <div class="card">
       <div class="row">
-        <input id="contractAddr" placeholder="Адрес контракта PeopleBridgePKOIN22 (0x...)" />
-        <button class="sec" style="width:90px;" onclick="saveContract()">OK</button>
+        <input id="contractAddr" onchange="saveContract()" placeholder="Адрес контракта PeopleBridgePKOIN22 (0x...)" />
+        <button class="sec" id="t_btnCopyAddr" style="width:120px;" onclick="copyContract()">Копировать</button>
       </div>
       <button id="t_btnConnect" onclick="connectWallet()">Подключите ваш Wallet</button>
       <div id="walletInfo" class="status hidden"></div>
@@ -111,7 +111,7 @@
     const I18N = {
       ru: {
         title: "Народный Мост PKOIN22", subtitle: "Кворум 22% (22–55 нод)", notConnected: "Не подключено",
-        contractPh: "Адрес контракта PeopleBridgePKOIN22 (0x...)", btnConnect: "Подключите ваш Wallet",
+        contractPh: "Адрес контракта PeopleBridgePKOIN22 (0x...)", btnConnect: "Подключите ваш Wallet", btnCopyAddr: "Копировать",
         activeNodes: "Активных нод", vault: "Сейф: 0xB79f...375D", waitPool: "Ожидает пул",
         setAddr: "задать адрес &#9998;", liqPrefix: "Ликв.: ", quorumPrefix: "кворум: ",
         lblMultisig: "1. Мультисиг-адрес моста в Bastyon:", multisigVal: "P-адрес хранилища (уточняется после сбора 22 нод)",
@@ -127,7 +127,7 @@
       },
       en: {
         title: "People's Bridge PKOIN22", subtitle: "22% Quorum (22–55 nodes)", notConnected: "Not connected",
-        contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet",
+        contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet", btnCopyAddr: "Copy",
         activeNodes: "Active nodes", vault: "Vault: 0xB79f...375D", waitPool: "Awaiting pool",
         setAddr: "set address &#9998;", liqPrefix: "Liq.: ", quorumPrefix: "quorum: ",
         lblMultisig: "1. Bridge Multisig Address on Bastyon:", multisigVal: "Vault P-address (finalized after 22 nodes join)",
@@ -155,6 +155,7 @@
       if (!userAddr) document.getElementById("netBadge").textContent = t("notConnected");
       document.getElementById("contractAddr").placeholder = t("contractPh");
       document.getElementById("t_btnConnect").textContent = t("btnConnect");
+      document.getElementById("t_btnCopyAddr").textContent = t("btnCopyAddr");
       document.getElementById("t_activeNodesLbl").textContent = t("activeNodes");
       document.getElementById("t_vaultLbl").textContent = t("vault");
       document.getElementById("t_lblMultisig").textContent = t("lblMultisig");
@@ -189,6 +190,13 @@
     };
 
     function isValidAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a); }
+
+    function copyContract() {
+      const a = document.getElementById("contractAddr").value.trim();
+      if (!isValidAddr(a)) return alert(t("alertBadAddr"));
+      navigator.clipboard.writeText(a);
+      alert(t("alertCopied"));
+    }
 
     function saveContract() {
       const a = document.getElementById("contractAddr").value.trim();
