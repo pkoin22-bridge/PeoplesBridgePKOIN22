@@ -168,8 +168,22 @@
       if (!userAddr) document.getElementById("opReturnBox").textContent = t("connectFirst");
       else document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
         const cBtn = document.getElementById("t_btnConnect");
-        cBtn.textContent = t("btnConnected");
-        cBtn.style.background = "#15803d";
+        if (isValidAddr(userAddr)) {
+          cBtn.textContent = t("btnConnected");
+          cBtn.style.background = "#15803d";
+        }
+        if (eth() && eth().on) {
+          eth().on("accountsChanged", (accs) => {
+            if (!accs || accs.length === 0) {
+              userAddr = Array.isArray(accounts) ? accounts.at(0) : accounts;
+              cBtn.textContent = t("btnConnect");
+              cBtn.style.background = "var(--accent)";
+              document.getElementById("netBadge").textContent = t("notConnected");
+              document.getElementById("walletInfo").classList.add("hidden");
+              document.getElementById("opReturnBox").textContent = t("connectFirst");
+            }
+          });
+        }
       document.getElementById("t_btnCopy").textContent = t("btnCopy");
       const balText = document.getElementById("wpkoinBalance").textContent;
       document.getElementById("t_lblBal").innerHTML = t("lblBal") + '<b id="wpkoinBalance">' + balText + '</b>';
@@ -189,6 +203,9 @@
 
     function toggleLang() { applyLang(currentLang === "ru" ? "en" : "ru"); }
     window.onload = () => {
+      userAddr = null;
+      const initBtn = document.getElementById("t_btnConnect");
+      if (initBtn) initBtn.style.background = "var(--accent)";
       const savedLang = localStorage.getItem("pkoin22_lang");
       const sysLang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
       const s = DEFAULT_BRIDGE_ADDR;
@@ -235,7 +252,7 @@
       if (!eth()) return alert(t("alertNoWallet"));
       try {
         const accounts = await eth().request({ method: "eth_requestAccounts" });
-        userAddr = accounts;
+        userAddr = Array.isArray(accounts) ? accounts[0] : accounts;
         try {
           await eth().request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xaa37dc" }] });
         } catch (swErr) {
