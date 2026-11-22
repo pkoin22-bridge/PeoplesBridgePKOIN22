@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Народный Мост PKOIN22</title>
+  <title>People's Bridge PKOIN22</title>
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#ef4444; --ok:#22c55e; }
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 32px 16px; }
-    .container { width: 100%; max-width: 500px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .badge { font-size: 12px; background: #334155; padding: 4px 10px; border-radius: 999px; color: #38bdf8; }
+    .container { width: 100%; max-width: 520px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 8px; }
+    .badge { font-size: 12px; background: #334155; padding: 4px 10px; border-radius: 999px; color: #38bdf8; white-space: nowrap; }
+    .lang-btn { font-size: 11px; background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 4px 8px; border-radius: 8px; cursor: pointer; width: auto; font-weight: 600; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
     .row { display: flex; gap: 8px; margin-bottom: 12px; }
     input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px; }
@@ -28,96 +29,173 @@
 <body>
   <div class="container">
     <div class="header">
-      <div><b>Народный Мост PKOIN22</b> <span class="badge" style="font-size:11px;padding:2px 8px;margin-left:4px;">v1.0.0-testnet</span><div style="font-size:12px;color:var(--muted);">Кворум 22% (22–55 нод)</div></div>
-      <span class="badge" id="netBadge">Не подключено</span>
+      <div>
+        <b id="t_title">Народный Мост PKOIN22</b>
+        <span class="badge" style="font-size:11px;padding:2px 8px;margin-left:4px;">v1.0.0-testnet</span>
+        <div id="t_subtitle" style="font-size:12px;color:var(--muted);margin-top:2px;">Кворум 22% (22–55 нод)</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="lang-btn" id="langToggle" onclick="toggleLang()" title="Switch language">EN</button>
+        <span class="badge" id="netBadge">Не подключено</span>
+      </div>
     </div>
 
     <div class="card">
-      <label class="label">Адрес контракта PeopleBridgePKOIN22</label>
       <div class="row">
-        <input id="contractAddr" placeholder="0x..." />
-        <button class="sec" style="width:auto;" onclick="saveContract()">OK</button>
+        <input id="contractAddr" placeholder="Адрес контракта PeopleBridgePKOIN22 (0x...)" />
+        <button class="sec" style="width:90px;" onclick="saveContract()">OK</button>
       </div>
-      <button id="connectBtn" onclick="connectWallet()">Подключите ваш Wallet</button>
+      <button id="t_btnConnect" onclick="connectWallet()">Подключите ваш Wallet</button>
       <div id="walletInfo" class="status hidden"></div>
     </div>
 
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
-      <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
-        <div style="font-size:11px; color:#94a3b8;">Активных нод</div>
-        <div id="activeNodesCount" style="font-size:15px; font-weight:700; color:#22c55e; margin-top:4px;">— / 22</div>
-        <div style="font-size:10px; color:#64748b; margin-top:2px;">Сейф: 0xB79f...375D</div>
-      </div>
-      <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:11px; color:#94a3b8;">PKOIN22 / ETH (70%)</span>
-          <a id="ethPoolLink" href="https://uniswap.org" target="_blank" style="font-size:10px; color:#38bdf8; text-decoration:none;">DEX &nearr;</a>
+    <div class="card">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
+        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
+          <div id="t_activeNodesLbl" style="font-size:11px; color:#94a3b8;">Активных нод</div>
+          <div id="activeNodesCount" style="font-size:15px; font-weight:700; color:#22c55e; margin-top:4px;">— / 22</div>
+          <div id="t_vaultLbl" style="font-size:10px; color:#64748b; margin-top:2px;">Сейф: 0xB79f...375D</div>
         </div>
-        <div id="ethPoolPrice" style="font-size:14px; font-weight:700; color:#f8fafc; margin-top:4px;">Ожидает пул</div>
-        <div id="ethPoolLiq" style="font-size:10px; color:#64748b; margin-top:2px; cursor:pointer;" onclick="setPool('eth')" title="Указать адрес пула PKOIN22 / ETH">задать адрес &#9998;</div>
-      </div>
-      <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:11px; color:#94a3b8;">PKOIN22 / DAI (30%)</span>
-          <a id="daiPoolLink" href="https://uniswap.org" target="_blank" style="font-size:10px; color:#38bdf8; text-decoration:none;">DEX &nearr;</a>
+        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; color:#94a3b8;">PKOIN22 / ETH (70%)</span>
+            <a id="ethPoolLink" href="https://uniswap.org" target="_blank" style="font-size:10px; color:#38bdf8; text-decoration:none;">DEX &nearr;</a>
+          </div>
+          <div id="ethPoolPrice" style="font-size:14px; font-weight:700; color:#f8fafc; margin-top:4px;">Ожидает пул</div>
+          <div id="ethPoolLiq" style="font-size:10px; color:#64748b; margin-top:2px; cursor:pointer;" onclick="setPool('eth')">задать адрес &#9998;</div>
         </div>
-        <div id="daiPoolPrice" style="font-size:14px; font-weight:700; color:#f8fafc; margin-top:4px;">Ожидает пул</div>
-        <div id="daiPoolLiq" style="font-size:10px; color:#64748b; margin-top:2px; cursor:pointer;" onclick="setPool('dai')" title="Указать адрес пула PKOIN22 / DAI">задать адрес &#9998;</div>
+        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; color:#94a3b8;">PKOIN22 / DAI (30%)</span>
+            <a id="daiPoolLink" href="https://uniswap.org" target="_blank" style="font-size:10px; color:#38bdf8; text-decoration:none;">DEX &nearr;</a>
+          </div>
+          <div id="daiPoolPrice" style="font-size:14px; font-weight:700; color:#f8fafc; margin-top:4px;">Ожидает пул</div>
+          <div id="daiPoolLiq" style="font-size:10px; color:#64748b; margin-top:2px; cursor:pointer;" onclick="setPool('dai')">задать адрес &#9998;</div>
+        </div>
       </div>
-    </div>
-    <div class="tabs">
-      <div class="tab active" id="tabIn" onclick="switchTab('in')">Bastyon -&gt; Optimism</div>
-      <div class="tab" id="tabOut" onclick="switchTab('out')">Optimism -&gt; Bastyon</div>
-    </div>
 
-    <div class="card" id="panelIn">
-      <label class="label">1. Мультисиг-адрес моста в Bastyon</label>
-      <input id="lockAddr" placeholder="P-адрес хранилища..." style="margin-bottom:12px;" />
-      <label class="label">2. Код получателя для транзакции в сети Bastyon</label>
-      <div class="mono" id="opReturnBox">Подключите кошелёк...</div>
-      <button class="sec" onclick="copyPayload()">Скопировать код получателя</button>
-    </div>
-
-    <div class="card hidden" id="panelOut">
-      <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;">
-        <span style="color:var(--muted);">Баланс:</span>
-        <span id="wpkoinBalance" style="font-weight:700;">0.0 PKOIN22</span>
+      <div class="tabs">
+        <div class="tab active" id="tabIn" onclick="switchTab('in')">Bastyon &rarr; Optimism</div>
+        <div class="tab" id="tabOut" onclick="switchTab('out')">Optimism &rarr; Bastyon</div>
       </div>
-      <label class="label">Сумма PKOIN22</label>
-      <input id="burnAmount" type="number" step="0.0001" placeholder="100" style="margin-bottom:12px;" />
-      <label class="label">Адрес получателя в Bastyon (P или Z)</label>
-      <input id="bastyonDest" placeholder="PGdCA2QDKKdNLgBupMwM8wJ61wDs7PX2nQ" style="margin-bottom:14px;" />
-      <button onclick="burnAndRelease()">Сжечь PKOIN22 и вывести PKOIN</button>
-      <div id="txStatus" class="status"></div>
-    </div>
+
+      <div id="panelIn">
+        <span class="label" id="t_lblMultisig">1. Мультисиг-адрес моста в Bastyon:</span>
+        <div class="mono" id="multisigAddr">P-адрес хранилища (уточняется после сбора 22 нод)</div>
+        <span class="label" id="t_lblPayload">2. Код получателя для транзакции в сети Bastyon:</span>
+        <div class="mono" id="opReturnBox">Сначала подключите кошелёк</div>
+        <button class="sec" id="t_btnCopy" onclick="copyPayload()">Скопировать код получателя</button>
+      </div>
+
+      <div id="panelOut" class="hidden">
+        <div class="label" id="t_lblBal">Ваш баланс: <b id="wpkoinBalance">0.0000 PKOIN22</b></div>
+        <input id="burnAmount" type="number" step="0.0001" placeholder="Сумма PKOIN22 для вывода" style="margin-bottom:10px;" />
+        <input id="bastyonDest" placeholder="Ваш P-адрес в сети Bastyon" style="margin-bottom:12px;" />
+        <button id="t_btnBurn" onclick="burnAndRelease()">Сжечь и вернуть PKOIN</button>
+        <div id="txStatus" class="status"></div>
+      </div>
+
       <div style="text-align:center; font-size:11px; color:#64748b; margin-top:14px; padding-top:10px; border-top:1px solid #1e293b;">
-      People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.0.0-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
-      <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Community</div>
+        People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.0.0-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
+        <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Community</div>
+      </div>
     </div>
   </div>
   <script>
     const DEFAULT_BRIDGE_ADDR = "0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8";
-    const DEFAULT_ETH_POOL = ""; // Вписать 0x-адрес пула PKOIN22/ETH после создания на Uniswap V3
-    const DEFAULT_DAI_POOL = ""; // Вписать 0x-адрес пула PKOIN22/DAI после создания на Uniswap V3 // Вписать 0x-адрес пула PKOIN22/DAI после создания на Uniswap V3
-    let userAddr, bridgeAddr = DEFAULT_BRIDGE_ADDR, decimals = 18;
+    const DEFAULT_ETH_POOL = "";
+    const DEFAULT_DAI_POOL = "";
+    let userAddr, bridgeAddr = DEFAULT_BRIDGE_ADDR, currentLang = "ru";
     const eth = () => window.ethereum;
 
-        window.onload = () => {
+    const I18N = {
+      ru: {
+        title: "Народный Мост PKOIN22", subtitle: "Кворум 22% (22–55 нод)", notConnected: "Не подключено",
+        contractPh: "Адрес контракта PeopleBridgePKOIN22 (0x...)", btnConnect: "Подключите ваш Wallet",
+        activeNodes: "Активных нод", vault: "Сейф: 0xB79f...375D", waitPool: "Ожидает пул",
+        setAddr: "задать адрес &#9998;", liqPrefix: "Ликв.: ", quorumPrefix: "кворум: ",
+        lblMultisig: "1. Мультисиг-адрес моста в Bastyon:", multisigVal: "P-адрес хранилища (уточняется после сбора 22 нод)",
+        lblPayload: "2. Код получателя для транзакции в сети Bastyon:", connectFirst: "Сначала подключите кошелёк",
+        btnCopy: "Скопировать код получателя", lblBal: "Ваш баланс: ", burnAmtPh: "Сумма PKOIN22 для вывода",
+        bastyonDstPh: "Ваш P-адрес в сети Bastyon", btnBurn: "Сжечь и вернуть PKOIN", addrPrefix: "Адрес: ",
+        alertBadAddr: "Некорректный EVM-адрес", alertSaved: "Адрес контракта сохранён",
+        alertNoWallet: "Кошелёк не найден. Разблокируйте Brave Wallet, Trust Wallet, Rabby или MetaMask.",
+        alertCopied: "Скопировано!", alertNeedConn: "Укажите контракт и подключите кошелёк",
+        alertNeedAmt: "Введите сумму", alertBadBastyon: "Адрес должен начинаться на P или Z",
+        txConfirm: "Подтвердите транзакцию в кошельке...", txSent: "Отправлено! Tx: ", txErr: "Ошибка: ",
+        promptPool: "Введите адрес пула {PAIR} на Uniswap V3 (0x...):", badPool: "Некорректный адрес пула"
+      },
+      en: {
+        title: "People's Bridge PKOIN22", subtitle: "22% Quorum (22–55 nodes)", notConnected: "Not connected",
+        contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet",
+        activeNodes: "Active nodes", vault: "Vault: 0xB79f...375D", waitPool: "Awaiting pool",
+        setAddr: "set address &#9998;", liqPrefix: "Liq.: ", quorumPrefix: "quorum: ",
+        lblMultisig: "1. Bridge Multisig Address on Bastyon:", multisigVal: "Vault P-address (finalized after 22 nodes join)",
+        lblPayload: "2. Recipient Code (OP_RETURN HEX) for Bastyon tx:", connectFirst: "Connect your wallet first",
+        btnCopy: "Copy Recipient Code", lblBal: "Your balance: ", burnAmtPh: "Amount of PKOIN22 to withdraw",
+        bastyonDstPh: "Your P-address on Bastyon network", btnBurn: "Burn & Release PKOIN", addrPrefix: "Address: ",
+        alertBadAddr: "Invalid EVM address", alertSaved: "Contract address saved",
+        alertNoWallet: "Wallet not found. Unlock Brave Wallet, Trust Wallet, Rabby, or MetaMask.",
+        alertCopied: "Copied!", alertNeedConn: "Specify contract address and connect wallet",
+        alertNeedAmt: "Enter amount", alertBadBastyon: "Bastyon address must start with P or Z",
+        txConfirm: "Confirm transaction in your wallet...", txSent: "Sent! Tx: ", txErr: "Error: ",
+        promptPool: "Enter {PAIR} Uniswap V3 pool address (0x...):", badPool: "Invalid pool address"
+      }
+    };
+
+    function t(k) { return I18N[currentLang][k] || I18N.ru[k]; }
+
+    function applyLang(lang) {
+      currentLang = lang === "en" ? "en" : "ru";
+      localStorage.setItem("pkoin22_lang", currentLang);
+      document.documentElement.lang = currentLang;
+      document.getElementById("langToggle").textContent = currentLang === "ru" ? "EN" : "RU";
+      document.getElementById("t_title").textContent = t("title");
+      document.getElementById("t_subtitle").textContent = t("subtitle");
+      if (!userAddr) document.getElementById("netBadge").textContent = t("notConnected");
+      document.getElementById("contractAddr").placeholder = t("contractPh");
+      document.getElementById("t_btnConnect").textContent = t("btnConnect");
+      document.getElementById("t_activeNodesLbl").textContent = t("activeNodes");
+      document.getElementById("t_vaultLbl").textContent = t("vault");
+      document.getElementById("t_lblMultisig").textContent = t("lblMultisig");
+      document.getElementById("multisigAddr").textContent = t("multisigVal");
+      document.getElementById("t_lblPayload").textContent = t("lblPayload");
+      if (!userAddr) document.getElementById("opReturnBox").textContent = t("connectFirst");
+      else document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
+      document.getElementById("t_btnCopy").textContent = t("btnCopy");
+      const balText = document.getElementById("wpkoinBalance").textContent;
+      document.getElementById("t_lblBal").innerHTML = t("lblBal") + '<b id="wpkoinBalance">' + balText + '</b>';
+      document.getElementById("burnAmount").placeholder = t("burnAmtPh");
+      document.getElementById("bastyonDest").placeholder = t("bastyonDstPh");
+      document.getElementById("t_btnBurn").textContent = t("btnBurn");
+      if (!localStorage.getItem("pkoin22_eth_pool") && !DEFAULT_ETH_POOL) {
+        document.getElementById("ethPoolPrice").textContent = t("waitPool");
+        document.getElementById("ethPoolLiq").innerHTML = t("setAddr");
+      }
+      if (!localStorage.getItem("pkoin22_dai_pool") && !DEFAULT_DAI_POOL) {
+        document.getElementById("daiPoolPrice").textContent = t("waitPool");
+        document.getElementById("daiPoolLiq").innerHTML = t("setAddr");
+      }
+      loadBridgeStats(); loadAllPools();
+    }
+
+    function toggleLang() { applyLang(currentLang === "ru" ? "en" : "ru"); }
+    window.onload = () => {
+      const savedLang = localStorage.getItem("pkoin22_lang");
+      const sysLang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
       const s = localStorage.getItem("pkoin22_addr") || DEFAULT_BRIDGE_ADDR;
       if (s) { document.getElementById("contractAddr").value = s; bridgeAddr = s; }
-      loadBridgeStats();
-      loadAllPools();
+      applyLang(savedLang || (sysLang.startsWith("ru") ? "ru" : "en"));
     };
 
     function isValidAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a); }
 
     function saveContract() {
       const a = document.getElementById("contractAddr").value.trim();
-      if (!isValidAddr(a)) return alert("Некорректный EVM-адрес");
-      localStorage.setItem("pkoin22_addr", a);
-      bridgeAddr = a;
+      if (!isValidAddr(a)) return alert(t("alertBadAddr"));
+      localStorage.setItem("pkoin22_addr", a); bridgeAddr = a;
       loadBridgeStats(); if (userAddr) refreshBalance();
-      alert("Адрес контракта сохранён");
+      alert(t("alertSaved"));
     }
 
     function switchTab(d) {
@@ -128,118 +206,70 @@
     }
 
     async function connectWallet() {
-      if (!eth()) return alert("Кошелёк не найден. Разблокируйте Brave Wallet или расширение.");
+      if (!eth()) return alert(t("alertNoWallet"));
       try {
         const accounts = await eth().request({ method: "eth_requestAccounts" });
-        userAddr = accounts[0];
-                const targetChainHex = "0xaa37dc";
+        userAddr = accounts;
         try {
-          await eth().request({ method: "wallet_switchEthereumChain", params: [{ chainId: targetChainHex }] });
+          await eth().request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xaa37dc" }] });
         } catch (swErr) {
           if (swErr.code === 4902) {
-            await eth().request({
-              method: "wallet_addEthereumChain",
-              params: [{
-                chainId: targetChainHex,
-                chainName: "OP Sepolia",
-                nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
-                rpcUrls: ["https://sepolia.optimism.io"],
-                blockExplorerUrls: ["https://sepolia-optimism.etherscan.io"]
-              }]
-            });
+            await eth().request({ method: "wallet_addEthereumChain", params: [{
+              chainId: "0xaa37dc", chainName: "OP Sepolia",
+              nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+              rpcUrls: ["https://optimism.io"], blockExplorerUrls: ["https://etherscan.io"]
+            }] });
           }
         }
-        const chainHex = await eth().request({ method: "eth_chainId" });
-        const chainId = parseInt(chainHex, 16);
-        document.getElementById("netBadge").textContent =
-          chainId === 10 ? "OP Mainnet" : (chainId === 11155420 ? "OP Sepolia" : "Chain ID: " + chainId);
+        const chainId = parseInt(await eth().request({ method: "eth_chainId" }), 16);
+        document.getElementById("netBadge").textContent = chainId === 10 ? "OP Mainnet" : (chainId === 11155420 ? "OP Sepolia" : "Chain ID: " + chainId);
         document.getElementById("walletInfo").classList.remove("hidden");
-        document.getElementById("walletInfo").textContent = "Адрес: " + userAddr;
+        document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
         document.getElementById("opReturnBox").textContent = "504b3232" + userAddr.slice(2).toLowerCase();
         await refreshBalance(); await loadBridgeStats();
-      } catch (e) {
-        alert("Ошибка подключения: " + (e.message || e));
-      }
-    }
-
-    
-    async function loadBridgeStats() {
-      const addr = bridgeAddr || document.getElementById("contractAddr").value.trim();
-      if (!isValidAddr(addr)) return;
-      // currentActiveCount() selector: 0x62d2ded1 (вычисляем через RPC eth_call)
-      const callData = { to: addr, data: "0x62d2ded1" };
-      try {
-        let res;
-        if (eth()) {
-          res = await eth().request({ method: "eth_call", params: [callData, "latest"] });
-        } else {
-          const r = await fetch("https://optimism.io", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [callData, "latest"] })
-          });
-          const j = await r.json();
-          res = j.result;
-        }
-        if (res && res !== "0x") {
-          const cnt = Number(BigInt(res));
-          const el = document.getElementById("activeNodesCount");
-          if (el) el.textContent = cnt + " (кворум: " + Math.min(55, Math.max(22, Math.floor(cnt * 0.22))) + ")";
-        }
-      } catch (e) { console.error("Stats error:", e); }
+      } catch (e) { alert(t("txErr") + (e.message || e)); }
     }
 
     async function rpcCall(to, data) {
       const callData = { to, data };
       if (eth()) return await eth().request({ method: "eth_call", params: [callData, "latest"] });
       const r = await fetch("https://optimism.io", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [callData, "latest"] })
       });
-      const j = await r.json();
-      return j.result;
+      return (await r.json()).result;
     }
 
     function setPool(kind) {
-      const isEth = kind === "eth";
-      const key = isEth ? "pkoin22_eth_pool" : "pkoin22_dai_pool";
-      const label = isEth ? "PKOIN22 / ETH" : "PKOIN22 / DAI";
-      const cur = localStorage.getItem(key) || "";
-      const inp = prompt("Введите адрес пула " + label + " на Uniswap V3 (0x...):", cur);
+      const key = kind === "eth" ? "pkoin22_eth_pool" : "pkoin22_dai_pool";
+      const label = kind === "eth" ? "PKOIN22 / ETH" : "PKOIN22 / DAI";
+      const inp = prompt(t("promptPool").replace("{PAIR}", label), localStorage.getItem(key) || "");
       if (inp === null) return;
       const a = inp.trim();
       if (a === "") {
         localStorage.removeItem(key);
-        document.getElementById(kind + "PoolPrice").textContent = "Ожидает пул";
-        document.getElementById(kind + "PoolLiq").innerHTML = "задать адрес &#9998;";
+        document.getElementById(kind + "PoolPrice").textContent = t("waitPool");
+        document.getElementById(kind + "PoolLiq").innerHTML = t("setAddr");
         return;
       }
-      if (!isValidAddr(a)) return alert("Некорректный адрес пула");
-      localStorage.setItem(key, a);
-      loadAllPools();
+      if (!isValidAddr(a)) return alert(t("badPool"));
+      localStorage.setItem(key, a); loadAllPools();
     }
 
     async function loadSinglePool(kind, poolAddr, unit) {
       if (!poolAddr || !isValidAddr(poolAddr)) return;
-      document.getElementById(kind + "PoolLink").href = "https://uniswap.org/" + poolAddr;
+      document.getElementById(kind + "PoolLink").href = "https://uniswap.org" + poolAddr;
       try {
-        const [slot0Res, liqRes] = await Promise.all([
-          rpcCall(poolAddr, "0x3850c7bd"),
-          rpcCall(poolAddr, "0x1a686502")
-        ]);
+        const [slot0Res, liqRes] = await Promise.all([rpcCall(poolAddr, "0x3850c7bd"), rpcCall(poolAddr, "0x1a686502")]);
         if (slot0Res && slot0Res.length >= 66) {
-          const sqrtPriceX96 = BigInt("0x" + slot0Res.slice(2, 66));
-          const num = Number(sqrtPriceX96) / (2 ** 96);
-          const rawPrice = num * num;
-          const price = rawPrice > 0 ? (rawPrice < 0.0001 ? rawPrice.toExponential(2) : rawPrice.toFixed(4)) : "0.0000";
-          document.getElementById(kind + "PoolPrice").textContent = price + " " + unit;
+          const num = Number(BigInt("0x" + slot0Res.slice(2, 66))) / (2 ** 96);
+          const p = num * num;
+          document.getElementById(kind + "PoolPrice").textContent = (p > 0 ? (p < 0.0001 ? p.toExponential(2) : p.toFixed(4)) : "0.0000") + " " + unit;
         }
         if (liqRes && liqRes !== "0x") {
-          const liq = BigInt(liqRes);
-          document.getElementById(kind + "PoolLiq").innerHTML = "Ликв.: " + (liq / 10n**15n) + "e15 &#9998;";
+          document.getElementById(kind + "PoolLiq").innerHTML = t("liqPrefix") + (BigInt(liqRes) / 10n**15n) + "e15 &#9998;";
         }
-      } catch (e) { console.error("Pool stats error:", e); }
+      } catch (e) { console.error(e); }
     }
 
     async function loadAllPools() {
@@ -249,56 +279,53 @@
       ]);
     }
 
+    async function loadBridgeStats() {
+      const addr = bridgeAddr || document.getElementById("contractAddr").value.trim();
+      if (!isValidAddr(addr)) return;
+      try {
+        const res = await rpcCall(addr, "0x62d2ded1");
+        if (res && res !== "0x") {
+          const cnt = Number(BigInt(res));
+          document.getElementById("activeNodesCount").textContent = cnt + " (" + t("quorumPrefix") + Math.min(55, Math.max(22, Math.floor(cnt * 0.22))) + ")";
+        }
+      } catch (e) { console.error(e); }
+    }
+
     async function refreshBalance() {
       if (!bridgeAddr || !userAddr || !isValidAddr(bridgeAddr)) return;
       try {
-        // balanceOf(address) selector: 0x70a08231
         const data = "0x70a08231" + userAddr.slice(2).toLowerCase().padStart(64, "0");
-        const res = await eth().request({ method: "eth_call", params: [{ to: bridgeAddr, data }, "latest"] });
-        const raw = BigInt(res || "0x0");
-        const whole = raw / (10n ** 18n);
-        const frac = (raw % (10n ** 18n)).toString().padStart(18, "0").slice(0, 4);
-        document.getElementById("wpkoinBalance").textContent = whole + "." + frac + " PKOIN22";
+        const raw = BigInt((await eth().request({ method: "eth_call", params: [{ to: bridgeAddr, data }, "latest"] })) || "0x0");
+        document.getElementById("wpkoinBalance").textContent = (raw / 10n**18n) + "." + (raw % 10n**18n).toString().padStart(18, "0").slice(0, 4) + " PKOIN22";
       } catch (e) { console.error(e); }
     }
 
     function copyPayload() {
-      const t = document.getElementById("opReturnBox").textContent;
-      if (!t.startsWith("504b3232")) return alert("Сначала подключите кошелёк");
-      navigator.clipboard.writeText(t);
-      alert("Скопировано!");
+      const v = document.getElementById("opReturnBox").textContent;
+      if (!v.startsWith("504b3232")) return alert(t("connectFirst"));
+      navigator.clipboard.writeText(v); alert(t("alertCopied"));
     }
 
     function encodeBurnAndRelease(amountStr, bastyonAddr) {
       const [intPart, fracPart = ""] = amountStr.split(".");
-      const paddedFrac = (fracPart + "0".repeat(18)).slice(0, 18);
-      const amountWei = BigInt(intPart || "0") * (10n ** 18n) + BigInt(paddedFrac);
-      const amountHex = amountWei.toString(16).padStart(64, "0");
-      const offsetHex = (64).toString(16).padStart(64, "0");
+      const amountWei = BigInt(intPart || "0") * 10n**18n + BigInt((fracPart + "0".repeat(18)).slice(0, 18));
       const bytes = new TextEncoder().encode(bastyonAddr);
-      const lenHex = bytes.length.toString(16).padStart(64, "0");
       let strHex = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
       strHex = strHex.padEnd(Math.ceil(strHex.length / 64) * 64, "0");
-      // burnAndRelease(uint256,string) selector: 0xb15f700c
-      return "0xb15f700c" + amountHex + offsetHex + lenHex + strHex;
+      return "0xb15f700c" + amountWei.toString(16).padStart(64, "0") + (64).toString(16).padStart(64, "0") + bytes.length.toString(16).padStart(64, "0") + strHex;
     }
 
     async function burnAndRelease() {
       const st = document.getElementById("txStatus");
-      if (!bridgeAddr || !userAddr) return alert("Укажите контракт и подключите кошелёк");
-      const amt = document.getElementById("burnAmount").value.trim();
-      const dst = document.getElementById("bastyonDest").value.trim();
-      if (!amt || Number(amt) <= 0) return alert("Введите сумму");
-      if (!dst.startsWith("P") && !dst.startsWith("Z")) return alert("Адрес должен начинаться на P или Z");
+      if (!bridgeAddr || !userAddr) return alert(t("alertNeedConn"));
+      const amt = document.getElementById("burnAmount").value.trim(), dst = document.getElementById("bastyonDest").value.trim();
+      if (!amt || Number(amt) <= 0) return alert(t("alertNeedAmt"));
+      if (!dst.startsWith("P") && !dst.startsWith("Z")) return alert(t("alertBadBastyon"));
       try {
-        st.textContent = "Подтвердите в кошельке...";
-        const data = encodeBurnAndRelease(amt, dst);
-        const txHash = await eth().request({
-          method: "eth_sendTransaction",
-          params: [{ from: userAddr, to: bridgeAddr, data }]
-        });
-        st.textContent = "Отправлено! Tx: " + txHash;
-      } catch (e) { st.textContent = "Ошибка: " + (e.message || e); }
+        st.textContent = t("txConfirm");
+        const txHash = await eth().request({ method: "eth_sendTransaction", params: [{ from: userAddr, to: bridgeAddr, data: encodeBurnAndRelease(amt, dst) }] });
+        st.textContent = t("txSent") + txHash;
+      } catch (e) { st.textContent = t("txErr") + (e.message || e); }
     }
   </script>
 </body>
