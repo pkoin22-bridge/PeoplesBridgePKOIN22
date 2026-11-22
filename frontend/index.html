@@ -42,7 +42,7 @@
 
     <div class="card">
       <div class="row">
-        <input id="contractAddr" onchange="saveContract()" placeholder="Адрес контракта PeopleBridgePKOIN22 (0x...)" />
+        <input id="contractAddr" readonly style="color:#94a3b8; font-family:monospace; font-size:13px; cursor:default;" />
         <button class="sec" id="t_btnCopyAddr" style="width:120px;" onclick="copyContract()">Копировать</button>
       </div>
       <button id="t_btnConnect" onclick="connectWallet()">Подключите ваш Wallet</button>
@@ -184,7 +184,7 @@
     window.onload = () => {
       const savedLang = localStorage.getItem("pkoin22_lang");
       const sysLang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
-      const s = localStorage.getItem("pkoin22_addr") || DEFAULT_BRIDGE_ADDR;
+      const s = DEFAULT_BRIDGE_ADDR;
       if (s) { document.getElementById("contractAddr").value = s; bridgeAddr = s; }
       applyLang(savedLang || (sysLang.startsWith("ru") ? "ru" : "en"));
     };
