@@ -24,3 +24,7 @@
 - Запуск демона: `sudo systemctl start pkoin22-oracle`
 - Проверка статуса: `sudo systemctl status pkoin22-oracle`
 - Просмотр логов в реальном времени: `journalctl -u pkoin22-oracle -f`
+
+## Важно для виртуальных машин (VPS / KVM / Proxmox / VMware)
+* **Уникальный HWID и EVM-адрес:** для каждой ноды требуется отдельный EVM-кошелёк с залогом `0.01 ETH` и уникальный аппаратный отпечаток `HWID`.
+* **Если вы клонируете VM:** перед запуском `hwid_gen.py` на склонированной виртуальной машине обязательно перегенерируйте системный идентификатор (`sudo rm -f /etc/machine-id && sudo systemd-machine-id-setup`), иначе у клонов совпадёт `HWID` и смарт-контракт отклонит регистрацию второй ноды (`Bridge: HWID already active`).
