@@ -168,6 +168,9 @@
       if (!userAddr) document.getElementById("opReturnBox").textContent = t("connectFirst");
       else document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
         const cBtn = document.getElementById("t_btnConnect");
+        cBtn.textContent = t("btnConnected");
+        cBtn.style.background = "#15803d";
+        const cBtn = document.getElementById("t_btnConnect");
         if (isValidAddr(userAddr)) {
           cBtn.textContent = t("btnConnected");
           cBtn.style.background = "#15803d";
