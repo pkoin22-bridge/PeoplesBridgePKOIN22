@@ -86,3 +86,56 @@
   </script>
 </body>
 </html>
+  <script>
+    const BRIDGE = "0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8";
+    const SEL_COUNT = "0x62d2ded1";
+    const SEL_NODES = "0x189a5a17";
+    async function rpc(data) {
+      if (!window.ethereum) throw new Error("Установите Brave Wallet или MetaMask");
+      return await window.ethereum.request({ method: "eth_call", params: [{ to: BRIDGE, data }, "latest"] });
+    }
+    async function connectAndCheck() {
+      if (!window.ethereum) return alert("Установите Brave Wallet или MetaMask");
+      try {
+        const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const addr = String(accs).split(",").at(0).trim();
+        try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xaa37dc" }] }); } catch (e) {}
+        document.getElementById("opAddr").value = addr;
+        const btn = document.getElementById("t_btnConn");
+        btn.style.background = "#15803d";
+        btn.textContent = "Wallet подключен ✓";
+        await checkNode();
+      } catch (e) { document.getElementById("eventLog").textContent = "[ERR] " + (e.message || e); }
+    }
+    async function checkNode() {
+      const a = document.getElementById("opAddr").value.trim();
+      const log = document.getElementById("eventLog");
+      const badge = document.getElementById("vBadge");
+      if (!/^0x[0-9a-fA-F]{40}$/.test(a)) return alert("Введите корректный 0x-адрес ноды");
+      try {
+        const nodesHex = await rpc(SEL_COUNT);
+        const activeCnt = Number(BigInt(nodesHex && nodesHex !== "0x" ? nodesHex : "0x0"));
+        const q = Math.min(55, Math.max(22, Math.floor(activeCnt * 0.22)));
+        document.getElementById("netVal").textContent = activeCnt + " нод (кворум: " + q + ")";
+        const infoHex = await rpc(SEL_NODES + a.slice(2).toLowerCase().padStart(64, "0"));
+        const clean = (infoHex || "0x").slice(2);
+        let isAct = false;
+        for (let i = 0; i + 64 <= clean.length; i += 64) {
+          if (BigInt("0x" + clean.slice(i, i + 64)) === 1n) { isAct = true; break; }
+        }
+        if (isAct) {
+          badge.className = "pill";
+          badge.textContent = "Validator Status: ACTIVE";
+          document.getElementById("stakeVal").textContent = "0.01 ETH (Locked)";
+          log.innerHTML = "[OK] Validator Status: ACTIVE<br>[BOT] Режим автоподписи (Bot-mode) активен. Ожидание траншей Bastyon...";
+        } else {
+          badge.className = "pill off";
+          badge.textContent = "Validator Status: INACTIVE";
+          document.getElementById("stakeVal").textContent = "0.00 ETH";
+          log.innerHTML = "[INFO] Адрес " + a + " пока не зарегистрирован как активная нода.";
+        }
+      } catch (e) { log.textContent = "[ERR] " + (e.message || e); }
+    }
+  </script>
+</body>
+</html>
