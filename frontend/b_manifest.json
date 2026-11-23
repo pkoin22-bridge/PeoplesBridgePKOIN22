@@ -1,0 +1,14 @@
+{
+  "id": "pkoin22.bridge.app",
+  "name": "People's Bridge PKOIN22",
+  "description": {
+    "en": "Decentralized non-custodial bridge between Bastyon (PKOIN) and Optimism (PKOIN22)",
+    "ru": "Децентрализованный некастодиальный мост между Bastyon (PKOIN) и Optimism (PKOIN22)"
+  },
+  "author": "PKOIN22 Guardians",
+  "scope": "pkoin22.bridge.app",
+  "permissions": [
+    "account",
+    "payment"
+  ]
+}

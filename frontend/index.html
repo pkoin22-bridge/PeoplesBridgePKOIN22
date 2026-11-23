@@ -50,7 +50,8 @@
         <button class="sec" id="t_btnCopyAddr" style="width:120px;" onclick="copyContract()">Копировать</button>
       </div>
       <button id="t_btnConnect" onclick="connectWallet()">Подключите ваш Wallet</button>
-      <div id="walletInfo" class="status hidden"></div>
+            <div id="walletInfo" class="status hidden"></div>
+      <div id="bastyonBar" class="status hidden" style="margin-top:8px; border-color:#0284c7; color:#7dd3fc;"></div>
     </div>
 
     <div class="card">
@@ -88,7 +89,11 @@
         <div class="mono" id="multisigAddr">P-адрес хранилища (уточняется после сбора 22 нод)</div>
         <span class="label" id="t_lblPayload">2. Код получателя для транзакции в сети Bastyon:</span>
         <div class="mono" id="opReturnBox">Сначала подключите кошелёк</div>
-        <button class="sec" id="t_btnCopy" onclick="copyPayload()">Скопировать код получателя</button>
+                <button class="sec" id="t_btnCopy" onclick="copyPayload()">Скопировать код получателя</button>
+        <div id="bastyonPayBox" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid #334155;">
+          <input id="bastyonPoolInput" placeholder="Z-адрес мультисиг-пула Bastyon" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
+          <button id="t_btnBastyonSend" onclick="sendViaBastyonSdk()" style="background:#0284c7;">Отправить PKOIN через Bastyon</button>
+        </div>
       </div>
 
       <div id="panelOut" class="hidden">
@@ -441,6 +446,54 @@
         log.textContent = "[ERR] " + (e.message || e);
       }
     }
+
+    let bastyonSdk = null;
+    let bastyonAccount = null;
+
+    async function initBastyonMiniApp() {
+      if (window.parent === window) return;
+      const loadSdk = () => new Promise((res, rej) => {
+        if (window.BastyonSdk) return res();
+        const s = document.createElement("script");
+        s.src = "https://bastyon.com/js/lib/apps/sdk.js";
+        s.onload = res;
+        s.onerror = rej;
+        document.head.appendChild(s);
+      });
+      try {
+        await loadSdk();
+        bastyonSdk = new window.BastyonSdk();
+        await bastyonSdk.init();
+        bastyonSdk.emit("loaded");
+        const required = ["account", "payment"];
+        for (const permission of required) {
+          const granted = await bastyonSdk.permissions.check({ permission });
+          if (!granted) await bastyonSdk.permissions.request([permission]);
+        }
+        bastyonAccount = await bastyonSdk.get.account();
+        const bal = await bastyonSdk.get.balance();
+        const bar = document.getElementById("bastyonBar");
+        bar.classList.remove("hidden");
+        const ru = currentLang === "ru";
+        bar.textContent = (ru ? "Bastyon аккаунт: " : "Bastyon account: ") + bastyonAccount.address + " • " + Number(bal || 0).toFixed(4) + " PKOIN";
+        document.getElementById("bastyonPayBox").classList.remove("hidden");
+        bastyonSdk.on("balance", (newBal) => {
+          bar.textContent = (currentLang === "ru" ? "Bastyon аккаунт: " : "Bastyon account: ") + bastyonAccount.address + " • " + Number(newBal || 0).toFixed(4) + " PKOIN";
+        });
+      } catch (e) {
+        console.warn("BastyonSdk init skipped:", e);
+      }
+    }
+
+    function sendViaBastyonSdk() {
+      const ru = currentLang === "ru";
+      if (!bastyonSdk) return alert(ru ? "Откройте интерфейс внутри Bastyon Mini App" : "Open interface inside Bastyon Mini App");
+      const pool = document.getElementById("bastyonPoolInput").value.trim();
+      if (!pool.startsWith("Z") && !pool.startsWith("P")) return alert(ru ? "Укажите корректный адрес пула Bastyon" : "Enter a valid Bastyon pool address");
+      bastyonSdk.open.donation(pool);
+    }
+
+    window.addEventListener("DOMContentLoaded", initBastyonMiniApp);
   </script>
 </body>
 </html>
