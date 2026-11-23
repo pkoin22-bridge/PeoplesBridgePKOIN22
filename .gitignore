@@ -7,3 +7,6 @@ oracle/__pycache__/
 cache/
 broadcast/
 out/
+
+.vault_encrypted/
+secrets/
