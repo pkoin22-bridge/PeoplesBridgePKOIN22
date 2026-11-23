@@ -10,3 +10,7 @@
 * **Экономика и награды:** распределение комиссии моста (0.30%) в пропорции 80% первым 22–55 подписавшим нодам (`claimNodeRewards`) и 20% в Казначейство; 100% компенсация газа в ETH (`claimGasCompensation`); льгота 0% комиссии на 365 дней для «Пионеров ликвидности» (`setLiquidityPioneers`).
 * **Ликвидность:** вечный неизменяемый сейф `NoWithdrawLiquidityVault` для базовых пулов Uniswap V3 (`PKOIN22 / ETH 70%` и `PKOIN22 / DAI 30%`) с выводом только торговых комиссий.
 * **Клиент и оракул:** полностью автономный веб-интерфейс (`frontend/index.html` без внешних CDN) с автоподключением кошелька, счётчиком активных нод и виджетами обоих пулов; пакет развёртывания ноды `pkoin22-oracle-node.tar.gz`.
+
+## Planned for v1.0.0-mainnet (OP Mainnet Upgrade Checklist)
+- **Economic Security:** Increase operator stake (`STAKE_AMOUNT`) from `0.01 ETH` to `0.02–0.05 ETH`.
+- **7-Day Exit Cooldown (Challenge Period):** Lock operator stake for 7 days after `unregisterNode()` so the community and honest oracles can audit recent votes and execute slashing before withdrawal if malicious activity is detected.
