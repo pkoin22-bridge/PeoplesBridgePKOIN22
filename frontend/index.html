@@ -35,7 +35,7 @@
     <div class="header">
       <div>
         <b id="t_title">Народный Мост PKOIN22</b>
-        <span class="badge" style="font-size:11px;padding:2px 8px;margin-left:4px;">v1.0.0-testnet</span>
+        <span class="badge" style="font-size:11px;padding:2px 8px;margin-left:4px;">v1.0.1-testnet</span>
         <div id="t_subtitle" style="font-size:12px;color:var(--muted);margin-top:2px;">Кворум 22% (22–55 нод)</div>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -91,7 +91,8 @@
         <div class="mono" id="opReturnBox">Сначала подключите кошелёк</div>
                 <button class="sec" id="t_btnCopy" onclick="copyPayload()">Скопировать код получателя</button>
         <div id="bastyonPayBox" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid #334155;">
-          <input id="bastyonPoolInput" placeholder="Z-адрес мультисиг-пула Bastyon" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
+          <input id="bastyonPoolInput" placeholder="P/Z-адрес мультисиг-пула Bastyon" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
+          <input id="bastyonAmtInput" type="number" step="any" min="0" placeholder="Сумма PKOIN для перевода в мост" style="font-size:12px; margin-bottom:8px;" />
           <button id="t_btnBastyonSend" onclick="sendViaBastyonSdk()" style="background:#0284c7;">Отправить PKOIN через Bastyon</button>
         </div>
       </div>
@@ -134,7 +135,7 @@
     </div>
 
       <div style="text-align:center; font-size:11px; color:#64748b; margin-top:14px; padding-top:10px; border-top:1px solid #1e293b;">
-        People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.0.0-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
+        People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.0.1-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
         <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
       </div>
   </div>
@@ -206,6 +207,12 @@
       document.getElementById("burnAmount").placeholder = t("burnAmtPh");
       document.getElementById("bastyonDest").placeholder = t("bastyonDstPh");
       document.getElementById("t_btnBurn").textContent = t("btnBurn");
+      const bPool = document.getElementById("bastyonPoolInput");
+      if (bPool) bPool.placeholder = currentLang === "ru" ? "P/Z-адрес мультисиг-пула Bastyon" : "Bastyon multisig pool P/Z-address";
+      const bAmt = document.getElementById("bastyonAmtInput");
+      if (bAmt) bAmt.placeholder = currentLang === "ru" ? "Сумма PKOIN для перевода в мост" : "Amount of PKOIN to bridge";
+      const bBtn = document.getElementById("t_btnBastyonSend");
+      if (bBtn) bBtn.textContent = currentLang === "ru" ? "Отправить PKOIN через Bastyon" : "Send PKOIN via Bastyon";
       if (!localStorage.getItem("pkoin22_eth_pool") && !DEFAULT_ETH_POOL) {
         document.getElementById("ethPoolPrice").textContent = t("waitPool");
         document.getElementById("ethPoolLiq").innerHTML = t("setAddr");
@@ -261,11 +268,32 @@
       document.getElementById("panelOut").classList.toggle("hidden", d !== "out");
     }
 
+    async function applyAccount(acc) {
+      if (!acc) return;
+      userAddr = (Array.isArray(acc) ? acc[0] : String(acc).split(",")[0]).trim();
+      const chainId = parseInt(await eth().request({ method: "eth_chainId" }), 16);
+      document.getElementById("netBadge").textContent = chainId === 10 ? "OP Mainnet" : (chainId === 11155420 ? "OP Sepolia" : "Chain ID: " + chainId);
+      document.getElementById("walletInfo").classList.remove("hidden");
+      document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
+      document.getElementById("opReturnBox").textContent = "504b3232" + userAddr.slice(2).toLowerCase();
+      const cBtn = document.getElementById("t_btnConnect");
+      cBtn.textContent = t("btnConnected");
+      cBtn.style.background = "#15803d";
+      const valInp = document.getElementById("valNodeAddr");
+      if (valInp && !valInp.value) valInp.value = userAddr;
+      refreshBalance(); loadBridgeStats();
+    }
+
     async function connectWallet() {
       if (!eth()) return alert(t("alertNoWallet"));
       try {
+        try {
+          await eth().request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+        } catch (permErr) {
+          if (permErr.code === 4001) return;
+        }
         const accounts = await eth().request({ method: "eth_requestAccounts" });
-        userAddr = String(accounts).split(",").at(0).trim();
+        const chosen = Array.isArray(accounts) ? accounts : String(accounts).split(",");
         try {
           await eth().request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xaa37dc" }] });
         } catch (swErr) {
@@ -273,21 +301,31 @@
             await eth().request({ method: "wallet_addEthereumChain", params: [{
               chainId: "0xaa37dc", chainName: "OP Sepolia",
               nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
-              rpcUrls: ["https://sepolia.optimism.io"], blockExplorerUrls: ["https://sepolia-optimism.etherscan.io"]
+              rpcUrls: ["https://optimism.io"], blockExplorerUrls: ["https://etherscan.io"]
             }] });
           }
         }
-        const chainId = parseInt(await eth().request({ method: "eth_chainId" }), 16);
-        document.getElementById("netBadge").textContent = chainId === 10 ? "OP Mainnet" : (chainId === 11155420 ? "OP Sepolia" : "Chain ID: " + chainId);
-        document.getElementById("walletInfo").classList.remove("hidden");
-        document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
-        document.getElementById("opReturnBox").textContent = "504b3232" + userAddr.slice(2).toLowerCase();
-        const cBtn = document.getElementById("t_btnConnect");
-        cBtn.textContent = t("btnConnected");
-        cBtn.style.background = "#15803d";
-        refreshBalance(); loadBridgeStats();
+        await applyAccount(chosen);
       } catch (e) { alert(t("txErr") + (e.message || e)); }
     }
+
+    if (eth() && eth().on) {
+      eth().on("accountsChanged", (accs) => {
+        if (accs && accs.length > 0) applyAccount(accs);
+      });
+      eth().on("chainChanged", () => {
+        if (userAddr) applyAccount(userAddr);
+      });
+    }
+
+    window.addEventListener("load", async () => {
+      if (eth()) {
+        try {
+          const accs = await eth().request({ method: "eth_accounts" });
+          if (accs && accs.length > 0) await applyAccount(accs);
+        } catch (_) {}
+      }
+    });
 
     async function rpcCall(to, data) {
       const callData = { to, data };
@@ -389,6 +427,28 @@
     }
 
     let valOpen = false;
+    let valState = "idle";
+    let valCheckedAddr = "";
+
+    function renderValLog() {
+      const ru = currentLang === "ru";
+      const log = document.getElementById("valEventLog");
+      if (!log) return;
+      if (valState === "active") {
+        log.innerHTML = ru
+          ? "[OK] Validator Status: ACTIVE<br>[STAKE] Залог 0.01 ETH подтверждён в контракте<br>[BOT] Режим автоподписи (Bot-mode) готов. Ожидание траншей Bastyon..."
+          : "[OK] Validator Status: ACTIVE<br>[STAKE] 0.01 ETH stake verified on-chain<br>[BOT] Auto-signing (Bot-mode) ready. Watching Bastyon tranches...";
+      } else if (valState === "inactive") {
+        log.innerHTML = ru
+          ? "[INFO] Адрес " + valCheckedAddr + " пока не зарегистрирован как активная нода в контракте."
+          : "[INFO] Address " + valCheckedAddr + " is not registered as an active node yet.";
+      } else {
+        log.textContent = ru
+          ? "Введите EVM-адрес ноды и нажмите «Проверить»..."
+          : "Enter node EVM address and click Check...";
+      }
+    }
+
     function syncValLang() {
       const ru = currentLang === "ru";
       document.getElementById("t_btnValToggle").textContent = ru ? (valOpen ? "Панель Валидатора ▴" : "Панель Валидатора ▾") : (valOpen ? "Validator Panel ▴" : "Validator Panel ▾");
@@ -398,6 +458,7 @@
       document.getElementById("t_valStakeLbl").textContent = ru ? "Залог в контракте" : "Contract Stake";
       document.getElementById("t_valModeLbl").textContent = ru ? "Режим оракула" : "Oracle Mode";
       document.getElementById("t_valLogLbl").textContent = ru ? "Журнал событий валидатора:" : "Validator Event Log:";
+      renderValLog();
     }
 
     function toggleValidatorPanel() {
@@ -429,18 +490,14 @@
           badge.textContent = "Validator Status: ACTIVE";
           document.getElementById("valStakeAmt").textContent = "0.01 ETH (Locked)";
           document.getElementById("valModeVal").textContent = "Bot-mode ON";
-          log.innerHTML = ru
-            ? "[OK] Validator Status: ACTIVE\n[STAKE] Залог 0.01 ETH подтверждён в контракте\n[BOT] Режим автоподписи (Bot-mode) готов. Ожидание траншей Bastyon...".replace(/\n/g, "<br>")
-            : "[OK] Validator Status: ACTIVE\n[STAKE] 0.01 ETH stake verified on-chain\n[BOT] Auto-signing (Bot-mode) ready. Watching Bastyon tranches...".replace(/\n/g, "<br>");
+          valState = "active"; valCheckedAddr = a; renderValLog();
         } else {
           badge.style.background = "#7f1d1d";
           badge.style.color = "#fca5a5";
           badge.textContent = "Validator Status: INACTIVE";
           document.getElementById("valStakeAmt").textContent = "0.00 ETH";
           document.getElementById("valModeVal").textContent = "Standby";
-          log.innerHTML = ru
-            ? "[INFO] Адрес " + a + " пока не зарегистрирован как активная нода в контракте."
-            : "[INFO] Address " + a + " is not registered as an active node yet.";
+          valState = "inactive"; valCheckedAddr = a; renderValLog();
         }
       } catch (e) {
         log.textContent = "[ERR] " + (e.message || e);
@@ -485,12 +542,27 @@
       }
     }
 
-    function sendViaBastyonSdk() {
+    async function sendViaBastyonSdk() {
       const ru = currentLang === "ru";
       if (!bastyonSdk) return alert(ru ? "Откройте интерфейс внутри Bastyon Mini App" : "Open interface inside Bastyon Mini App");
+      const payload = document.getElementById("opReturnBox").textContent.trim();
+      if (!payload.startsWith("504b3232")) return alert(t("connectFirst"));
       const pool = document.getElementById("bastyonPoolInput").value.trim();
-      if (!pool.startsWith("Z") && !pool.startsWith("P")) return alert(ru ? "Укажите корректный адрес пула Bastyon" : "Enter a valid Bastyon pool address");
-      bastyonSdk.open.donation(pool);
+      if (!pool.startsWith("Z") && !pool.startsWith("P")) return alert(ru ? "Укажите корректный P- или Z-адрес пула Bastyon" : "Enter a valid Bastyon P- or Z-pool address");
+      const amt = Number(document.getElementById("bastyonAmtInput").value.trim());
+      if (!amt || amt <= 0) return alert(t("alertNeedAmt"));
+      try {
+        const res = await bastyonSdk.payment({
+          address: pool,
+          amount: amt,
+          payload: payload,
+          description: "PKOIN22 Bridge -> " + userAddr
+        });
+        if (res && res.rejected) return;
+        alert(ru ? "Транзакция PKOIN отправлена в сеть Bastyon!" : "PKOIN transaction broadcast to Bastyon network!");
+      } catch (e) {
+        alert(t("txErr") + (e.message || e));
+      }
     }
 
     window.addEventListener("DOMContentLoaded", initBastyonMiniApp);

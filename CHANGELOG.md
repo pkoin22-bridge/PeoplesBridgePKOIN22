@@ -1,5 +1,11 @@
 # История версий (Changelog) — Народный Мост PKOIN22
 
+## [1.0.1-testnet] - 2026-11-25
+### Fixed & Improved
+- **Wallet Selection & Sync:** Added explicit account selection (`wallet_requestPermissions`) on connect, auto-connect for active account (`eth_accounts`), and real-time `accountsChanged` / `chainChanged` synchronization in `frontend/index.html`.
+- **Validator Log Localization:** Fixed dynamic RU/EN translation for the Validator Event Log (`renderValLog`) when toggling interface language.
+- **Bastyon Mini App Payment:** Upgraded `sendViaBastyonSdk()` to use native `bastyonSdk.payment()` with automatic `504b3232...` recipient payload and amount input.
+
 ## [v1.0.0-testnet] — 2026-11-22
 ### Развёрнуто в сети OP Sepolia (Chain ID: 11155420)
 * `PeopleBridgePKOIN22` (`PKOIN22`): `0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8`
