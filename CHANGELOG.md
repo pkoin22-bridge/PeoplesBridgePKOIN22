@@ -1,3 +1,9 @@
+## [1.0.2-testnet] - 2026-11-26
+### Added & Improved
+- **Bastyon Mini App Identity:** Added `frontend/b_manifest.json` and custom 512x512 layered icon `frontend/b_icon.png` with favicon and header integration.
+- **Responsive Header Layout:** Restructured top header into a two-row grid.
+- **Validator Panel Spring Physics:** Added 3D hinge spring reveal with auto-focus scroll and two-phase retraction with focus bounce.
+
 # История версий (Changelog) — Народный Мост PKOIN22
 
 ## [1.0.1-testnet] - 2026-11-25
