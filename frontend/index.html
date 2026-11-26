@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>People's Bridge PKOIN22</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="./b_icon.png">
+  <link rel="shortcut icon" type="image/png" href="./b_icon.png">
+  <link rel="apple-touch-icon" href="./b_icon.png">
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#ef4444; --ok:#22c55e; }
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
@@ -28,23 +31,63 @@
     button:hover, .tab:hover, .lang-btn:hover { filter: brightness(1.12); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
     button:active, .tab:active, .lang-btn:active { transform: scale(0.97) translateY(1px); filter: brightness(0.92); box-shadow: none; }
     button.copied-ok { background: var(--ok) !important; color: #fff !important; }
+      .val-hinge-wrap {
+      perspective: 750px;
+      overflow: hidden;
+      max-height: 0;
+      margin-top: 0;
+      transition: max-height 0.85s cubic-bezier(0.33, 1, 0.68, 1) 0s,
+                  margin-top 0.85s ease 0s;
+    }
+    .val-hinge-wrap.open {
+      max-height: 520px;
+      margin-top: 12px;
+      overflow: visible;
+      transition: max-height 0.25s ease-out 0s,
+                  margin-top 0.22s ease 0s;
+    }
+    .val-hinge-panel {
+      transform-origin: top center;
+      opacity: 0;
+      transform: translateY(-100%) rotateX(-40deg);
+      transition: transform 0.85s cubic-bezier(0.33, 1, 0.68, 1) 0s,
+                  opacity 0.75s ease 0s;
+    }
+    .val-hinge-wrap.open .val-hinge-panel {
+      opacity: 1;
+      transform: translateY(0) rotateX(0deg);
+    }
+    .block-bounce {
+      animation: blockBounce 0.68s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    @keyframes blockBounce {
+      0%   { transform: translateY(0) scaleY(1); }
+      22%  { transform: translateY(13px) scaleY(1.02); }
+      46%  { transform: translateY(-9px) scaleY(0.985); }
+      68%  { transform: translateY(5px) scaleY(1.008); }
+      85%  { transform: translateY(-2.5px) scaleY(0.996); }
+      100% { transform: translateY(0) scaleY(1); }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div>
-        <b id="t_title">Народный Мост PKOIN22</b>
-        <span class="badge" style="font-size:11px;padding:2px 8px;margin-left:4px;">v1.0.1-testnet</span>
-        <div id="t_subtitle" style="font-size:12px;color:var(--muted);margin-top:2px;">Кворум 22% (22–55 нод)</div>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px;">
+    <div id="topWalletBlock">
+    <div class="header" style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+          <b id="t_title"><img src="./b_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">Народный Мост PKOIN22</b>
+          <span class="badge" style="font-size:11px;padding:2px 8px;">v1.0.1-testnet</span>
+        </div>
         <button class="lang-btn" id="langToggle" onclick="toggleLang()" title="Switch language">EN</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div id="t_subtitle" style="font-size:12px;color:var(--muted);">Кворум 22% (22–55 нод)</div>
         <span class="badge" id="netBadge">Не подключено</span>
       </div>
     </div>
 
-    <div class="card">
+    <div id="walletCard" class="card">
       <div class="row">
         <input id="contractAddr" readonly style="color:#94a3b8; font-family:monospace; font-size:13px; cursor:default;" />
         <button class="sec" id="t_btnCopyAddr" style="width:120px;" onclick="copyContract()">Копировать</button>
@@ -54,7 +97,9 @@
       <div id="bastyonBar" class="status hidden" style="margin-top:8px; border-color:#0284c7; color:#7dd3fc;"></div>
     </div>
 
-    <div class="card">
+    
+
+<div class="card">
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
         <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
           <div id="t_activeNodesLbl" style="font-size:11px; color:#94a3b8;">Активных нод</div>
@@ -107,11 +152,13 @@
 
     </div>
 
+        </div>
+
     <div style="text-align:center; margin-top:10px;">
       <button class="sec" id="t_btnValToggle" onclick="toggleValidatorPanel()" style="width:auto; padding:7px 16px; font-size:12px; border-radius:999px; background:#1e293b; border:1px solid #334155; color:#94a3b8;">Панель Валидатора ▾</button>
     </div>
 
-    <div id="validatorPanel" class="card hidden" style="margin-top:12px; border-color:#334155;">
+    <div id="validatorWrap" class="val-hinge-wrap"><div id="validatorPanel" class="card val-hinge-panel" style="margin-top:0; border-color:#334155;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <b id="t_valHead" style="font-size:14px;">Панель Валидатора (Bot-Mode)</b>
         <span id="vBadge" class="badge" style="background:#7f1d1d; color:#fca5a5;">Validator Status: STANDBY</span>
@@ -132,7 +179,7 @@
       </div>
       <div id="t_valLogLbl" style="font-size:11px; color:#94a3b8; margin-bottom:6px;">Журнал событий валидатора:</div>
       <div id="valEventLog" style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:220px; max-height:360px; overflow-y:auto; scroll-behavior:smooth; line-height:1.5;">Нажмите «Проверить» для чтения статуса ноды из контракта...</div>
-    </div>
+    </div></div>
 
       <div style="text-align:center; font-size:11px; color:#64748b; margin-top:14px; padding-top:10px; border-top:1px solid #1e293b;">
         People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.0.1-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
@@ -188,7 +235,7 @@
       localStorage.setItem("pkoin22_lang", currentLang);
       document.documentElement.lang = currentLang;
       document.getElementById("langToggle").textContent = currentLang === "ru" ? "EN" : "RU";
-      document.getElementById("t_title").textContent = t("title");
+      document.getElementById("t_title").innerHTML = '<img src="./b_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">' + t("title");
       document.getElementById("t_subtitle").textContent = t("subtitle");
       if (!userAddr) document.getElementById("netBadge").textContent = t("notConnected");
       document.getElementById("contractAddr").placeholder = t("contractPh");
@@ -461,11 +508,38 @@
       renderValLog();
     }
 
+    function triggerBounce(el) {
+      if (!el) return;
+      el.classList.remove("block-bounce");
+      void el.offsetWidth;
+      el.classList.add("block-bounce");
+    }
+
     function toggleValidatorPanel() {
       valOpen = !valOpen;
-      document.getElementById("validatorPanel").classList.toggle("hidden", !valOpen);
-      if (valOpen && userAddr && !document.getElementById("valNodeAddr").value) {
-        document.getElementById("valNodeAddr").value = userAddr;
+      const wrap = document.getElementById("validatorWrap");
+      const panel = document.getElementById("validatorPanel");
+      const topBlock = document.getElementById("topWalletBlock");
+      wrap.classList.toggle("open", valOpen);
+
+      if (valOpen) {
+        if (topBlock) topBlock.classList.remove("block-bounce");
+        if (panel) panel.classList.remove("block-bounce");
+        if (userAddr && !document.getElementById("valNodeAddr").value) {
+          document.getElementById("valNodeAddr").value = userAddr;
+        }
+        // Плавно выводим Панель Валидатора в фокус окна и запускаем подрагивание всей панели
+        setTimeout(() => {
+          wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          setTimeout(() => triggerBounce(panel), 220);
+        }, 180);
+      } else {
+        if (panel) panel.classList.remove("block-bounce");
+        // Плавно задвигаем панель (0.85s), возвращаем фокус наверх и запускаем подрагивание всего блока Кошелька
+        setTimeout(() => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setTimeout(() => triggerBounce(topBlock), 220);
+        }, 780);
       }
       syncValLang();
     }
