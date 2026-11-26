@@ -31,43 +31,7 @@
     button:hover, .tab:hover, .lang-btn:hover { filter: brightness(1.12); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
     button:active, .tab:active, .lang-btn:active { transform: scale(0.97) translateY(1px); filter: brightness(0.92); box-shadow: none; }
     button.copied-ok { background: var(--ok) !important; color: #fff !important; }
-      .val-hinge-wrap {
-      perspective: 750px;
-      overflow: hidden;
-      max-height: 0;
-      margin-top: 0;
-      transition: max-height 0.85s cubic-bezier(0.33, 1, 0.68, 1) 0s,
-                  margin-top 0.85s ease 0s;
-    }
-    .val-hinge-wrap.open {
-      max-height: 520px;
-      margin-top: 12px;
-      overflow: visible;
-      transition: max-height 0.25s ease-out 0s,
-                  margin-top 0.22s ease 0s;
-    }
-    .val-hinge-panel {
-      transform-origin: top center;
-      opacity: 0;
-      transform: translateY(-100%) rotateX(-40deg);
-      transition: transform 0.85s cubic-bezier(0.33, 1, 0.68, 1) 0s,
-                  opacity 0.75s ease 0s;
-    }
-    .val-hinge-wrap.open .val-hinge-panel {
-      opacity: 1;
-      transform: translateY(0) rotateX(0deg);
-    }
-    .block-bounce {
-      animation: blockBounce 0.68s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    }
-    @keyframes blockBounce {
-      0%   { transform: translateY(0) scaleY(1); }
-      22%  { transform: translateY(13px) scaleY(1.02); }
-      46%  { transform: translateY(-9px) scaleY(0.985); }
-      68%  { transform: translateY(5px) scaleY(1.008); }
-      85%  { transform: translateY(-2.5px) scaleY(0.996); }
-      100% { transform: translateY(0) scaleY(1); }
-    }
+
   </style>
 </head>
 <body>
@@ -77,7 +41,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
           <b id="t_title"><img src="./b_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">Народный Мост PKOIN22</b>
-          <span class="badge" style="font-size:11px;padding:2px 8px;">v1.0.2-testnet</span>
+          <span class="badge" style="font-size:11px;padding:2px 8px;">v1.1.0-testnet</span>
         </div>
         <button class="lang-btn" id="langToggle" onclick="toggleLang()" title="Switch language">EN</button>
       </div>
@@ -154,38 +118,8 @@
 
         </div>
 
-    <div style="text-align:center; margin-top:10px;">
-      <button class="sec" id="t_btnValToggle" onclick="toggleValidatorPanel()" style="width:auto; padding:7px 16px; font-size:12px; border-radius:999px; background:#1e293b; border:1px solid #334155; color:#94a3b8;">Панель Валидатора ▾</button>
-    </div>
+      </div>
 
-    <div id="validatorWrap" class="val-hinge-wrap"><div id="validatorPanel" class="card val-hinge-panel" style="margin-top:0; border-color:#334155;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <b id="t_valHead" style="font-size:14px;">Панель Валидатора (Bot-Mode)</b>
-        <span id="vBadge" class="badge" style="background:#7f1d1d; color:#fca5a5;">Validator Status: STANDBY</span>
-      </div>
-      <div class="row">
-        <input id="valNodeAddr" placeholder="EVM-адрес ноды (0x...)" style="font-family:monospace; font-size:12px;" />
-        <button class="sec" id="t_btnValCheck" onclick="checkValidatorNode()" style="width:130px;">Проверить</button>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0;">
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
-          <div id="t_valStakeLbl" style="font-size:11px; color:#94a3b8;">Залог в контракте</div>
-          <div id="valStakeAmt" style="font-size:14px; font-weight:700; margin-top:4px;">—</div>
-        </div>
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
-          <div id="t_valModeLbl" style="font-size:11px; color:#94a3b8;">Режим оракула</div>
-          <div id="valModeVal" style="font-size:14px; font-weight:700; margin-top:4px;">—</div>
-        </div>
-      </div>
-      <div id="t_valLogLbl" style="font-size:11px; color:#94a3b8; margin-bottom:6px;">Журнал событий валидатора:</div>
-      <div id="valEventLog" style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:220px; max-height:360px; overflow-y:auto; scroll-behavior:smooth; line-height:1.5;">Нажмите «Проверить» для чтения статуса ноды из контракта...</div>
-    </div></div>
-
-      <div style="text-align:center; font-size:11px; color:#64748b; margin-top:14px; padding-top:10px; border-top:1px solid #1e293b;">
-        People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.0.2-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
-        <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
-      </div>
-  </div>
   <script>
     const DEFAULT_BRIDGE_ADDR = "0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8";
     const DEFAULT_ETH_POOL = "";
@@ -473,165 +407,7 @@
       } catch (e) { st.textContent = t("txErr") + (e.message || e); }
     }
 
-    let valOpen = false;
-    let valState = "idle";
-    let valCheckedAddr = "";
-
-    function renderValLog() {
-      const ru = currentLang === "ru";
-      const log = document.getElementById("valEventLog");
-      if (!log) return;
-      if (valState === "active") {
-        log.innerHTML = ru
-          ? "[OK] Validator Status: ACTIVE<br>[STAKE] Залог 0.01 ETH подтверждён в контракте<br>[BOT] Режим автоподписи (Bot-mode) готов. Ожидание траншей Bastyon..."
-          : "[OK] Validator Status: ACTIVE<br>[STAKE] 0.01 ETH stake verified on-chain<br>[BOT] Auto-signing (Bot-mode) ready. Watching Bastyon tranches...";
-      } else if (valState === "inactive") {
-        log.innerHTML = ru
-          ? "[INFO] Адрес " + valCheckedAddr + " пока не зарегистрирован как активная нода в контракте."
-          : "[INFO] Address " + valCheckedAddr + " is not registered as an active node yet.";
-      } else {
-        log.textContent = ru
-          ? "Введите EVM-адрес ноды и нажмите «Проверить»..."
-          : "Enter node EVM address and click Check...";
-      }
-    }
-
-    function syncValLang() {
-      const ru = currentLang === "ru";
-      document.getElementById("t_btnValToggle").textContent = ru ? (valOpen ? "Панель Валидатора ▴" : "Панель Валидатора ▾") : (valOpen ? "Validator Panel ▴" : "Validator Panel ▾");
-      document.getElementById("t_valHead").textContent = ru ? "Панель Валидатора (Bot-Mode)" : "Validator Monitor (Bot-Mode)";
-      document.getElementById("valNodeAddr").placeholder = ru ? "EVM-адрес ноды (0x...)" : "Node EVM Address (0x...)";
-      document.getElementById("t_btnValCheck").textContent = ru ? "Проверить" : "Check";
-      document.getElementById("t_valStakeLbl").textContent = ru ? "Залог в контракте" : "Contract Stake";
-      document.getElementById("t_valModeLbl").textContent = ru ? "Режим оракула" : "Oracle Mode";
-      document.getElementById("t_valLogLbl").textContent = ru ? "Журнал событий валидатора:" : "Validator Event Log:";
-      renderValLog();
-    }
-
-    function triggerBounce(el) {
-      if (!el) return;
-      el.classList.remove("block-bounce");
-      void el.offsetWidth;
-      el.classList.add("block-bounce");
-    }
-
-    function toggleValidatorPanel() {
-      valOpen = !valOpen;
-      const wrap = document.getElementById("validatorWrap");
-      const panel = document.getElementById("validatorPanel");
-      const topBlock = document.getElementById("topWalletBlock");
-      wrap.classList.toggle("open", valOpen);
-
-      if (valOpen) {
-        if (topBlock) topBlock.classList.remove("block-bounce");
-        if (panel) panel.classList.remove("block-bounce");
-        if (userAddr && !document.getElementById("valNodeAddr").value) {
-          document.getElementById("valNodeAddr").value = userAddr;
-        }
-        // Плавно выводим Панель Валидатора в фокус окна и запускаем подрагивание всей панели
-        setTimeout(() => {
-          wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          setTimeout(() => triggerBounce(panel), 220);
-        }, 180);
-      } else {
-        if (panel) panel.classList.remove("block-bounce");
-        // Плавно задвигаем панель (0.85s), возвращаем фокус наверх и запускаем подрагивание всего блока Кошелька
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          setTimeout(() => triggerBounce(topBlock), 220);
-        }, 780);
-      }
-      syncValLang();
-    }
-
-    async function checkValidatorNode() {
-      const ru = currentLang === "ru";
-      const a = document.getElementById("valNodeAddr").value.trim();
-      const log = document.getElementById("valEventLog");
-      const badge = document.getElementById("vBadge");
-      if (!isValidAddr(a)) return alert(ru ? "Введите корректный 0x-адрес ноды" : "Enter a valid 0x node address");
-      log.innerHTML = ru ? "[...] Запрос статуса валидатора в Optimism..." : "[...] Querying validator status on Optimism...";
-      try {
-        const infoHex = await rpcCall(bridgeAddr, "0x189a5a17" + a.slice(2).toLowerCase().padStart(64, "0"));
-        const clean = (infoHex || "0x").slice(2);
-        let isAct = false;
-        for (let i = 0; i + 64 <= clean.length; i += 64) {
-          if (BigInt("0x" + clean.slice(i, i + 64)) === 1n) { isAct = true; break; }
-        }
-        if (isAct) {
-          badge.style.background = "#14532d";
-          badge.style.color = "#4ade80";
-          badge.textContent = "Validator Status: ACTIVE";
-          document.getElementById("valStakeAmt").textContent = "0.01 ETH (Locked)";
-          document.getElementById("valModeVal").textContent = "Bot-mode ON";
-          valState = "active"; valCheckedAddr = a; renderValLog();
-        } else {
-          badge.style.background = "#7f1d1d";
-          badge.style.color = "#fca5a5";
-          badge.textContent = "Validator Status: INACTIVE";
-          document.getElementById("valStakeAmt").textContent = "0.00 ETH";
-          document.getElementById("valModeVal").textContent = "Standby";
-          valState = "inactive"; valCheckedAddr = a; renderValLog();
-        }
-      } catch (e) {
-        log.textContent = "[ERR] " + (e.message || e);
-      }
-    }
-
-    let bastyonSdk = null;
-    let bastyonAccount = null;
-
-    async function initBastyonMiniApp() {
-      if (window.parent === window) return;
-      const loadSdk = () => new Promise((res, rej) => {
-        if (window.BastyonSdk) return res();
-        const s = document.createElement("script");
-        s.src = "https://bastyon.com/js/lib/apps/sdk.js";
-        s.onload = res;
-        s.onerror = rej;
-        document.head.appendChild(s);
-      });
-      try {
-        await loadSdk();
-        bastyonSdk = new window.BastyonSdk();
-        await bastyonSdk.init();
-        bastyonSdk.emit("loaded");
-        const required = ["account", "payment"];
-        for (const permission of required) {
-          const granted = await bastyonSdk.permissions.check({ permission });
-          if (!granted) await bastyonSdk.permissions.request([permission]);
-        }
-        bastyonAccount = await bastyonSdk.get.account();
-        const bal = await bastyonSdk.get.balance();
-        const bar = document.getElementById("bastyonBar");
-        bar.classList.remove("hidden");
-        const ru = currentLang === "ru";
-        bar.textContent = (ru ? "Bastyon аккаунт: " : "Bastyon account: ") + bastyonAccount.address + " • " + Number(bal || 0).toFixed(4) + " PKOIN";
-        document.getElementById("bastyonPayBox").classList.remove("hidden");
-        bastyonSdk.on("balance", (newBal) => {
-          bar.textContent = (currentLang === "ru" ? "Bastyon аккаунт: " : "Bastyon account: ") + bastyonAccount.address + " • " + Number(newBal || 0).toFixed(4) + " PKOIN";
-        });
-      } catch (e) {
-        console.warn("BastyonSdk init skipped:", e);
-      }
-    }
-
-    async function sendViaBastyonSdk() {
-      const ru = currentLang === "ru";
-      if (!bastyonSdk) return alert(ru ? "Откройте интерфейс внутри Bastyon Mini App" : "Open interface inside Bastyon Mini App");
-      const payload = document.getElementById("opReturnBox").textContent.trim();
-      if (!payload.startsWith("504b3232")) return alert(t("connectFirst"));
-      const pool = document.getElementById("bastyonPoolInput").value.trim();
-      if (!pool.startsWith("Z") && !pool.startsWith("P")) return alert(ru ? "Укажите корректный P- или Z-адрес пула Bastyon" : "Enter a valid Bastyon P- or Z-pool address");
-      const amt = Number(document.getElementById("bastyonAmtInput").value.trim());
-      if (!amt || amt <= 0) return alert(t("alertNeedAmt"));
-      try {
-        const res = await bastyonSdk.payment({
-          address: pool,
-          amount: amt,
-          payload: payload,
-          description: "PKOIN22 Bridge -> " + userAddr
-        });
+     });
         if (res && res.rejected) return;
         alert(ru ? "Транзакция PKOIN отправлена в сеть Bastyon!" : "PKOIN transaction broadcast to Bastyon network!");
       } catch (e) {

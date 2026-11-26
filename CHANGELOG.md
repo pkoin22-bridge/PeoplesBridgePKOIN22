@@ -1,3 +1,8 @@
+## [1.1.0-testnet] - 2026-11-26
+### Added & Changed (Architectural Split)
+- **Standalone Oracle & Validator Desktop Dashboard:** Separated operator tools into `oracle/validator_dashboard.py` + `oracle/dashboard.html` with one-button daemon toggle, live Bastyon & OP Sepolia block telemetry, spring-animated Validator Panel, signed tranche monitor, and RU/EN localization.
+- **Streamlined User Wallet UI:** Removed operator-only panels from `frontend/index.html` while keeping Bastyon Mini App SDK integration and custom branding.
+
 ## [1.0.2-testnet] - 2026-11-26
 ### Added & Improved
 - **Bastyon Mini App Identity:** Added `frontend/b_manifest.json` and custom 512x512 layered icon `frontend/b_icon.png` with favicon and header integration.

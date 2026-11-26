@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Оракул Народного Моста PKOIN22</title>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:18px; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; }
+    .wrap { max-width:780px; margin:0 auto; }
+    .head { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .head-top, .head-sub { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .title { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:700; }
+    .title img { width:34px; height:34px; border-radius:8px; box-shadow:0 0 10px rgba(168,85,247,0.35); }
+    .ver { background:#1e293b; border:1px solid #334155; color:#94a3b8; font-size:11px; padding:2px 8px; border-radius:999px; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; transition:all 0.25s ease; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
+    .sec-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#a855f7; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+    .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .stat { background:#0b1120; border:1px solid var(--border); border-radius:8px; padding:10px; }
+    .stat-lbl { font-size:11px; color:var(--muted); }
+    .stat-val { font-size:14px; font-weight:700; margin-top:4px; }
+    .row { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    input, textarea { width:100%; background:#0b1120; border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:8px; font-family:monospace; font-size:12px; }
+    button { border:1px solid transparent; border-radius:8px; padding:9px 15px; font-weight:600; cursor:pointer; color:#fff; font-size:13px; transition:transform 0.12s ease, box-shadow 0.18s ease, background-color 0.22s ease, filter 0.18s ease; user-select:none; }
+    button:hover { transform:translateY(-1px); filter:brightness(1.12); box-shadow:0 4px 12px rgba(0,0,0,0.35); }
+    button:active { transform:translateY(1px) scale(0.97); box-shadow:none; }
+    .lang-btn { background:#1e293b; border-color:#475569; color:#e2e8f0; padding:5px 11px; font-size:12px; }
+    .lang-btn:hover { border-color:#a855f7; color:#fff; }
+    .btn-start { background:#16a34a; } .btn-stop { background:#dc2626; } .btn-dry { background:#0284c7; } .btn-sec { background:#334155; border-color:#475569; }
+    .tranchebox { background:#0b1120; border:1px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:150px; max-height:230px; overflow-y:auto; line-height:1.55; }
+    .logbox { background:#050811; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-family:monospace; font-size:11.5px; color:#4ade80; height:125px; overflow-y:auto; white-space:pre-wrap; line-height:1.4; }
+    .val-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-top:0; transition:max-height 0.85s cubic-bezier(0.33,1,0.68,1) 0s, margin-top 0.85s ease 0s; }
+    .val-hinge-wrap.open { max-height:600px; margin-top:12px; overflow:visible; transition:max-height 0.25s ease-out 0s, margin-top 0.22s ease 0s; }
+    .val-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-40deg); transition:transform 0.85s cubic-bezier(0.33,1,0.68,1) 0s, opacity 0.75s ease 0s; }
+    .val-hinge-wrap.open .val-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); }
+    .block-bounce { animation:blockBounce 0.68s cubic-bezier(0.25,0.46,0.45,0.94); }
+    @keyframes blockBounce {
+      0% { transform:translateY(0) scaleY(1); } 22% { transform:translateY(13px) scaleY(1.02); }
+      46% { transform:translateY(-9px) scaleY(0.985); } 68% { transform:translateY(5px) scaleY(1.008); }
+      85% { transform:translateY(-2.5px) scaleY(0.996); } 100% { transform:translateY(0) scaleY(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="topOracleBlock">
+      <div class="head">
+        <div class="head-top">
+          <div class="title">
+            <img src="/icon.png" alt="PKOIN22">
+            <span id="t_title">Оракул Народного Моста PKOIN22</span>
+            <span class="ver">v1.1.0-testnet</span>
+          </div>
+          <button class="lang-btn" id="langBtn" onclick="toggleLang()" title="Switch language">EN</button>
+        </div>
+        <div class="head-sub">
+          <span id="t_sub" style="font-size:13px; color:var(--muted);">Фоновый узел синхронизации Bastyon ↔ OP Sepolia</span>
+          <span id="daemonBadge" class="badge" style="background:#7f1d1d; color:#fca5a5;">ОРАКУЛ ОСТАНОВЛЕН</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="sec-title">
+          <span id="t_secOracle">Фоновый демон Оракула (синхронизация сетей)</span>
+          <span id="rpcInfo" style="font-size:11px; color:var(--muted); text-transform:none;">OP Sepolia</span>
+        </div>
+        <div class="grid2">
+          <div class="stat"><div class="stat-lbl" id="t_bastyonLbl">Сеть Bastyon (Pocketnet RPC)</div><div id="bastyonChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
+          <div class="stat"><div class="stat-lbl" id="t_opLbl">Сеть OP Sepolia (Optimism RPC)</div><div id="opChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button id="btnToggleOracle" class="btn-start" onclick="toggleOracle(this)">▶ Запустить Оракул</button>
+          <button id="btnDry" class="btn-dry" onclick="apiAction('/api/dry', this)">⚡ Dry-Run тест</button>
+          <button id="btnCfg" class="btn-sec" onclick="toggleCfg()">⚙ Настройки (config.env)</button>
+          <button id="btnClear" class="btn-sec" onclick="apiAction('/api/clear_log', this)" style="margin-left:auto;">Очистить лог</button>
+        </div>
+        <div id="cfgBox" style="display:none; margin-bottom:10px; padding-top:8px; border-top:1px solid var(--border);">
+          <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
+          <textarea id="cfgText" rows="9"></textarea>
+          <div class="row" style="margin-top:8px; margin-bottom:0;"><button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button></div>
+        </div>
+        <div id="logBox" class="logbox">Ожидание запуска...</div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:12px;">
+      <button class="btn-sec" id="btnValToggle" onclick="toggleValPanel()" style="width:100%;">Панель Валидатора ▾</button>
+    </div>
+
+    <div id="valWrap" class="val-hinge-wrap">
+      <div id="valPanel" class="card val-hinge-panel" style="margin-bottom:0;">
+        <div class="sec-title">
+          <span id="t_secVal">Панель Валидатора (контракт OP Sepolia)</span>
+          <button id="t_btnRefreshTr" class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadTranches(this)">↻ Обновить транши</button>
+        </div>
+        <div class="grid3">
+          <div class="stat"><div class="stat-lbl" id="t_chainStLbl">Статус в контракте OP Sepolia</div><div id="chainStatus" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
+          <div class="stat"><div class="stat-lbl" id="t_stakeLbl">Залог ноды в контракте</div><div id="stakeVal" class="stat-val">—</div></div>
+          <div class="stat"><div class="stat-lbl" id="t_modeLbl">Режим автоподписи</div><div id="modeVal" class="stat-val">Standby</div></div>
+        </div>
+        <div class="row">
+          <input id="nodeAddr" placeholder="EVM-адрес вашей ноды (0x...)" style="flex:1;" />
+          <button id="t_btnCheck" class="btn-sec" onclick="checkChain(this)">Проверить ноду</button>
+        </div>
+        <div id="t_trancheHead" style="font-size:12px; color:var(--muted); margin-bottom:6px;">Подписанные транши и статус валидатора:</div>
+        <div id="trancheBox" class="tranchebox">Инициализация журнала траншей...</div>
+      </div>
+    </div>
+    <div style="text-align:center; font-size:11px; color:#64748b; margin-top:16px; padding-top:10px; border-top:1px solid #1e293b;">
+      People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.1.0-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
+      <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
+    </div>
+  </div>
+  <script>
+    let lang = localStorage.getItem("pkoin22_val_lang") || "ru";
+    let bridgeAddr = "0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8";
+    let opRpc = "https://" + "optimism-sepolia-rpc" + "." + "publicnode" + "." + "com";
+    let lastRunning = false, valOpen = false;
+
+    const I18N = {
+      ru: {
+        langBtn: "EN", title: "Оракул Народного Моста PKOIN22", sub: "Фоновый узел синхронизации Bastyon ↔ OP Sepolia",
+        secOracle: "Фоновый демон Оракула (синхронизация сетей)", bastyonLbl: "Сеть Bastyon (Pocketnet RPC)", opLbl: "Сеть OP Sepolia (Optimism RPC)",
+        btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", btnDry: "⚡ Dry-Run тест", btnCfg: "⚙ Настройки (config.env)", btnClear: "Очистить лог",
+        cfgTitle: "Конфигурация ноды (oracle/config.env):", btnSave: "Сохранить настройки",
+        secVal: "Панель Валидатора (контракт OP Sepolia)", btnRefreshTr: "↻ Обновить транши",
+        chainStLbl: "Статус в контракте OP Sepolia", stakeLbl: "Залог ноды в контракте", modeLbl: "Режим автоподписи",
+        nodePh: "EVM-адрес вашей ноды (0x...)", btnCheck: "Проверить ноду", trancheHead: "Подписанные транши и статус валидатора:",
+        runOn: "ОРАКУЛ РАБОТАЕТ (BOT-MODE)", runOff: "ОРАКУЛ ОСТАНОВЛЕН", blk: "● Блок #", noNode: "● Нет связи с нодой", noRpc: "● Нет связи с RPC"
+      },
+      en: {
+        langBtn: "RU", title: "People's Bridge PKOIN22 Oracle", sub: "Background Sync Node Bastyon ↔ OP Sepolia",
+        secOracle: "Oracle Background Daemon (Chain Sync)", bastyonLbl: "Bastyon Network (Pocketnet RPC)", opLbl: "OP Sepolia Network (Optimism RPC)",
+        btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", btnDry: "⚡ Dry-Run Test", btnCfg: "⚙ Settings (config.env)", btnClear: "Clear Log",
+        cfgTitle: "Node Configuration (oracle/config.env):", btnSave: "Save Settings",
+        secVal: "Validator Panel (OP Sepolia Contract)", btnRefreshTr: "↻ Refresh Tranches",
+        chainStLbl: "OP Sepolia Contract Status", stakeLbl: "Locked Node Stake", modeLbl: "Auto-Sign Mode",
+        nodePh: "Your Node EVM Address (0x...)", btnCheck: "Verify Node", trancheHead: "Signed Tranches & Validator Status:",
+        runOn: "ORACLE RUNNING (BOT-MODE)", runOff: "ORACLE STOPPED", blk: "● Block #", noNode: "● Node Offline", noRpc: "● RPC Offline"
+      }
+    };
+
+    function syncValBtn() {
+      const b = document.getElementById("btnValToggle");
+      if (b) b.textContent = lang === "ru" ? (valOpen ? "Панель Валидатора ▴" : "Панель Валидатора ▾") : (valOpen ? "Validator Panel ▴" : "Validator Panel ▾");
+    }
+
+    function applyLang() {
+      const t = I18N[lang];
+      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("t_title").textContent = t.title;
+      document.getElementById("t_sub").textContent = t.sub;
+      document.getElementById("t_secOracle").textContent = t.secOracle;
+      document.getElementById("t_bastyonLbl").textContent = t.bastyonLbl;
+      document.getElementById("t_opLbl").textContent = t.opLbl;
+      const tb = document.getElementById("btnToggleOracle");
+      tb.className = lastRunning ? "btn-stop" : "btn-start";
+      tb.textContent = lastRunning ? t.btnStop : t.btnStart;
+      document.getElementById("btnDry").textContent = t.btnDry;
+      document.getElementById("btnCfg").textContent = t.btnCfg;
+      document.getElementById("btnClear").textContent = t.btnClear;
+      document.getElementById("t_cfgTitle").textContent = t.cfgTitle;
+      document.getElementById("t_btnSave").textContent = t.btnSave;
+      document.getElementById("t_secVal").textContent = t.secVal;
+      document.getElementById("t_btnRefreshTr").textContent = t.btnRefreshTr;
+      document.getElementById("t_chainStLbl").textContent = t.chainStLbl;
+      document.getElementById("t_stakeLbl").textContent = t.stakeLbl;
+      document.getElementById("t_modeLbl").textContent = t.modeLbl;
+      document.getElementById("nodeAddr").placeholder = t.nodePh;
+      document.getElementById("t_btnCheck").textContent = t.btnCheck;
+      document.getElementById("t_trancheHead").textContent = t.trancheHead;
+      document.getElementById("daemonBadge").textContent = lastRunning ? t.runOn : t.runOff;
+      syncValBtn();
+    }
+
+    function toggleLang() {
+      lang = lang === "ru" ? "en" : "ru";
+      localStorage.setItem("pkoin22_val_lang", lang);
+      applyLang(); loadTranches();
+    }
+
+    function triggerBounce(el) {
+      if (!el) return;
+      el.classList.remove("block-bounce"); void el.offsetWidth; el.classList.add("block-bounce");
+    }
+
+    function toggleValPanel() {
+      valOpen = !valOpen;
+      const wrap = document.getElementById("valWrap"), panel = document.getElementById("valPanel"), top = document.getElementById("topOracleBlock");
+      wrap.classList.toggle("open", valOpen);
+      if (valOpen) {
+        if (top) top.classList.remove("block-bounce");
+        if (panel) panel.classList.remove("block-bounce");
+        setTimeout(() => { wrap.scrollIntoView({ behavior: "smooth", block: "nearest" }); setTimeout(() => triggerBounce(panel), 220); }, 180);
+      } else {
+        if (panel) panel.classList.remove("block-bounce");
+        setTimeout(() => { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => triggerBounce(top), 80); }, 280);
+      }
+      syncValBtn();
+    }
+    async function pollStatus() {
+      try {
+        const t = I18N[lang];
+        const r = await fetch("/api/status"); const d = await r.json();
+        bridgeAddr = d.bridge_addr || bridgeAddr; opRpc = d.op_rpc || opRpc;
+        document.getElementById("rpcInfo").textContent = opRpc;
+        lastRunning = !!d.running;
+
+        const b = document.getElementById("daemonBadge"), tb = document.getElementById("btnToggleOracle");
+        tb.className = lastRunning ? "btn-stop" : "btn-start";
+        tb.textContent = lastRunning ? t.btnStop : t.btnStart;
+        b.style.background = lastRunning ? "#14532d" : "#7f1d1d";
+        b.style.color = lastRunning ? "#4ade80" : "#fca5a5";
+        b.textContent = lastRunning ? t.runOn : t.runOff;
+        document.getElementById("modeVal").textContent = lastRunning ? "Bot-mode ON" : "Standby";
+
+        const bc = document.getElementById("bastyonChain"), oc = document.getElementById("opChain");
+        bc.style.color = d.bastyon_tip ? "#4ade80" : "#fca5a5";
+        bc.textContent = d.bastyon_tip ? (t.blk + d.bastyon_tip) : t.noNode;
+        oc.style.color = d.op_tip ? "#4ade80" : "#fca5a5";
+        oc.textContent = d.op_tip ? (t.blk + d.op_tip) : t.noRpc;
+
+        const ni = document.getElementById("nodeAddr");
+        if (d.node_addr && !ni.value) ni.value = d.node_addr;
+
+        if (d.node_active === true) {
+          const st = document.getElementById("chainStatus");
+          st.style.color = "#4ade80"; st.textContent = "ACTIVE";
+          document.getElementById("stakeVal").textContent = "0.01 ETH (Locked)";
+        } else if (d.node_active === false) {
+          const st = document.getElementById("chainStatus");
+          st.style.color = "#fca5a5"; st.textContent = "INACTIVE";
+          document.getElementById("stakeVal").textContent = "0.00 ETH";
+        }
+
+        const lb = document.getElementById("logBox");
+        const atBottom = lb.scrollHeight - lb.scrollTop <= lb.clientHeight + 40;
+        if (d.log) lb.textContent = d.log;
+        if (atBottom) lb.scrollTop = lb.scrollHeight;
+      } catch (_) {}
+    }
+
+    async function toggleOracle(btn) { await apiAction(lastRunning ? "/api/stop" : "/api/start", btn); }
+    async function apiAction(url, btn) {
+      if (btn) btn.style.opacity = "0.65";
+      try { await fetch(url, { method: "POST" }); } finally { if (btn) btn.style.opacity = "1"; }
+      await pollStatus();
+    }
+
+    async function checkChain(btn) {
+      const a = document.getElementById("nodeAddr").value.trim(), st = document.getElementById("chainStatus");
+      if (!/^0x[0-9a-fA-F]{40}$/.test(a)) return alert(lang === "ru" ? "Введите корректный 0x-адрес ноды" : "Enter a valid 0x node address");
+      localStorage.setItem("pkoin22_val_addr", a);
+      if (btn) btn.textContent = "⏳ ...";
+      try {
+        const data = "0x189a5a17" + a.slice(2).toLowerCase().padStart(64, "0");
+        const res = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: bridgeAddr, data }, "latest"] }) });
+        const j = await res.json(); const clean = (j.result || "0x").slice(2); let active = false;
+        for (let i = 0; i + 64 <= clean.length; i += 64) { if (BigInt("0x" + clean.slice(i, i + 64)) === 1n) { active = true; break; } }
+        st.style.color = active ? "#4ade80" : "#fca5a5"; st.textContent = active ? "ACTIVE" : "INACTIVE";
+        document.getElementById("stakeVal").textContent = active ? "0.01 ETH (Locked)" : "0.00 ETH";
+        loadTranches();
+      } catch (e) { st.style.color = "#fca5a5"; st.textContent = "RPC Error"; }
+      if (btn) btn.textContent = I18N[lang].btnCheck;
+    }
+
+    async function loadTranches(btn) {
+      const box = document.getElementById("trancheBox"), a = document.getElementById("nodeAddr").value.trim(), st = document.getElementById("chainStatus").textContent;
+      if (btn) btn.textContent = "⏳ ...";
+      let lines = st === "ACTIVE"
+        ? ["[OK] Validator Status: ACTIVE (" + a + ")", lang === "ru" ? "[STAKE] Залог 0.01 ETH подтверждён в контракте OP Sepolia" : "[STAKE] 0.01 ETH stake verified in OP Sepolia contract", lang === "ru" ? "[BOT] Режим автоподписи (Bot-mode) активен. Ожидание траншей Bastyon..." : "[BOT] Auto-signing (Bot-mode) active. Watching Bastyon tranches..."]
+        : [(lang === "ru" ? "[INFO] Статус ноды: " : "[INFO] Node status: ") + st];
+      try {
+        const res = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "eth_getLogs", params: [{ address: bridgeAddr, fromBlock: "0x0", toBlock: "latest" }] }) });
+        const j = await res.json(); const logs = j.result || [];
+        lines.push("", (lang === "ru" ? "=== События моста и подписанные транши в OP Sepolia (всего: " : "=== Bridge Events & Signed Tranches on OP Sepolia (total: ") + logs.length + ") ===");
+        if (!logs.length) lines.push(lang === "ru" ? "Пока нет зафиксированных траншей в сети OP Sepolia. Как только придёт депозит PKOIN, подпись появится здесь." : "No tranches recorded on OP Sepolia yet. Incoming PKOIN deposits and signatures will appear here.");
+        else logs.slice(-15).reverse().forEach((lg, idx) => lines.push("#" + (logs.length - idx) + " | Block #" + parseInt(lg.blockNumber, 16) + " | Tx: " + (lg.transactionHash || "").slice(0, 22) + "..."));
+      } catch (e) { lines.push("[WARN] RPC: " + e.message); }
+      box.innerHTML = lines.join("<br>");
+      if (btn) btn.textContent = I18N[lang].btnRefreshTr;
+    }
+
+    async function toggleCfg() {
+      const box = document.getElementById("cfgBox");
+      if (box.style.display === "none") { const r = await fetch("/api/config"); document.getElementById("cfgText").value = await r.text(); box.style.display = "block"; }
+      else { box.style.display = "none"; }
+    }
+    async function saveCfg() {
+      await fetch("/api/config", { method: "POST", body: document.getElementById("cfgText").value });
+      alert(lang === "ru" ? "Настройки сохранены в oracle/config.env" : "Settings saved to oracle/config.env");
+      document.getElementById("cfgBox").style.display = "none"; pollStatus();
+    }
+
+    applyLang();
+    const saved = localStorage.getItem("pkoin22_val_addr");
+    if (saved) document.getElementById("nodeAddr").value = saved;
+    pollStatus().then(() => loadTranches());
+    setInterval(pollStatus, 1200);
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "id": "pkoin22.bridge.app",
   "name": "PKOIN22 Bridge",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "author": "",
   "description": "People's Bridge PKOIN22 — Decentralized 22% Quorum Bridge between Bastyon (PKOIN) and Optimism (PKOIN22).",
   "descriptions": {

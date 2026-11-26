@@ -10,3 +10,5 @@ out/
 
 .vault_encrypted/
 secrets/
+archive/
+oracle/oracle.log
