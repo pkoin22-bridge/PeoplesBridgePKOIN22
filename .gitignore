@@ -12,3 +12,4 @@ out/
 secrets/
 archive/
 oracle/oracle.log
+*.odt

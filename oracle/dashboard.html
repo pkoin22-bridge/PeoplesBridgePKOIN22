@@ -96,9 +96,10 @@
           <span id="t_secVal">Панель Валидатора (контракт OP Sepolia)</span>
           <button id="t_btnRefreshTr" class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadTranches(this)">↻ Обновить транши</button>
         </div>
-        <div class="grid3">
-          <div class="stat"><div class="stat-lbl" id="t_chainStLbl">Статус в контракте OP Sepolia</div><div id="chainStatus" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
-          <div class="stat"><div class="stat-lbl" id="t_stakeLbl">Залог ноды в контракте</div><div id="stakeVal" class="stat-val">—</div></div>
+        <div class="grid3" style="grid-template-columns:repeat(4,1fr);">
+          <div class="stat"><div class="stat-lbl" id="t_chainStLbl">Статус в OP Sepolia</div><div id="chainStatus" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
+          <div class="stat"><div class="stat-lbl" id="t_quorumLbl">Кворум сети (22–55)</div><div id="quorumVal" class="stat-val" style="color:#94a3b8;">—</div></div>
+          <div class="stat"><div class="stat-lbl" id="t_stakeLbl">Залог ноды</div><div id="stakeVal" class="stat-val">—</div></div>
           <div class="stat"><div class="stat-lbl" id="t_modeLbl">Режим автоподписи</div><div id="modeVal" class="stat-val">Standby</div></div>
         </div>
         <div class="row">
@@ -127,7 +128,7 @@
         btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", btnDry: "⚡ Dry-Run тест", btnCfg: "⚙ Настройки (config.env)", btnClear: "Очистить лог",
         cfgTitle: "Конфигурация ноды (oracle/config.env):", btnSave: "Сохранить настройки",
         secVal: "Панель Валидатора (контракт OP Sepolia)", btnRefreshTr: "↻ Обновить транши",
-        chainStLbl: "Статус в контракте OP Sepolia", stakeLbl: "Залог ноды в контракте", modeLbl: "Режим автоподписи",
+        chainStLbl: "Статус в контракте OP Sepolia", quorumLbl: "Кворум сети (22–55)", stakeLbl: "Залог ноды", modeLbl: "Режим автоподписи",
         nodePh: "EVM-адрес вашей ноды (0x...)", btnCheck: "Проверить ноду", trancheHead: "Подписанные транши и статус валидатора:",
         runOn: "ОРАКУЛ РАБОТАЕТ (BOT-MODE)", runOff: "ОРАКУЛ ОСТАНОВЛЕН", blk: "● Блок #", noNode: "● Нет связи с нодой", noRpc: "● Нет связи с RPC"
       },
@@ -137,7 +138,7 @@
         btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", btnDry: "⚡ Dry-Run Test", btnCfg: "⚙ Settings (config.env)", btnClear: "Clear Log",
         cfgTitle: "Node Configuration (oracle/config.env):", btnSave: "Save Settings",
         secVal: "Validator Panel (OP Sepolia Contract)", btnRefreshTr: "↻ Refresh Tranches",
-        chainStLbl: "OP Sepolia Contract Status", stakeLbl: "Locked Node Stake", modeLbl: "Auto-Sign Mode",
+        chainStLbl: "OP Sepolia Contract Status", quorumLbl: "Network Quorum (22–55)", stakeLbl: "Node Stake", modeLbl: "Auto-Sign Mode",
         nodePh: "Your Node EVM Address (0x...)", btnCheck: "Verify Node", trancheHead: "Signed Tranches & Validator Status:",
         runOn: "ORACLE RUNNING (BOT-MODE)", runOff: "ORACLE STOPPED", blk: "● Block #", noNode: "● Node Offline", noRpc: "● RPC Offline"
       }
@@ -236,6 +237,13 @@
           document.getElementById("stakeVal").textContent = "0.00 ETH";
         }
 
+                if (d.quorum) {
+          const qv = document.getElementById("quorumVal");
+          const ok = d.quorum.reached;
+          qv.style.color = ok ? "#4ade80" : "#fbbf24";
+          qv.textContent = d.quorum.active + " / " + d.quorum.required + (lang === "ru" ? (ok ? " (Набран)" : " (Не набран)") : (ok ? " (Reached)" : " (Pending)"));
+          window._lastQuorumText = d.quorum.active + " / " + d.quorum.required + (lang === "ru" ? (ok ? " — Кворум набран" : " — Ожидание набора кворума (мин. 22)") : (ok ? " — Quorum reached" : " — Waiting for quorum (min 22)"));
+        }
         const lb = document.getElementById("logBox");
         const atBottom = lb.scrollHeight - lb.scrollTop <= lb.clientHeight + 40;
         if (d.log) lb.textContent = d.log;
@@ -270,9 +278,9 @@
     async function loadTranches(btn) {
       const box = document.getElementById("trancheBox"), a = document.getElementById("nodeAddr").value.trim(), st = document.getElementById("chainStatus").textContent;
       if (btn) btn.textContent = "⏳ ...";
-      let lines = st === "ACTIVE"
+      let lines = []; if (window._lastQuorumText) lines.push("[QUORUM] " + window._lastQuorumText); lines = lines.concat(st === "ACTIVE"
         ? ["[OK] Validator Status: ACTIVE (" + a + ")", lang === "ru" ? "[STAKE] Залог 0.01 ETH подтверждён в контракте OP Sepolia" : "[STAKE] 0.01 ETH stake verified in OP Sepolia contract", lang === "ru" ? "[BOT] Режим автоподписи (Bot-mode) активен. Ожидание траншей Bastyon..." : "[BOT] Auto-signing (Bot-mode) active. Watching Bastyon tranches..."]
-        : [(lang === "ru" ? "[INFO] Статус ноды: " : "[INFO] Node status: ") + st];
+        : [(lang === "ru" ? "[INFO] Статус ноды: " : "[INFO] Node status: ") + st]);
       try {
         const res = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "eth_getLogs", params: [{ address: bridgeAddr, fromBlock: "0x0", toBlock: "latest" }] }) });
         const j = await res.json(); const logs = j.result || [];

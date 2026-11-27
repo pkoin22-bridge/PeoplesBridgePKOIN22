@@ -82,6 +82,22 @@ def rpc_block_height(url, method, cookie_path=""):
         pass
     return None
 
+def get_quorum_stats(rpc_url, bridge_addr):
+    if not (rpc_url and bridge_addr): return None
+    try:
+        # currentActiveCount() -> selector 0x7b78c796
+        payload = json.dumps({"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"to":bridge_addr,"data":"0x7b78c796"},"latest"]}).encode()
+        req = urllib.request.Request(rpc_url, data=payload, headers={"Content-Type":"application/json","User-Agent":"Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=4) as r:
+            res = json.loads(r.read().decode()).get("result", "")
+            if res and res != "0x":
+                active = int(res, 16)
+                needed = max(22, min(55, (active * 22) // 100))
+                return {"active": active, "required": needed, "reached": active >= needed}
+    except Exception:
+        pass
+    return None
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args): pass
     def do_GET(self):
@@ -90,7 +106,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif self.path == "/api/status":
             cfg = read_env()
             lines = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines() if LOG_FILE.exists() else []
-            payload = json.dumps({"running": is_running(), "node_addr": get_node_addr(cfg), "bastyon_tip": rpc_block_height(cfg.get("BASTYON_RPC_URL","http://127.0.0.1:37071"), "getblockcount", cfg.get("BASTYON_COOKIE_PATH","")), "op_tip": rpc_block_height(cfg.get("OP_RPC_URL",""), "eth_blockNumber"), "node_active": check_node_active(cfg.get("OP_RPC_URL",""), cfg.get("BRIDGE_CONTRACT_ADDRESS",""), get_node_addr(cfg)), "bridge_addr": cfg.get("BRIDGE_CONTRACT_ADDRESS", ""), "op_rpc": cfg.get("OP_RPC_URL", ""), "log": "\n".join(lines[-120:]) or "Журнал пуст. Нажмите «Запустить Оракул» или «Dry-Run тест»."}).encode("utf-8")
+            payload = json.dumps({"running": is_running(), "node_addr": get_node_addr(cfg), "bastyon_tip": rpc_block_height(cfg.get("BASTYON_RPC_URL","http://127.0.0.1:37071"), "getblockcount", cfg.get("BASTYON_COOKIE_PATH","")), "op_tip": rpc_block_height(cfg.get("OP_RPC_URL",""), "eth_blockNumber"), "quorum": get_quorum_stats(cfg.get("OP_RPC_URL",""), cfg.get("BRIDGE_CONTRACT_ADDRESS","")), "node_active": check_node_active(cfg.get("OP_RPC_URL",""), cfg.get("BRIDGE_CONTRACT_ADDRESS",""), get_node_addr(cfg)), "bridge_addr": cfg.get("BRIDGE_CONTRACT_ADDRESS", ""), "op_rpc": cfg.get("OP_RPC_URL", ""), "log": "\n".join(lines[-120:]) or "Журнал пуст. Нажмите «Запустить Оракул» или «Dry-Run тест»."}).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/config":
             txt = ENV_FILE.read_text(encoding="utf-8") if ENV_FILE.exists() else ""
