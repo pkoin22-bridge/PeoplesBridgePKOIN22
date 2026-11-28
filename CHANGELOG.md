@@ -19,7 +19,7 @@
 
 ## [v1.0.0-testnet] — 2026-11-22
 ### Развёрнуто в сети OP Sepolia (Chain ID: 11155420)
-* `PeopleBridgePKOIN22` (`PKOIN22`): `0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8`
+* `PeopleBridgePKOIN22` (`PKOIN22`): `0x456B0A1596874aE12e9a7DB93CF44BFE7403bf2b`
 * `NoWithdrawLiquidityVault`: `0xB79fb2C2a44f7F09937Cb11D33741a269aD9375D`
 
 ### Основные возможности релиза

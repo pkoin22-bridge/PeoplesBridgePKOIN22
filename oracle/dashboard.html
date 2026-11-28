@@ -117,7 +117,7 @@
   </div>
   <script>
     let lang = localStorage.getItem("pkoin22_val_lang") || "ru";
-    let bridgeAddr = "0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8";
+    let bridgeAddr = "0x456B0A1596874aE12e9a7DB93CF44BFE7403bf2b";
     let opRpc = "https://" + "optimism-sepolia-rpc" + "." + "publicnode" + "." + "com";
     let lastRunning = false, valOpen = false;
 
@@ -168,6 +168,7 @@
       document.getElementById("t_secVal").textContent = t.secVal;
       document.getElementById("t_btnRefreshTr").textContent = t.btnRefreshTr;
       document.getElementById("t_chainStLbl").textContent = t.chainStLbl;
+      document.getElementById("t_quorumLbl").textContent = t.quorumLbl;
       document.getElementById("t_stakeLbl").textContent = t.stakeLbl;
       document.getElementById("t_modeLbl").textContent = t.modeLbl;
       document.getElementById("nodeAddr").placeholder = t.nodePh;
@@ -282,11 +283,31 @@
         ? ["[OK] Validator Status: ACTIVE (" + a + ")", lang === "ru" ? "[STAKE] Залог 0.01 ETH подтверждён в контракте OP Sepolia" : "[STAKE] 0.01 ETH stake verified in OP Sepolia contract", lang === "ru" ? "[BOT] Режим автоподписи (Bot-mode) активен. Ожидание траншей Bastyon..." : "[BOT] Auto-signing (Bot-mode) active. Watching Bastyon tranches..."]
         : [(lang === "ru" ? "[INFO] Статус ноды: " : "[INFO] Node status: ") + st]);
       try {
-        const res = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "eth_getLogs", params: [{ address: bridgeAddr, fromBlock: "0x0", toBlock: "latest" }] }) });
+        const bRes = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 9, method: "eth_blockNumber", params: [] }) });
+        const tipHex = (await bRes.json()).result || "0x0";
+        const fromHex = "0x" + Math.max(0, parseInt(tipHex, 16) - 50000).toString(16);
+        const res = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "eth_getLogs", params: [{ address: bridgeAddr, fromBlock: fromHex, toBlock: "latest" }] }) });
         const j = await res.json(); const logs = j.result || [];
         lines.push("", (lang === "ru" ? "=== События моста и подписанные транши в OP Sepolia (всего: " : "=== Bridge Events & Signed Tranches on OP Sepolia (total: ") + logs.length + ") ===");
         if (!logs.length) lines.push(lang === "ru" ? "Пока нет зафиксированных траншей в сети OP Sepolia. Как только придёт депозит PKOIN, подпись появится здесь." : "No tranches recorded on OP Sepolia yet. Incoming PKOIN deposits and signatures will appear here.");
-        else logs.slice(-15).reverse().forEach((lg, idx) => lines.push("#" + (logs.length - idx) + " | Block #" + parseInt(lg.blockNumber, 16) + " | Tx: " + (lg.transactionHash || "").slice(0, 22) + "..."));
+        else logs.slice(-15).reverse().forEach((lg, idx) => {
+          const blk = parseInt(lg.blockNumber, 16);
+          const t0 = (lg.topics && lg.topics.at(0)) || "";
+          const raw = (lg.data || "0x").slice(2);
+          let kind = lang === "ru" ? "[СОБЫТИЕ КОНТРАКТА]" : "[CONTRACT EVENT]";
+          if (t0 === "0x2eff3c6df3d5e2a2fdb64038eb9544cf3cb87dc399da842ca72111fd7e46ac67" && raw.length >= 128) {
+            const curV = BigInt("0x" + raw.slice(0, 64));
+            const reqV = BigInt("0x" + raw.slice(64, 128));
+            kind = (lang === "ru" ? "[ПОДПИСЬ ТРАНША / VoteCast] Голосов: " : "[TRANCHE SIGNED / VoteCast] Votes: ") + curV + " / " + reqV;
+          } else if (t0 === "0xb098a592c213bb65419fbec76799a12091bcb1ab0dfc0890bbc386f7980378e3") {
+            kind = lang === "ru" ? "[РЕГИСТРАЦИЯ НОДЫ / NodeRegistered] Залог 0.01 ETH" : "[NODE REGISTERED] 0.01 ETH Stake";
+          } else if (t0 === "0x910d700537ab950f4adfca411d1786b79ad3554012efa38a605d2470263b7524") {
+            kind = lang === "ru" ? "[ЗАПРОС ВЫВОДА / ReleaseRequested]" : "[RELEASE REQUESTED]";
+          }
+          const tx = lg.transactionHash || "";
+          const url = "https://" + "optimism-sepolia" + "." + "blockscout" + "." + "com/tx/" + tx;
+          lines.push("#" + (logs.length - idx) + " | Block #" + blk + " | " + kind + "<br>&nbsp;&nbsp;Tx: <a href=\"" + url + "\" target=\"_blank\" style=\"color:#7dd3fc; text-decoration:underline; word-break:break-all;\">" + tx + "</a>");
+        });
       } catch (e) { lines.push("[WARN] RPC: " + e.message); }
       box.innerHTML = lines.join("<br>");
       if (btn) btn.textContent = I18N[lang].btnRefreshTr;

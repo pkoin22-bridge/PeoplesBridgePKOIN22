@@ -24,7 +24,7 @@ def read_env():
 def build_args(dry_run=False):
     cfg = read_env()
     py_bin = str(VENV_PY) if VENV_PY.exists() else "python3"
-    cmd = [py_bin, "-u", str(RUN_SCRIPT), "--bastyon-url", cfg.get("BASTYON_RPC_URL", "http://127.0.0.1:37071"), "--lock-address", cfg.get("BRIDGE_LOCK_ADDRESS", "ZBridgeLockAddressPlaceholder111111"), "--op-url", cfg.get("OP_RPC_URL", "https://optimism.io"), "--bridge-address", cfg.get("BRIDGE_CONTRACT_ADDRESS", "0x4Be34FF051FdD259012764adC0c3F28A3c60a1A8")]
+    cmd = [py_bin, "-u", str(RUN_SCRIPT), "--bastyon-url", cfg.get("BASTYON_RPC_URL", "http://127.0.0.1:37071"), "--lock-address", cfg.get("BRIDGE_LOCK_ADDRESS", "ZBridgeLockAddressPlaceholder111111"), "--op-url", cfg.get("OP_RPC_URL", "https://optimism.io"), "--bridge-address", cfg.get("BRIDGE_CONTRACT_ADDRESS", "0x456B0A1596874aE12e9a7DB93CF44BFE7403bf2b")]
     for env_k, flag in (("BASTYON_COOKIE_PATH", "--cookie-path"), ("BASTYON_RPC_USER", "--bastyon-user"), ("BASTYON_RPC_PASS", "--bastyon-pass"), ("BRIDGE_REDEEM_SCRIPT", "--redeem-script"), ("ORACLE_BASTYON_WIF", "--bastyon-wif"), ("ORACLE_EVM_PRIVATE_KEY", "--priv-key")):
         if cfg.get(env_k):
             cmd += [flag, cfg[env_k]]
@@ -85,8 +85,8 @@ def rpc_block_height(url, method, cookie_path=""):
 def get_quorum_stats(rpc_url, bridge_addr):
     if not (rpc_url and bridge_addr): return None
     try:
-        # currentActiveCount() -> selector 0x7b78c796
-        payload = json.dumps({"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"to":bridge_addr,"data":"0x7b78c796"},"latest"]}).encode()
+        # currentActiveCount() -> selector 0x62d2ded1
+        payload = json.dumps({"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"to":bridge_addr,"data":"0x62d2ded1"},"latest"]}).encode()
         req = urllib.request.Request(rpc_url, data=payload, headers={"Content-Type":"application/json","User-Agent":"Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=4) as r:
             res = json.loads(r.read().decode()).get("result", "")
