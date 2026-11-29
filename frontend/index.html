@@ -68,7 +68,7 @@
         <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
           <div id="t_activeNodesLbl" style="font-size:11px; color:#94a3b8;">Активных нод</div>
           <div id="activeNodesCount" style="font-size:15px; font-weight:700; color:#22c55e; margin-top:4px;">— / 22</div>
-          <div id="t_vaultLbl" style="font-size:10px; color:#64748b; margin-top:2px;">Сейф: 0xB79f...375D</div>
+          <div id="t_vaultLbl" style="font-size:10px; color:#64748b; margin-top:2px;">Сейф: 0xfE5a...14dC</div>
         </div>
         <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -97,6 +97,7 @@
         <span class="label" id="t_lblMultisig">1. Мультисиг-адрес моста в Bastyon:</span>
         <div class="mono" id="multisigAddr">P-адрес хранилища (уточняется после сбора 22 нод)</div>
         <span class="label" id="t_lblPayload">2. Код получателя для транзакции в сети Bastyon:</span>
+        <input id="manualEvmInput" placeholder="Или вставьте свой EVM-адрес (0x...) вручную" oninput="onManualEvmInput()" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
         <div class="mono" id="opReturnBox">Сначала подключите кошелёк</div>
                 <button class="sec" id="t_btnCopy" onclick="copyPayload()">Скопировать код получателя</button>
         <div id="bastyonPayBox" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid #334155;">
@@ -107,7 +108,10 @@
       </div>
 
       <div id="panelOut" class="hidden">
-        <div class="label" id="t_lblBal">Ваш баланс: <b id="wpkoinBalance">0.0000 PKOIN22</b></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div class="label" id="t_lblBal" style="margin-bottom:0;">Ваш баланс: <b id="wpkoinBalance">0.0000 PKOIN22</b></div>
+          <button type="button" class="sec" id="t_btnWatch" onclick="addTokenToWallet()" style="width:auto; padding:5px 10px; font-size:11px;">+ В кошелёк</button>
+        </div>
         <input id="burnAmount" type="number" step="0.0001" placeholder="Сумма PKOIN22 для вывода" style="margin-bottom:10px;" />
         <input id="bastyonDest" placeholder="Ваш P-адрес в сети Bastyon" style="margin-bottom:12px;" />
         <button id="t_btnBurn" onclick="burnAndRelease()">Конвертировать PKOIN22 в PKOIN</button>
@@ -115,10 +119,14 @@
       </div>
 
     </div>
-
-        </div>
-
+    <div style="text-align:center; font-size:11px; color:#64748b; margin-top:14px; padding-top:10px; border-top:1px solid #1e293b;">
+      People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.1.0-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
+      <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
+      <div style="margin-top:8px;">
+        <a id="t_dlOffline" href="./pkoin22-wallet-offline.zip" download style="color:#38bdf8; text-decoration:none; font-size:11px; border:1px solid #334155; padding:4px 10px; border-radius:999px; display:inline-block; background:#0f172a;">⬇ Скачать локальный кошелёк (ПК / Телефон)</a>
       </div>
+    </div>
+  </div>
 
   <script>
     const DEFAULT_BRIDGE_ADDR = "0x456B0A1596874aE12e9a7DB93CF44BFE7403bf2b";
@@ -131,7 +139,7 @@
       ru: {
         title: "Народный Мост PKOIN22", subtitle: "Кворум 22% (22–55 нод)", notConnected: "Не подключено",
         contractPh: "Адрес контракта PeopleBridgePKOIN22 (0x...)", btnConnect: "Подключите ваш Wallet", btnConnected: "Wallet подключен ✓", btnCopyAddr: "Копировать",
-        activeNodes: "Активных нод", vault: "Сейф: 0xB79f...375D", waitPool: "Ожидает пул",
+        activeNodes: "Активных нод", vault: "Сейф: 0xfE5a...14dC", waitPool: "Ожидает пул",
         setAddr: "задать адрес &#9998;", liqPrefix: "Ликв.: ", quorumPrefix: "кворум: ",
         lblMultisig: "1. Мультисиг-адрес моста в Bastyon:", multisigVal: "P-адрес хранилища (уточняется после сбора 22 нод)",
         lblPayload: "2. Код получателя для транзакции в сети Bastyon:", connectFirst: "Сначала подключите кошелёк",
@@ -147,7 +155,7 @@
       en: {
         title: "People's Bridge PKOIN22", subtitle: "22% Quorum (22–55 nodes)", notConnected: "Not connected",
         contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet", btnConnected: "Wallet connected ✓", btnCopyAddr: "Copy",
-        activeNodes: "Active nodes", vault: "Vault: 0xB79f...375D", waitPool: "Awaiting pool",
+        activeNodes: "Active nodes", vault: "Vault: 0xfE5a...14dC", waitPool: "Awaiting pool",
         setAddr: "set address &#9998;", liqPrefix: "Liq.: ", quorumPrefix: "quorum: ",
         lblMultisig: "1. Bridge Multisig Address on Bastyon:", multisigVal: "Vault P-address (finalized after 22 nodes join)",
         lblPayload: "2. Recipient Code for Bastyon transaction:", connectFirst: "Connect your wallet first",
@@ -164,7 +172,7 @@
 
     function t(k) { return I18N[currentLang][k] || I18N.ru[k]; }
 
-    function applyLang(lang) { setTimeout(syncValLang, 0);
+    function applyLang(lang) { 
       currentLang = lang === "en" ? "en" : "ru";
       localStorage.setItem("pkoin22_lang", currentLang);
       document.documentElement.lang = currentLang;
@@ -183,11 +191,17 @@
       if (!userAddr) document.getElementById("opReturnBox").textContent = t("connectFirst");
       else document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
       document.getElementById("t_btnCopy").textContent = t("btnCopy");
+      const mInp = document.getElementById("manualEvmInput");
+      if (mInp) mInp.placeholder = currentLang === "ru" ? "Или вставьте свой EVM-адрес (0x...) вручную" : "Or paste your EVM address (0x...) manually";
+      const dlOff = document.getElementById("t_dlOffline");
+      if (dlOff) dlOff.textContent = currentLang === "ru" ? "⬇ Скачать локальный кошелёк (ПК / Телефон)" : "⬇ Download Local Offline Wallet (PC / Mobile)";
       const balText = document.getElementById("wpkoinBalance").textContent;
       document.getElementById("t_lblBal").innerHTML = t("lblBal") + '<b id="wpkoinBalance">' + balText + '</b>';
       document.getElementById("burnAmount").placeholder = t("burnAmtPh");
       document.getElementById("bastyonDest").placeholder = t("bastyonDstPh");
       document.getElementById("t_btnBurn").textContent = t("btnBurn");
+      const wBtn = document.getElementById("t_btnWatch");
+      if (wBtn) wBtn.textContent = currentLang === "ru" ? "+ В кошелёк" : "+ Add to Wallet";
       const bPool = document.getElementById("bastyonPoolInput");
       if (bPool) bPool.placeholder = currentLang === "ru" ? "P/Z-адрес мультисиг-пула Bastyon" : "Bastyon multisig pool P/Z-address";
       const bAmt = document.getElementById("bastyonAmtInput");
@@ -282,7 +296,7 @@
             await eth().request({ method: "wallet_addEthereumChain", params: [{
               chainId: "0xaa37dc", chainName: "OP Sepolia",
               nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
-              rpcUrls: ["https://optimism.io"], blockExplorerUrls: ["https://etherscan.io"]
+              rpcUrls: ["https://" + "sepolia.optimism.io"], blockExplorerUrls: ["https://" + "://blockscout.com"]
             }] });
           }
         }
@@ -310,8 +324,7 @@
 
     async function rpcCall(to, data) {
       const callData = { to, data };
-      if (eth()) return await eth().request({ method: "eth_call", params: [callData, "latest"] });
-      const r = await fetch("https://sepolia.optimism.io", {
+      const r = await fetch("https://" + "sepolia.optimism.io", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [callData, "latest"] })
       });
@@ -378,6 +391,16 @@
       } catch (e) { console.error(e); }
     }
 
+    function onManualEvmInput() {
+      const v = (document.getElementById("manualEvmInput").value || "").trim();
+      if (isValidAddr(v)) {
+        userAddr = v;
+        document.getElementById("opReturnBox").textContent = "504b3232" + v.slice(2).toLowerCase();
+      } else if (!v) {
+        document.getElementById("opReturnBox").textContent = t("connectFirst");
+      }
+    }
+
     function copyPayload() {
       const v = document.getElementById("opReturnBox").textContent;
       if (!v.startsWith("504b3232")) return alert(t("connectFirst"));
@@ -407,7 +430,61 @@
       } catch (e) { st.textContent = t("txErr") + (e.message || e); }
     }
 
-     });
+    async function addTokenToWallet() {
+      if (!eth()) return alert(t("alertNoWallet"));
+      try {
+        await eth().request({
+          method: "wallet_watchAsset",
+          params: {
+            type: "ERC20",
+            options: {
+              address: bridgeAddr,
+              symbol: "PKOIN22",
+              decimals: 18,
+              image: window.location.origin + "/b_icon.png"
+            }
+          }
+        });
+      } catch (e) { alert(t("txErr") + (e.message || e)); }
+    }
+
+    let bastyonSdk = null;
+    function initBastyonMiniApp() {
+      const stEl = document.getElementById("bastyonSdkStatus");
+      try {
+        if (window.BastyonSdk) {
+          bastyonSdk = new window.BastyonSdk();
+          bastyonSdk.init().then(() => {
+            if (stEl) stEl.textContent = currentLang === "ru" ? "Bastyon SDK: Подключён ✓" : "Bastyon SDK: Connected ✓";
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    async function sendViaBastyonSdk() {
+      const ru = currentLang === "ru";
+      if (!userAddr) return alert(t("alertNeedConn"));
+      const poolInp = document.getElementById("bastyonPoolInput");
+      const amtInp = document.getElementById("bastyonAmtInput");
+      const poolAddr = (poolInp ? poolInp.value : "").trim();
+      const amt = parseFloat((amtInp ? amtInp.value : "0").trim());
+      if (!poolAddr || (!poolAddr.startsWith("P") && !poolAddr.startsWith("Z"))) {
+        return alert(ru ? "Укажите корректный P/Z-адрес пула Bastyon!" : "Enter a valid Bastyon pool P/Z-address!");
+      }
+      if (!amt || amt <= 0) return alert(t("alertNeedAmt"));
+      const payloadHex = "504b3232" + userAddr.slice(2).toLowerCase();
+      if (!bastyonSdk) {
+        return alert(ru
+          ? "Откройте приложение внутри Bastyon для автоплатежа или отправьте " + amt + " PKOIN на " + poolAddr + " с OP_RETURN: " + payloadHex
+          : "Open inside Bastyon for 1-click payment, or send " + amt + " PKOIN to " + poolAddr + " with OP_RETURN: " + payloadHex);
+      }
+      try {
+        const res = await bastyonSdk.payment({
+          address: poolAddr,
+          amount: amt,
+          message: "PKOIN22 Bridge",
+          opreturn: payloadHex
+        });
         if (res && res.rejected) return;
         alert(ru ? "Транзакция PKOIN отправлена в сеть Bastyon!" : "PKOIN transaction broadcast to Bastyon network!");
       } catch (e) {
