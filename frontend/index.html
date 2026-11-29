@@ -430,6 +430,19 @@
       } catch (e) { st.textContent = t("txErr") + (e.message || e); }
     }
 
+    function getTokenIconDataUrl() {
+      try {
+        const img = document.querySelector(".header-logo");
+        if (!img || !img.complete || !img.naturalWidth) return window.location.origin + "/b_icon.png";
+        const c = document.createElement("canvas");
+        c.width = 64; c.height = 64;
+        c.getContext("2d").drawImage(img, 0, 0, 64, 64);
+        return c.toDataURL("image/png");
+      } catch (_) {
+        return window.location.origin + "/b_icon.png";
+      }
+    }
+
     async function addTokenToWallet() {
       if (!eth()) return alert(t("alertNoWallet"));
       try {
@@ -441,7 +454,7 @@
               address: bridgeAddr,
               symbol: "PKOIN22",
               decimals: 18,
-              image: window.location.origin + "/b_icon.png"
+              image: getTokenIconDataUrl()
             }
           }
         });
