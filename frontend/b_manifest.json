@@ -10,7 +10,7 @@
   },
   "scope": "./",
   "start_url": "./index.html",
-  "icon": "./b_icon.png",
+  "icon": "./b_wallet_icon.png",
   "permissions": [
     "account",
     "payment"

@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>People's Bridge PKOIN22</title>
-  <link rel="icon" type="image/png" sizes="512x512" href="./b_icon.png">
-  <link rel="shortcut icon" type="image/png" href="./b_icon.png">
-  <link rel="apple-touch-icon" href="./b_icon.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./b_wallet_icon.png">
+  <link rel="shortcut icon" type="image/png" href="./b_wallet_icon.png">
+  <link rel="apple-touch-icon" href="./b_wallet_icon.png">
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#ef4444; --ok:#22c55e; }
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
@@ -40,7 +40,7 @@
     <div class="header" style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-          <b id="t_title"><img src="./b_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">Народный Мост PKOIN22</b>
+          <b id="t_title"><img src="./b_wallet_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">Народный Мост PKOIN22</b>
           <span class="badge" style="font-size:11px;padding:2px 8px;">v1.1.0-testnet</span>
         </div>
         <button class="lang-btn" id="langToggle" onclick="toggleLang()" title="Switch language">EN</button>
@@ -177,7 +177,7 @@
       localStorage.setItem("pkoin22_lang", currentLang);
       document.documentElement.lang = currentLang;
       document.getElementById("langToggle").textContent = currentLang === "ru" ? "EN" : "RU";
-      document.getElementById("t_title").innerHTML = '<img src="./b_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">' + t("title");
+      document.getElementById("t_title").innerHTML = '<img src="./b_wallet_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">' + t("title");
       document.getElementById("t_subtitle").textContent = t("subtitle");
       if (!userAddr) document.getElementById("netBadge").textContent = t("notConnected");
       document.getElementById("contractAddr").placeholder = t("contractPh");
