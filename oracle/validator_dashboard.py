@@ -124,7 +124,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif self.path == "/api/stop":
             if is_running():
                 oracle_proc.terminate()
-                try: oracle_proc.wait(timeout=4)
+                try: oracle_proc.wait(timeout=1.5)
                 except Exception: oracle_proc.kill()
                 with open(LOG_FILE, "a", encoding="utf-8") as lf: lf.write("--- Оракул остановлен оператором ---\n")
             self.send_response(200); self.end_headers()

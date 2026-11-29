@@ -158,8 +158,9 @@
       document.getElementById("t_bastyonLbl").textContent = t.bastyonLbl;
       document.getElementById("t_opLbl").textContent = t.opLbl;
       const tb = document.getElementById("btnToggleOracle");
-      tb.className = lastRunning ? "btn-stop" : "btn-start";
-      tb.textContent = lastRunning ? t.btnStop : t.btnStart;
+      const isRun = tb.classList.contains("btn-stop") || lastRunning;
+      tb.className = isRun ? "btn-stop" : "btn-start";
+      tb.textContent = isRun ? t.btnStop : t.btnStart;
       document.getElementById("btnDry").textContent = t.btnDry;
       document.getElementById("btnCfg").textContent = t.btnCfg;
       document.getElementById("btnClear").textContent = t.btnClear;
@@ -174,14 +175,14 @@
       document.getElementById("nodeAddr").placeholder = t.nodePh;
       document.getElementById("t_btnCheck").textContent = t.btnCheck;
       document.getElementById("t_trancheHead").textContent = t.trancheHead;
-      document.getElementById("daemonBadge").textContent = lastRunning ? t.runOn : t.runOff;
+      document.getElementById("daemonBadge").textContent = isRun ? t.runOn : t.runOff;
       syncValBtn();
     }
 
     function toggleLang() {
       lang = lang === "ru" ? "en" : "ru";
       localStorage.setItem("pkoin22_val_lang", lang);
-      applyLang(); loadTranches();
+      applyLang(); if (valOpen) loadTranches();
     }
 
     function triggerBounce(el) {
@@ -252,7 +253,15 @@
       } catch (_) {}
     }
 
-    async function toggleOracle(btn) { await apiAction(lastRunning ? "/api/stop" : "/api/start", btn); }
+    async function toggleOracle(btn) {
+      const nextRunning = !lastRunning;
+      lastRunning = nextRunning;
+      applyLang();
+      const b = document.getElementById("daemonBadge");
+      b.style.background = nextRunning ? "#14532d" : "#7f1d1d";
+      b.style.color = nextRunning ? "#4ade80" : "#fca5a5";
+      await apiAction(nextRunning ? "/api/start" : "/api/stop", btn);
+    }
     async function apiAction(url, btn) {
       if (btn) btn.style.opacity = "0.65";
       try { await fetch(url, { method: "POST" }); } finally { if (btn) btn.style.opacity = "1"; }
