@@ -1,9 +1,21 @@
 import hashlib
+from decimal import Decimal, ROUND_HALF_UP
 import os
 import requests
 from web3 import Web3
 
 BRIDGE_MAGIC_HEX = "504b3232"  # ASCII "PK22"
+
+def pkoin_to_satoshi(val) -> int:
+    return int((Decimal(str(val)) * Decimal(10**8)).to_integral_value(rounding=ROUND_HALF_UP))
+
+def required_confirmations(amount_satoshi: int) -> int:
+    pkoin = Decimal(amount_satoshi) / Decimal(10**8)
+    if pkoin > Decimal(50000):
+        return 60
+    if pkoin >= Decimal(1000):
+        return 22
+    return 6
 
 def double_sha256(data: bytes) -> bytes:
     return hashlib.sha256(hashlib.sha256(data).digest()).digest()
@@ -146,7 +158,7 @@ class BastyonRPC:
                 hit = next((a for a in addrs if a in vault_set), None)
                 if hit:
                     matched_vault = hit
-                    amount_satoshi += int(round(float(vout["value"]) * 10**8))
+                    amount_satoshi += pkoin_to_satoshi(vout["value"])
 
                 asm = spk.get("asm", "")
                 if asm.startswith("OP_RETURN "):
@@ -186,8 +198,8 @@ class BastyonRPC:
         utxos = self.call("listunspent", [6, 9999999, [vault_address]])
         utxos.sort(key=lambda u: (u["txid"], u["vout"]))
 
-        target_sat = int(round(amount_pkoin * 10**8))
-        fee_sat = int(round(network_fee_pkoin * 10**8))
+        target_sat = pkoin_to_satoshi(amount_pkoin)
+        fee_sat = pkoin_to_satoshi(network_fee_pkoin)
         net_send_sat = target_sat - fee_sat
         if net_send_sat <= 0:
             raise ValueError(f"Сумма вывода {amount_pkoin} меньше комиссии сети {network_fee_pkoin}")
@@ -196,7 +208,7 @@ class BastyonRPC:
         total_in_sat = 0
         for u in utxos:
             selected.append(u)
-            total_in_sat += int(round(float(u["amount"]) * 10**8))
+            total_in_sat += pkoin_to_satoshi(u["amount"])
             if total_in_sat >= target_sat:
                 break
 

@@ -4,7 +4,7 @@ import os
 import time
 from web3 import Web3
 from auto_discover import find_bastyon_cookie
-from bastyon_client import BastyonRPC, make_leaf, build_merkle_tree
+from bastyon_client import BastyonRPC, make_leaf, build_merkle_tree, required_confirmations
 
 ABI_PATH = os.path.expanduser("~/pkoin22-bridge/out/PeopleBridgePKOIN22.sol/PeopleBridgePKOIN22.json")
 
@@ -46,17 +46,21 @@ def run_daemon(
     account = w3.eth.account.from_key(priv_key)
     bridge = w3.eth.contract(address=Web3.to_checksum_address(bridge_addr), abi=load_bridge_abi())
 
-    last_bastyon_height = bastyon.call("getblockcount") - 6
+    tip_init = bastyon.call("getblockcount")
+    last_bastyon_height = max(0, tip_init - 60)
     last_op_block = w3.eth.block_number
     last_stale_check = 0
-    print(f"[START] Валидатор EVM={account.address} запущен | Шлюзов={len(vaults)} | Bastyon=#{last_bastyon_height} | OP=#{last_op_block}")
+    submitted_txids = set()
+    print(f"[START] Валидатор EVM={account.address} запущен | Шлюзов={len(vaults)} | Bastyon=#{tip_init} | OP=#{last_op_block}")
 
     while True:
         try:
-            # 1. Входящий поток: Bastyon -> Optimism (по всем активным Z-шлюзам)
-            finalized_bastyon = bastyon.call("getblockcount") - 6
-            while last_bastyon_height < finalized_bastyon:
-                target = last_bastyon_height + 1
+            # 1. Входящий поток: Bastyon -> Optimism с динамическими подтверждениями (6 / 22 / 60 блоков)
+            tip_bastyon = bastyon.call("getblockcount")
+            scan_from = max(last_bastyon_height + 1, tip_bastyon - 60)
+            scan_to = tip_bastyon - 6
+            for target in range(scan_from, scan_to + 1):
+                confs = tip_bastyon - target + 1
                 deposits = bastyon.extract_deposits(target, vaults)
                 if deposits:
                     leaves = [make_leaf(d["txid_le"], d["recipient"], d["amount_wei"]) for d in deposits]
@@ -64,6 +68,13 @@ def run_daemon(
                     round_id = target // 100
 
                     for idx, dep in enumerate(deposits):
+                        txid_be = dep["txid_be"]
+                        if txid_be in submitted_txids:
+                            continue
+                        need_confs = required_confirmations(dep["amount_satoshi"])
+                        if confs < need_confs:
+                            print(f"[Bastyon #{target}] Депозит {txid_be[:12]}... ожидает глубину {confs}/{need_confs} блоков")
+                            continue
                         tx = bridge.functions.processBridgeTransfer(
                             dep["txid_le"], target, idx, proofs[idx],
                             dep["recipient"], dep["amount_wei"], round_id
@@ -76,9 +87,11 @@ def run_daemon(
                         })
                         signed = account.sign_transaction(tx)
                         tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
-                        print(f"[Bastyon #{target}] Депозит в {dep.get('vault_address', '?')[:10]}... | Голос за {dep['txid_be']} отправлен: {tx_hash.hex()}")
+                        submitted_txids.add(txid_be)
+                        print(f"[Bastyon #{target}] ({confs}/{need_confs} confs) Депозит в {dep.get('vault_address', '?')[:10]}... | Голос за {txid_be} отправлен: {tx_hash.hex()}")
 
-                last_bastyon_height = target
+                if confs >= 60:
+                    last_bastyon_height = max(last_bastyon_height, target)
 
             # 2. Периодический аудит зависших UTXO (рубежи CSV 7 / 22 / 44 дня)
             if finalized_bastyon - last_stale_check >= 100:
