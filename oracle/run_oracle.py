@@ -61,6 +61,8 @@ def run_daemon(
             scan_to = tip_bastyon - 6
             for target in range(scan_from, scan_to + 1):
                 confs = tip_bastyon - target + 1
+                for orp in bastyon.extract_orphan_deposits(target, vaults):
+                    print(f"[ORPHAN-WARN #{target}] Депозит {orp['txid_be']} ({orp['amount_satoshi']/1e8:.8f} PKOIN -> {orp['vault_address']}) без валидного OP_RETURN (требуется возврат)")
                 deposits = bastyon.extract_deposits(target, vaults)
                 if deposits:
                     leaves = [make_leaf(d["txid_le"], d["recipient"], d["amount_wei"]) for d in deposits]

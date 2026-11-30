@@ -505,7 +505,9 @@
         return alert(ru ? "Укажите корректный P/Z-адрес пула Bastyon!" : "Enter a valid Bastyon pool P/Z-address!");
       }
       if (!amt || amt <= 0) return alert(t("alertNeedAmt"));
+      if (!isValidAddr(userAddr)) return alert(t("alertBadAddr"));
       const payloadHex = "504b3232" + userAddr.slice(2).toLowerCase();
+      if (!/^504b3232[0-9a-f]{40}$/.test(payloadHex)) return alert(t("alertBadAddr"));
       if (!bastyonSdk) {
         return alert(ru
           ? "Откройте приложение внутри Bastyon для автоплатежа или отправьте " + amt + " PKOIN на " + poolAddr + " с OP_RETURN: " + payloadHex

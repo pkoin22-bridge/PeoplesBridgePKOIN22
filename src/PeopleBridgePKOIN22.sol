@@ -76,9 +76,22 @@ contract PeopleBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
         }
     }
 
+    uint256 public constant DAILY_MINT_LIMIT = 500_000 ether;
+    uint256 public mintWindowStart;
+    uint256 public mintedInWindow;
+
     function _executeMintWithFee(bytes32 _voteKey, bytes32 _txHashLE, address _recipient, uint256 _amount) internal {
         uint256 commission = 0;
         bool pioneerFree = isLiquidityPioneer[_recipient] && (block.timestamp <= DEPLOY_TIMESTAMP + PIONEER_DISCOUNT_PERIOD);
+
+        if (!pioneerFree) {
+            if (block.timestamp >= mintWindowStart + 1 days) {
+                mintWindowStart = block.timestamp;
+                mintedInWindow = 0;
+            }
+            require(mintedInWindow + _amount <= DAILY_MINT_LIMIT, "Bridge: Daily mint rate limit exceeded");
+            mintedInWindow += _amount;
+        }
 
         if (!pioneerFree) {
             commission = (_amount * BASE_COMMISSION_BPS) / 10_000;

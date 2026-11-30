@@ -138,6 +138,33 @@ class BastyonRPC:
         utxos = self.call("listunspent", [min_confirmations, 9999999, vaults])
         return sorted(utxos, key=lambda u: (-int(u.get("confirmations", 0)), u.get("txid", "")))
 
+    def extract_orphan_deposits(self, block_height: int, lock_address: str | list[str]) -> list[dict]:
+        vault_set = set(self.parse_vault_list(lock_address))
+        bhash = self.call("getblockhash", [block_height])
+        block = self.call("getblock", [bhash, 2])
+        orphans = []
+        for tx in block.get("tx", []):
+            if tx.get("coinbase") or tx.get("coinstake"):
+                continue
+            amount_satoshi = 0
+            matched_vault = ""
+            valid_payload = False
+            for vout in tx.get("vout", []):
+                spk = vout.get("scriptPubKey", {})
+                addrs = spk.get("addresses", [])
+                hit = next((a for a in addrs if a in vault_set), None)
+                if hit:
+                    matched_vault = hit
+                    amount_satoshi += pkoin_to_satoshi(vout["value"])
+                asm = spk.get("asm", "")
+                if asm.startswith("OP_RETURN "):
+                    parts = asm.split(" ")
+                    if len(parts) >= 2 and parts[1].lower().startswith(BRIDGE_MAGIC_HEX) and len(parts[1]) == 48:
+                        valid_payload = True
+            if amount_satoshi > 0 and not valid_payload:
+                orphans.append({"txid_be": tx["txid"], "vault_address": matched_vault, "amount_satoshi": amount_satoshi})
+        return orphans
+
     def extract_deposits(self, block_height: int, lock_address: str | list[str]) -> list[dict]:
         vault_set = set(self.parse_vault_list(lock_address))
         bhash = self.call("getblockhash", [block_height])
