@@ -69,7 +69,65 @@ class BastyonRPC:
             raise RuntimeError(f"Bastyon RPC [{method}] error: {data['error']}")
         return data["result"]
 
-    def extract_deposits(self, block_height: int, lock_address: str) -> list[dict]:
+    CSV_STAGE2_BLOCKS = 10080      # 7 дней (вторая случайная группа 11/15)
+    CSV_STAGE3_BLOCKS = 31680      # 22 дня (третья случайная группа 11/15)
+    CSV_RECOVERY_TX_BLOCKS = 63360 # 44 дня (Pre-Signed Recovery TX)
+
+    @staticmethod
+    def parse_vault_list(lock_addresses: str | list[str]) -> list[str]:
+        if isinstance(lock_addresses, (list, tuple, set)):
+            items = [str(x).strip() for x in lock_addresses if str(x).strip()]
+        else:
+            items = [x.strip() for x in str(lock_addresses).split(",") if x.strip()]
+        seen, out = set(), []
+        for a in items:
+            if a not in seen:
+                seen.add(a); out.append(a)
+        return out
+
+    def get_vault_balances(self, vault_addresses: str | list[str]) -> dict[str, float]:
+        vaults = self.parse_vault_list(vault_addresses)
+        balances = {v: 0.0 for v in vaults}
+        if not vaults:
+            return balances
+        try:
+            utxos = self.call("listunspent", [1, 9999999, vaults])
+            for u in utxos:
+                addr = u.get("address", "")
+                if addr in balances:
+                    balances[addr] = round(balances[addr] + float(u.get("amount", 0.0)), 8)
+        except Exception:
+            pass
+        return balances
+
+    def pick_deposit_vault(self, vault_addresses: str | list[str]) -> str:
+        vaults = self.parse_vault_list(vault_addresses)
+        if not vaults:
+            return ""
+        if len(vaults) == 1:
+            return vaults[0]
+        bals = self.get_vault_balances(vaults)
+        return min(vaults, key=lambda v: (bals.get(v, 0.0), vaults.index(v)))
+
+    def pick_withdrawal_vault(self, vault_addresses: str | list[str], amount_pkoin: float = 0.0) -> str:
+        vaults = self.parse_vault_list(vault_addresses)
+        if not vaults:
+            return ""
+        if len(vaults) == 1:
+            return vaults[0]
+        bals = self.get_vault_balances(vaults)
+        eligible = [v for v in vaults if bals.get(v, 0.0) >= amount_pkoin] or vaults
+        return max(eligible, key=lambda v: (bals.get(v, 0.0), -vaults.index(v)))
+
+    def find_stale_utxos(self, vault_addresses: str | list[str], min_confirmations: int = CSV_STAGE2_BLOCKS) -> list[dict]:
+        vaults = self.parse_vault_list(vault_addresses)
+        if not vaults:
+            return []
+        utxos = self.call("listunspent", [min_confirmations, 9999999, vaults])
+        return sorted(utxos, key=lambda u: (-int(u.get("confirmations", 0)), u.get("txid", "")))
+
+    def extract_deposits(self, block_height: int, lock_address: str | list[str]) -> list[dict]:
+        vault_set = set(self.parse_vault_list(lock_address))
         bhash = self.call("getblockhash", [block_height])
         block = self.call("getblock", [bhash, 2])
         deposits = []
@@ -80,11 +138,14 @@ class BastyonRPC:
 
             amount_satoshi = 0
             recipient_evm = None
+            matched_vault = ""
 
             for vout in tx.get("vout", []):
                 spk = vout.get("scriptPubKey", {})
                 addrs = spk.get("addresses", [])
-                if lock_address in addrs:
+                hit = next((a for a in addrs if a in vault_set), None)
+                if hit:
+                    matched_vault = hit
                     amount_satoshi += int(round(float(vout["value"]) * 10**8))
 
                 asm = spk.get("asm", "")

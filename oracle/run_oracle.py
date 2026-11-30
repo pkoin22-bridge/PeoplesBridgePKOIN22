@@ -12,13 +12,18 @@ def load_bridge_abi():
     with open(ABI_PATH, "r", encoding="utf-8") as f:
         return json.load(f)["abi"]
 
-def run_dry_test(bastyon: BastyonRPC, lock_addr: str, test_height: int):
+def run_dry_test(bastyon: BastyonRPC, lock_addrs: str, test_height: int):
+    vaults = bastyon.parse_vault_list(lock_addrs)
     print(f"=== DRY-RUN ПРОВЕРКА СВЯЗИ С НОДОЙ BASTYON ({bastyon.url}) ===")
     tip = bastyon.call("getblockcount")
     print(f"Текущая высота цепи Bastyon: {tip} | Финализированная (tip - 6): {tip - 6}")
+    print(f"Активных Z-шлюзов («сообщающихся сосудов»): {len(vaults)}")
+    if vaults:
+        best_in = bastyon.pick_deposit_vault(vaults)
+        print(f"Рекомендуемый приёмный Z-шлюз (мин. баланс): {best_in}")
 
     height = test_height if test_height > 0 else (tip - 6)
-    deposits = bastyon.extract_deposits(height, lock_addr)
+    deposits = bastyon.extract_deposits(height, vaults)
     print(f"Блок #{height}: найдено депозитов в мост = {len(deposits)}")
 
     sample_tx_le = bytes.fromhex("11" * 32)
@@ -32,25 +37,27 @@ def run_daemon(
     op_rpc: str,
     bridge_addr: str,
     priv_key: str,
-    lock_addr: str,
+    lock_addrs: str,
     redeem_script: str,
     bastyon_wif: str,
 ):
+    vaults = bastyon.parse_vault_list(lock_addrs)
     w3 = Web3(Web3.HTTPProvider(op_rpc))
     account = w3.eth.account.from_key(priv_key)
     bridge = w3.eth.contract(address=Web3.to_checksum_address(bridge_addr), abi=load_bridge_abi())
 
     last_bastyon_height = bastyon.call("getblockcount") - 6
     last_op_block = w3.eth.block_number
-    print(f"[START] Валидатор EVM={account.address} запущен | Bastyon=#{last_bastyon_height} | OP=#{last_op_block}")
+    last_stale_check = 0
+    print(f"[START] Валидатор EVM={account.address} запущен | Шлюзов={len(vaults)} | Bastyon=#{last_bastyon_height} | OP=#{last_op_block}")
 
     while True:
         try:
-            # 1. Входящий поток: Bastyon -> Optimism
+            # 1. Входящий поток: Bastyon -> Optimism (по всем активным Z-шлюзам)
             finalized_bastyon = bastyon.call("getblockcount") - 6
             while last_bastyon_height < finalized_bastyon:
                 target = last_bastyon_height + 1
-                deposits = bastyon.extract_deposits(target, lock_addr)
+                deposits = bastyon.extract_deposits(target, vaults)
                 if deposits:
                     leaves = [make_leaf(d["txid_le"], d["recipient"], d["amount_wei"]) for d in deposits]
                     _, proofs = build_merkle_tree(leaves)
@@ -69,11 +76,20 @@ def run_daemon(
                         })
                         signed = account.sign_transaction(tx)
                         tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
-                        print(f"[Bastyon #{target}] Голос за {dep['txid_be']} отправлен: {tx_hash.hex()}")
+                        print(f"[Bastyon #{target}] Депозит в {dep.get('vault_address', '?')[:10]}... | Голос за {dep['txid_be']} отправлен: {tx_hash.hex()}")
 
                 last_bastyon_height = target
 
-            # 2. Исходящий поток: Optimism -> Bastyon (обработка ReleaseRequested)
+            # 2. Периодический аудит зависших UTXO (рубежи CSV 7 / 22 / 44 дня)
+            if finalized_bastyon - last_stale_check >= 100:
+                last_stale_check = finalized_bastyon
+                stale = bastyon.find_stale_utxos(vaults, bastyon.CSV_STAGE2_BLOCKS)
+                for u in stale:
+                    confs = int(u.get("confirmations", 0))
+                    stage = "44d Pre-Signed Recovery TX" if confs >= bastyon.CSV_RECOVERY_TX_BLOCKS else ("22d Stage-3 CSV" if confs >= bastyon.CSV_STAGE3_BLOCKS else "7d Stage-2 CSV")
+                    print(f"[VAULT-WATCH] Обнаружен нетронутый UTXO {u.get('txid','')[:12]}... ({u.get('amount')} PKOIN, {confs} блоков) -> доступен рубеж: {stage}")
+
+            # 3. Исходящий поток: Optimism -> Bastyon (выбор наиболее полного Z-шлюза)
             current_op_block = w3.eth.block_number
             if current_op_block > last_op_block:
                 events = bridge.events.ReleaseRequested().get_logs(
@@ -82,16 +98,17 @@ def run_daemon(
                 for ev in events:
                     args = ev["args"]
                     amount_pkoin = args["amount"] / 10**18
+                    source_vault = bastyon.pick_withdrawal_vault(vaults, amount_pkoin)
                     print(
                         f"[OP #{ev['blockNumber']}] ЗАПРОС ВЫВОДА nonce={args['nonce']}: "
-                        f"{amount_pkoin:.8f} PKOIN -> {args['bastyonAddress']}"
+                        f"{amount_pkoin:.8f} PKOIN -> {args['bastyonAddress']} (шлюз: {source_vault})"
                     )
-                    if redeem_script and bastyon_wif:
+                    if redeem_script and bastyon_wif and source_vault:
                         res = bastyon.build_and_sign_release_tx(
                             nonce=args["nonce"],
                             to_address=args["bastyonAddress"],
                             amount_pkoin=amount_pkoin,
-                            vault_address=lock_addr,
+                            vault_address=source_vault,
                             redeem_script_hex=redeem_script,
                             oracle_wif_key=bastyon_wif,
                         )
@@ -112,6 +129,7 @@ if __name__ == "__main__":
     parser.add_argument("--bastyon-user", default="")
     parser.add_argument("--bastyon-pass", default="")
     parser.add_argument("--lock-address", default="ZBridgeLockAddressPlaceholder111111")
+    parser.add_argument("--lock-addresses", default="")
     parser.add_argument("--redeem-script", default="")
     parser.add_argument("--bastyon-wif", default="")
     parser.add_argument("--height", type=int, default=0)
@@ -120,8 +138,9 @@ if __name__ == "__main__":
     parser.add_argument("--priv-key", default="")
     args = parser.parse_args()
 
+    effective_vaults = args.lock_addresses.strip() or args.lock_address.strip()
     rpc = BastyonRPC(args.bastyon_url, args.bastyon_user, args.bastyon_pass, find_bastyon_cookie(args.cookie_path))
     if args.dry_run:
-        run_dry_test(rpc, args.lock_address, args.height)
+        run_dry_test(rpc, effective_vaults, args.height)
     else:
-        run_daemon(rpc, args.op_url, args.bridge_address, args.priv_key, args.lock_address, args.redeem_script, args.bastyon_wif)
+        run_daemon(rpc, args.op_url, args.bridge_address, args.priv_key, effective_vaults, args.redeem_script, args.bastyon_wif)

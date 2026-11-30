@@ -39,7 +39,8 @@ def is_running():
 def build_args(dry_run=False):
     cfg = read_env()
     py_bin = str(VENV_PY) if VENV_PY.exists() else "python3"
-    cmd = [py_bin, "-u", str(RUN_SCRIPT), "--bastyon-url", cfg.get("BASTYON_RPC_URL", "http://127.0.0.1:37071"), "--lock-address", cfg.get("BRIDGE_LOCK_ADDRESS", "ZBridgeLockAddressPlaceholder111111"), "--op-url", cfg.get("OP_RPC_URL", "https://optimism.io"), "--bridge-address", cfg.get("BRIDGE_CONTRACT_ADDRESS", "0x456B0A1596874aE12e9a7DB93CF44BFE7403bf2b")]
+    vaults_cfg = cfg.get("BRIDGE_LOCK_ADDRESSES") or cfg.get("BRIDGE_LOCK_ADDRESS", "ZBridgeLockAddressPlaceholder111111")
+    cmd = [py_bin, "-u", str(RUN_SCRIPT), "--bastyon-url", cfg.get("BASTYON_RPC_URL", "http://127.0.0.1:37071"), "--lock-addresses", vaults_cfg, "--op-url", cfg.get("OP_RPC_URL", "https://optimism.io"), "--bridge-address", cfg.get("BRIDGE_CONTRACT_ADDRESS", "0x456B0A1596874aE12e9a7DB93CF44BFE7403bf2b")]
     for env_k, flag in (("BASTYON_COOKIE_PATH", "--cookie-path"), ("BASTYON_RPC_USER", "--bastyon-user"), ("BASTYON_RPC_PASS", "--bastyon-pass"), ("BRIDGE_REDEEM_SCRIPT", "--redeem-script"), ("ORACLE_BASTYON_WIF", "--bastyon-wif"), ("ORACLE_EVM_PRIVATE_KEY", "--priv-key")):
         if cfg.get(env_k):
             cmd += [flag, cfg[env_k]]
