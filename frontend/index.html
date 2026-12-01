@@ -222,11 +222,12 @@
           const shortA = addr.slice(0, 10) + "..." + addr.slice(-6);
           const badge = isBest ? ' <span style="background:rgba(16,185,129,0.18);color:#34d399;padding:1px 5px;border-radius:4px;font-size:10px;">' + (ru ? "активный" : "active") + '</span>' : "";
           rowsHtml += `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;${i < 4 ? "border-bottom:1px solid #1e293b;" : ""}">
-            <div style="font-family:monospace;color:#e2e8f0;">#${i + 1} <a href="https://bastyon.com{addr}" target="_blank" rel="noopener" style="color:#7dd3fc;text-decoration:none;" title="${addr}">${shortA}</a>${badge}</div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <b style="color:#f8fafc;">${bal.toLocaleString(ru ? "ru-RU" : "en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} PKOIN</b>
-              <button type="button" class="sec" onclick="copySpecificVault('${addr}', this)" style="width:auto;padding:2px 7px;font-size:10px;">${ru ? "Копия" : "Copy"}</button>
+            <div style="font-family:monospace;color:#e2e8f0;display:flex;align-items:center;gap:4px;">
+              <span>#${i + 1}</span>
+              <span onclick="copySpecificVault('${addr}', this)" style="color:#7dd3fc;cursor:pointer;border-bottom:1px dashed rgba(125,211,252,0.45);" title="${ru ? "Нажмите, чтобы скопировать адрес: " : "Click to copy address: "}${addr}">${shortA}</span>
+              <a href="https://bastyon.com{addr}" target="_blank" rel="noopener" style="color:#94a3b8;text-decoration:none;font-size:11px;" title="${ru ? "Открыть в обозревателе блоков Bastyon" : "Open in Bastyon block explorer"}">↗</a>${badge}
             </div>
+            <b style="color:#f8fafc;">${bal.toLocaleString(ru ? "ru-RU" : "en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} PKOIN</b>
           </div>`;
         } else {
           rowsHtml += `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;${i < 4 ? "border-bottom:1px solid #1e293b;" : ""}color:#64748b;">
