@@ -228,7 +228,7 @@
       else document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
       document.getElementById("t_btnCopy").textContent = t("btnCopy");
       const mInp = document.getElementById("manualEvmInput");
-      if (mInp) mInp.placeholder = currentLang === "ru" ? "Или вставьте свой EVM-адрес (0x...) вручную" : "Or paste your EVM address (0x...) manually";
+      if (mInp) mInp.placeholder = currentLang === "ru" ? "Вставьте ваш адрес Optimism (0x...) или подключите Wallet выше" : "Paste your Optimism address (0x...) or connect Wallet above";
       const dlOff = document.getElementById("t_dlOffline");
       if (dlOff) dlOff.textContent = currentLang === "ru" ? "⬇ Скачать локальный кошелёк (ПК / Телефон)" : "⬇ Download Local Offline Wallet (PC / Mobile)";
       const balText = document.getElementById("wpkoinBalance").textContent;
@@ -311,6 +311,8 @@
       document.getElementById("walletInfo").classList.remove("hidden");
       document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
       document.getElementById("opReturnBox").textContent = "504b3232" + userAddr.slice(2).toLowerCase();
+      const mInpFill = document.getElementById("manualEvmInput");
+      if (mInpFill) mInpFill.value = userAddr;
       const cBtn = document.getElementById("t_btnConnect");
       cBtn.textContent = t("btnConnected");
       cBtn.style.background = "#15803d";
