@@ -1,66 +1,24 @@
-## Foundry
+# People's Bridge PKOIN22 (`Bastyon <-> Optimism`)
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Полностью децентрализованный, неизменяемый двусторонний мост и токен **PKOIN22** с жёстким потолком эмиссии **22 000 000 PKOIN22** и кворумом валидаторов **22% (22–55 нод)**.
 
-Foundry consists of:
+## Ключевые архитектурные принципы
+- **Равенство всех Хранителей (`PKOIN22 Guardians`):** каждый оператор ноды, установивший Оракул и внёсший возвратный залог `0.01 ETH`, на равных правах является Хранителем PKOIN22 без привилегированных ролей.
+- **Односторонний старт и вечная блокировка стартовых 6 000 000 PKOIN:** стартовая ликвидность Квартета вносится в одностороннем порядке и блокируется навечно в неизменяемом контракте `NoWithdrawLiquidityVault` (`0xfE5a29095BE79E86E8134ea1e0Cba52037D314dC`). Вознаграждение начисляется только из торговых комиссий пулов на равных условиях для всех LP.
+- **Нестейкающие `Z`-шлюзы (`P2SH` 11/15):** резерв в сети Bastyon распределяется по равновесным `Z`-адресам («сообщающиеся сосуды»), исключённым консенсусом Bastyon из PoS-стейкинга, с 4-ступенчатой защитой от потери ключей (`0 -> 7 -> 22 -> 44 дня Pre-Signed Recovery TX`).
+- **Кроссплатформенность (Linux / Windows / macOS):**
+  - Пульт Валидатора: `oracle/launch_dashboard.sh` (Linux) и `oracle/START_VALIDATOR_WINDOWS.bat` (Windows).
+  - Кошелёк Моста: `frontend/index.html` и автономный оффлайн-пакет `frontend/pkoin22-wallet-offline.zip`.
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+## 3. Пройденный аудит безопасности (все 8 рисков закрыты в коде)
+### Прямой поток (`PKOIN -> PKOIN22`):
+1. **Защита от ошибочного `OP_RETURN` / EVM-адреса:** строгая regex-проверка 48-символьного hex-кода (`504b3232` + 20 байт EVM) в кошельке (`frontend/index.html`) и детектор ошибочных депозитов без `OP_RETURN` (`extract_orphan_deposits`) в оракуле.
+2. **Защита от реорганизации цепи Bastyon (Chain Reorg):** динамическая глубина подтверждений в `run_oracle.py` (`6 блоков` до `1 000 PKOIN`, `22 блока` от `1 000` до `50 000 PKOIN`, `60 блоков` свыше `50 000 PKOIN`).
+3. **Суточный лимит чеканки (Rate Limiter):** встроен в `PeopleBridgePKOIN22.sol` (`DAILY_MINT_LIMIT = 500 000 PKOIN22 / 24 ч`, с льготой только при первичном стартовом наполнении пула пионерами).
+4. **Точность до 1 сатоши:** замена `float` на точный десятичный тип `Decimal` в `oracle/bastyon_client.py`.
 
-## Documentation
-
-https://book.getfoundry.sh/
-
-## Usage
-
-### Build
-
-```shell
-$ forge build
-```
-
-### Test
-
-```shell
-$ forge test
-```
-
-### Format
-
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+### Обратный поток (`PKOIN22 -> PKOIN`):
+5. **Криптографическая проверка `Base58Check` в браузере:** двойной `SHA-256` контрольной суммы адреса `P...` / `Z...` в `frontend/index.html` перед сжиганием `PKOIN22`.
+6. **Лимит разового вывода (`500 000 PKOIN`) и балансировка «сообщающихся сосудов»:** списание из самого заполненного `Z`-шлюза (`pick_withdrawal_vault`) и приём в наименее заполненный (`pick_deposit_vault`).
+7. **Детерминированный срез UTXO (`min_conf = 12`) и проверка `validateaddress`:** гарантирует идентичный набор входов для всех 11 подписантов мультисига `11/15`.
+8. **Персистентный курсор блоков (`oracle/state.json`):** сохранение `last_bastyon_height` и `last_op_block` на диск исключает пропуск событий `ReleaseRequested` при перезапуске оракула.
