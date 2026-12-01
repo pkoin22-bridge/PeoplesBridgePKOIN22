@@ -8,7 +8,7 @@
   <link rel="shortcut icon" type="image/png" href="./b_wallet_icon.png">
   <link rel="apple-touch-icon" href="./b_wallet_icon.png">
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#ef4444; --ok:#22c55e; }
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#FF0420; --ok:#22c55e; }
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 32px 16px; }
     .container { width: 100%; max-width: 520px; }
@@ -132,7 +132,7 @@
           <span class="label" id="t_lblAmtIn">3. Сумма PKOIN для перевода в PKOIN22:</span>
           <input id="bastyonPoolInput" type="hidden" />
           <input id="bastyonAmtInput" type="number" step="any" min="0" placeholder="Введите сумму PKOIN (например, 100)" style="font-size:13px; margin-bottom:8px;" />
-          <button id="t_btnBastyonSend" onclick="sendViaBastyonSdk()" style="background:#00a0f8;">Конвертировать PKOIN в PKOIN22</button>
+          <button id="t_btnBastyonSend" onclick="sendViaBastyonSdk()" style="background:#0069b4;">Конвертировать PKOIN в PKOIN22</button>
           <div id="t_opReturnWarn" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11px; line-height:1.4;">
             ⚠ Важно: НЕ отправляйте PKOIN через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>.
           </div>
