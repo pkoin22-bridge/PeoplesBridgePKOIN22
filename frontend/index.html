@@ -94,11 +94,14 @@
       </div>
 
       <div id="panelIn">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span class="label" id="t_lblMultisig" style="margin-bottom:0;">1. Нестейкающие Z-шлюзы Bastyon (5 × 11/15):</span>
-          <span id="totalVaultsBalance" style="font-size:12px; font-weight:700; color:#38bdf8;">Σ 0.00 PKOIN</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+          <span class="label" id="t_lblMultisig" style="margin-bottom:0;">1. Мультисиг-адреса моста в Bastyon:</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="totalVaultsBalance" style="font-size:11px; font-weight:700; color:#38bdf8;">Σ 0.00 PKOIN</span>
+            <button type="button" class="sec" id="t_btnToggleVaults" onclick="toggleVaultsList()" style="width:auto; padding:3px 8px; font-size:11px;">Развернуть ▾</button>
+          </div>
         </div>
-        <div id="vaultsListBox" style="background:#0b1220; border:1px solid #334155; border-radius:10px; padding:8px; margin-bottom:10px; font-size:11px;"></div>
+        <div id="vaultsListBox" class="hidden" style="background:#0b1220; border:1px solid #334155; border-radius:10px; padding:8px; margin-bottom:10px; font-size:11px;"></div>
         <div id="multisigAddr" class="hidden"></div>
 
         <span class="label" id="t_lblPayload">2. Ваш EVM-адрес получателя в сети Optimism:</span>
@@ -158,6 +161,19 @@
     }
 
     let vaultBalancesMap = {};
+
+    let vaultsExpanded = false;
+
+    function toggleVaultsList() {
+      vaultsExpanded = !vaultsExpanded;
+      const box = document.getElementById("vaultsListBox");
+      const btn = document.getElementById("t_btnToggleVaults");
+      if (box) box.classList.toggle("hidden", !vaultsExpanded);
+      if (btn) {
+        const ru = currentLang === "ru";
+        btn.textContent = vaultsExpanded ? (ru ? "Свернуть ▴" : "Collapse ▴") : (ru ? "Развернуть ▾" : "Expand ▾");
+      }
+    }
 
     function copySpecificVault(addr, btnEl) {
       if (!addr || (!addr.startsWith("Z") && !addr.startsWith("P"))) return;
@@ -252,7 +268,7 @@
         contractPh: "Адрес контракта PeopleBridgePKOIN22 (0x...)", btnConnect: "Подключите ваш Wallet", btnConnected: "Wallet подключен ✓", btnCopyAddr: "Копировать",
         activeNodes: "Активных нод", vault: "Сейф: 0xfE5a...14dC", waitPool: "Ожидает пул",
         setAddr: "задать адрес &#9998;", liqPrefix: "Ликв.: ", quorumPrefix: "кворум: ",
-        lblMultisig: "1. Мультисиг-адрес моста в Bastyon:", multisigVal: "Нестейкающие Z-шлюзы (5 × 1.2M PKOIN, 11/15 — активируются после сбора 22 нод)",
+        lblMultisig: "1. Мультисиг-адреса моста в Bastyon:", multisigVal: "Нестейкающие Z-шлюзы (5 × 1.2M PKOIN, 11/15 — активируются после сбора 22 нод)",
         lblPayload: "2. Код получателя для транзакции в сети Bastyon:", connectFirst: "Сначала подключите кошелёк",
         btnCopy: "Скопировать код получателя", lblBal: "Ваш баланс: ", burnAmtPh: "Сумма PKOIN22 для вывода",
         bastyonDstPh: "Ваш P-адрес в сети Bastyon", btnBurn: "Конвертировать PKOIN22 в PKOIN", addrPrefix: "Адрес: ",
@@ -268,7 +284,7 @@
         contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet", btnConnected: "Wallet connected ✓", btnCopyAddr: "Copy",
         activeNodes: "Active nodes", vault: "Vault: 0xfE5a...14dC", waitPool: "Awaiting pool",
         setAddr: "set address &#9998;", liqPrefix: "Liq.: ", quorumPrefix: "quorum: ",
-        lblMultisig: "1. Non-staking Bastyon Z-Vaults (5 × 11/15):", multisigVal: "Non-staking Z-vaults (5 × 1.2M PKOIN, 11/15 — activated after 22 nodes join)",
+        lblMultisig: "1. Bridge Multisig Addresses on Bastyon:", multisigVal: "Non-staking Z-vaults (5 × 1.2M PKOIN, 11/15 — activated after 22 nodes join)",
         lblPayload: "2. Your Optimism EVM Recipient Address:", connectFirst: "Connect your wallet first",
         btnCopy: "Copy Recipient Code", lblBal: "Your balance: ", burnAmtPh: "Amount of PKOIN22 to withdraw",
         bastyonDstPh: "Your P-address on Bastyon network", btnBurn: "Convert PKOIN22 to PKOIN", addrPrefix: "Address: ",
@@ -297,6 +313,8 @@
       document.getElementById("t_activeNodesLbl").textContent = t("activeNodes");
       document.getElementById("t_vaultLbl").textContent = t("vault");
       document.getElementById("t_lblMultisig").textContent = t("lblMultisig");
+      const tvBtn = document.getElementById("t_btnToggleVaults");
+      if (tvBtn) tvBtn.textContent = vaultsExpanded ? (currentLang === "ru" ? "Свернуть ▴" : "Collapse ▴") : (currentLang === "ru" ? "Развернуть ▾" : "Expand ▾");
       refreshZVaultsBalances();
       document.getElementById("t_lblPayload").textContent = currentLang === "ru" ? "2. Ваш EVM-адрес получателя в сети Optimism:" : t("lblPayload");
       const advSum = document.getElementById("t_advSummary");
