@@ -32,15 +32,16 @@
     button:active, .tab:active, .lang-btn:active { transform: scale(0.97) translateY(1px); filter: brightness(0.92); box-shadow: none; }
     button.copied-ok { background: var(--ok) !important; color: #fff !important; }
 
-    .vault-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-bottom:0; transition:max-height 0.85s cubic-bezier(0.33,1,0.68,1) 0s, margin-bottom 0.85s ease 0s; }
-    .vault-hinge-wrap.open { max-height:360px; margin-bottom:10px; overflow:visible; transition:max-height 0.25s ease-out 0s, margin-bottom 0.22s ease 0s; }
-    .vault-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-40deg); transition:transform 0.85s cubic-bezier(0.33,1,0.68,1) 0s, opacity 0.75s ease 0s; }
-    .vault-hinge-wrap.open .vault-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); }
-    .block-bounce { animation:blockBounce 0.68s cubic-bezier(0.25,0.46,0.45,0.94); }
-    @keyframes blockBounce {
-      0% { transform:translateY(0) scaleY(1); } 22% { transform:translateY(11px) scaleY(1.015); }
-      46% { transform:translateY(-7px) scaleY(0.988); } 68% { transform:translateY(4px) scaleY(1.006); }
-      85% { transform:translateY(-2px) scaleY(0.997); } 100% { transform:translateY(0) scaleY(1); }
+    .vault-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-bottom:0; transition:max-height 0.55s cubic-bezier(0.34,1.35,0.64,1), margin-bottom 0.45s ease; }
+    .vault-hinge-wrap.open { max-height:320px; margin-bottom:10px; overflow:hidden; }
+    .vault-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-35deg); transition:transform 0.6s cubic-bezier(0.34,1.42,0.64,1), opacity 0.4s ease; }
+    .vault-hinge-wrap.open .vault-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); animation:vaultSpring 0.62s cubic-bezier(0.25,0.46,0.45,0.94); }
+    @keyframes vaultSpring {
+      0% { transform:translateY(-100%) rotateX(-35deg) scaleY(0.92); }
+      48% { transform:translateY(7px) rotateX(4deg) scaleY(1.03); }
+      72% { transform:translateY(-4px) rotateX(-2deg) scaleY(0.985); }
+      88% { transform:translateY(2px) rotateX(1deg) scaleY(1.005); }
+      100% { transform:translateY(0) rotateX(0deg) scaleY(1); }
     }
   </style>
 </head>
@@ -181,14 +182,8 @@
     function toggleVaultsList() {
       vaultsExpanded = !vaultsExpanded;
       const wrap = document.getElementById("vaultsHingeWrap");
-      const below = document.getElementById("panelInBelow");
       const btn = document.getElementById("t_btnToggleVaults");
       if (wrap) wrap.classList.toggle("open", vaultsExpanded);
-      if (below) {
-        below.classList.remove("block-bounce");
-        void below.offsetWidth;
-        below.classList.add("block-bounce");
-      }
       if (btn) {
         const ru = currentLang === "ru";
         btn.textContent = vaultsExpanded ? (ru ? "Свернуть ▴" : "Collapse ▴") : (ru ? "Развернуть ▾" : "Expand ▾");
