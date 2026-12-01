@@ -16,6 +16,7 @@ abstract contract BridgeStorageAndEvents {
     uint256 public constant MIN_COMMISSION = 10**13;     // 0.00001 PKOIN
     uint256 public constant MAX_COMMISSION = 5 * 10**18; // 5 PKOIN
     uint256 public constant MAX_SAFE_AMOUNT = type(uint112).max;
+    uint256 public constant MAX_SUPPLY = 24_375_000 * 10**18; // Точный предел эмиссии Bastyon (24,375,000 PKOIN)
     uint256 public constant NODE_REWARD_SHARE_BPS = 8000; // 80% подписавшим нодам, 20% в Казначейство
     uint256 public constant PIONEER_DISCOUNT_PERIOD = 365 days;
     uint256 public DEPLOY_TIMESTAMP;

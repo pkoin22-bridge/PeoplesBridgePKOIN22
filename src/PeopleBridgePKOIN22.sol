@@ -81,6 +81,7 @@ contract PeopleBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
     uint256 public mintedInWindow;
 
     function _executeMintWithFee(bytes32 _voteKey, bytes32 _txHashLE, address _recipient, uint256 _amount) internal {
+        require(totalSupply() + _amount <= MAX_SUPPLY, "Bridge: Total emission cap exceeded");
         uint256 commission = 0;
         bool pioneerFree = isLiquidityPioneer[_recipient] && (block.timestamp <= DEPLOY_TIMESTAMP + PIONEER_DISCOUNT_PERIOD);
 
