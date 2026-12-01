@@ -44,10 +44,20 @@
       100% { transform:translateY(0) rotateX(0deg) scaleY(1); }
     }
     .btn-relief-bastyon {
-      background: linear-gradient(180deg, #2182d4 0%, #0966b4 52%, #004a94 100%) !important;
-      border: 1px solid rgba(255,255,255,0.22) !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), inset 0 -2px 0 rgba(0,0,0,0.32), 0 4px 0 #00367e, 0 7px 14px rgba(0,0,0,0.42);
+      background: linear-gradient(180deg, #1b8dff 0%, #0066d6 52%, #004799 100%) !important;
+      border: 1px solid rgba(255,255,255,0.26) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), inset 0 -3px 0 rgba(0,22,56,0.48), 0 4px 10px rgba(0,0,0,0.38);
       text-shadow: 0 1px 1px rgba(0,0,0,0.45);
+    }
+    .btn-relief-optimism {
+      background: linear-gradient(180deg, #ff3850 0%, #FF0420 52%, #bd0015 100%) !important;
+      border: 1px solid rgba(255,255,255,0.26) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), inset 0 -3px 0 rgba(70,0,8,0.48), 0 4px 10px rgba(0,0,0,0.38);
+      text-shadow: 0 1px 1px rgba(0,0,0,0.45);
+    }
+    .btn-relief-bastyon:active, .btn-relief-optimism:active {
+      transform: translateY(2px) !important;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.42), 0 2px 5px rgba(0,0,0,0.35) !important;
     }
     .btn-relief-optimism {
       background: linear-gradient(180deg, #ff334b 0%, #FF0420 52%, #c90017 100%) !important;
