@@ -94,11 +94,12 @@
       </div>
 
       <div id="panelIn">
-        <span class="label" id="t_lblMultisig">1. Адрес Z-шлюза моста в Bastyon (куда отправить PKOIN):</span>
-        <div class="row" style="margin-bottom:8px;">
-          <div class="mono" id="multisigAddr" style="margin-bottom:0; flex:1;">Нестейкающие Z-шлюзы (5 × 1.2M PKOIN, 11/15 — активируются после сбора 22 нод)</div>
-          <button type="button" class="sec" id="t_btnCopyVault" onclick="copyVaultAddr()" style="width:110px;">Копировать</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="label" id="t_lblMultisig" style="margin-bottom:0;">1. Нестейкающие Z-шлюзы Bastyon (5 × 11/15):</span>
+          <span id="totalVaultsBalance" style="font-size:12px; font-weight:700; color:#38bdf8;">Σ 0.00 PKOIN</span>
         </div>
+        <div id="vaultsListBox" style="background:#0b1220; border:1px solid #334155; border-radius:10px; padding:8px; margin-bottom:10px; font-size:11px;"></div>
+        <div id="multisigAddr" class="hidden"></div>
 
         <span class="label" id="t_lblPayload">2. Ваш EVM-адрес получателя в сети Optimism:</span>
         <input id="manualEvmInput" autocomplete="off" spellcheck="false" placeholder="Подключите Wallet выше или вставьте EVM-адрес (0x...)" oninput="onManualEvmInput()" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
@@ -156,10 +157,89 @@
       return DEFAULT_Z_VAULTS.filter(s => typeof s === "string" && (s.startsWith("Z") || s.startsWith("P")));
     }
 
+    let vaultBalancesMap = {};
+
+    function copySpecificVault(addr, btnEl) {
+      if (!addr || (!addr.startsWith("Z") && !addr.startsWith("P"))) return;
+      navigator.clipboard.writeText(addr);
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = "✓";
+        setTimeout(() => { btnEl.textContent = orig; }, 1200);
+      }
+    }
+
+    function renderZVaultsList() {
+      const box = document.getElementById("vaultsListBox");
+      const totEl = document.getElementById("totalVaultsBalance");
+      if (!box) return;
+      const ru = currentLang === "ru";
+      const vaults = getConfiguredZVaults();
+      const activeVault = selectActiveZVault();
+      document.getElementById("multisigAddr").textContent = activeVault || "";
+      const bPoolAuto = document.getElementById("bastyonPoolInput");
+      if (bPoolAuto && activeVault) bPoolAuto.value = activeVault;
+
+      let total = 0;
+      let rowsHtml = "";
+      for (let i = 0; i < 5; i++) {
+        const addr = vaults[i] || "";
+        const bal = addr && typeof vaultBalancesMap[addr] === "number" ? vaultBalancesMap[addr] : 0;
+        total += bal;
+        const isBest = addr && addr === activeVault;
+        if (addr) {
+          const shortA = addr.slice(0, 10) + "..." + addr.slice(-6);
+          const badge = isBest ? ' <span style="background:rgba(16,185,129,0.18);color:#34d399;padding:1px 5px;border-radius:4px;font-size:10px;">' + (ru ? "активный" : "active") + '</span>' : "";
+          rowsHtml += `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;${i < 4 ? "border-bottom:1px solid #1e293b;" : ""}">
+            <div style="font-family:monospace;color:#e2e8f0;">#${i + 1} <a href="https://bastyon.com{addr}" target="_blank" rel="noopener" style="color:#7dd3fc;text-decoration:none;" title="${addr}">${shortA}</a>${badge}</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <b style="color:#f8fafc;">${bal.toLocaleString(ru ? "ru-RU" : "en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} PKOIN</b>
+              <button type="button" class="sec" onclick="copySpecificVault('${addr}', this)" style="width:auto;padding:2px 7px;font-size:10px;">${ru ? "Копия" : "Copy"}</button>
+            </div>
+          </div>`;
+        } else {
+          rowsHtml += `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;${i < 4 ? "border-bottom:1px solid #1e293b;" : ""}color:#64748b;">
+            <div>#${i + 1} ${ru ? "Z-шлюз (ожидает сбора 22 нод)" : "Z-vault (awaiting 22 nodes)"}</div>
+            <div>0.00 PKOIN</div>
+          </div>`;
+        }
+      }
+      box.innerHTML = rowsHtml;
+      if (totEl) {
+        totEl.textContent = "Σ " + total.toLocaleString(ru ? "ru-RU" : "en-US", {minimumFractionDigits:2, maximumFractionDigits:2}) + " PKOIN";
+      }
+    }
+
+    async function refreshZVaultsBalances() {
+      renderZVaultsList();
+      const vaults = getConfiguredZVaults();
+      if (!vaults.length) return;
+      await Promise.all(vaults.map(async (addr) => {
+        try {
+          const r = await fetch("https://pocketnet.app", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ method: "getaddressinfo", params: [addr] })
+          });
+          const j = await r.json();
+          if (j && j.result && typeof j.result.balance === "number") {
+            vaultBalancesMap[addr] = j.result.balance;
+          }
+        } catch (_) {}
+      }));
+      renderZVaultsList();
+    }
+
     function selectActiveZVault() {
       const vaults = getConfiguredZVaults();
       if (!vaults.length) return "";
-      // Детерминированная балансировка по текущему 10-минутному окну ("сообщающиеся сосуды")
+      let best = vaults;
+      let minBal = typeof vaultBalancesMap[best] === "number" ? vaultBalancesMap[best] : Infinity;
+      for (const v of vaults) {
+        const b = typeof vaultBalancesMap[v] === "number" ? vaultBalancesMap[v] : Infinity;
+        if (b < minBal) { minBal = b; best = v; }
+      }
+      if (minBal !== Infinity) return best;
       const idx = Math.floor(Date.now() / 600000) % vaults.length;
       return vaults[idx];
     }
@@ -188,7 +268,7 @@
         contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet", btnConnected: "Wallet connected ✓", btnCopyAddr: "Copy",
         activeNodes: "Active nodes", vault: "Vault: 0xfE5a...14dC", waitPool: "Awaiting pool",
         setAddr: "set address &#9998;", liqPrefix: "Liq.: ", quorumPrefix: "quorum: ",
-        lblMultisig: "1. Bridge Z-Vault Address on Bastyon (send PKOIN here):", multisigVal: "Non-staking Z-vaults (5 × 1.2M PKOIN, 11/15 — activated after 22 nodes join)",
+        lblMultisig: "1. Non-staking Bastyon Z-Vaults (5 × 11/15):", multisigVal: "Non-staking Z-vaults (5 × 1.2M PKOIN, 11/15 — activated after 22 nodes join)",
         lblPayload: "2. Your Optimism EVM Recipient Address:", connectFirst: "Connect your wallet first",
         btnCopy: "Copy Recipient Code", lblBal: "Your balance: ", burnAmtPh: "Amount of PKOIN22 to withdraw",
         bastyonDstPh: "Your P-address on Bastyon network", btnBurn: "Convert PKOIN22 to PKOIN", addrPrefix: "Address: ",
@@ -217,10 +297,7 @@
       document.getElementById("t_activeNodesLbl").textContent = t("activeNodes");
       document.getElementById("t_vaultLbl").textContent = t("vault");
       document.getElementById("t_lblMultisig").textContent = t("lblMultisig");
-      const activeVault = selectActiveZVault();
-      document.getElementById("multisigAddr").textContent = activeVault || t("multisigVal");
-      const bPoolAuto = document.getElementById("bastyonPoolInput");
-      if (bPoolAuto && activeVault && !bPoolAuto.value) bPoolAuto.value = activeVault;
+      refreshZVaultsBalances();
       document.getElementById("t_lblPayload").textContent = currentLang === "ru" ? "2. Ваш EVM-адрес получателя в сети Optimism:" : t("lblPayload");
       const advSum = document.getElementById("t_advSummary");
       if (advSum) advSum.textContent = currentLang === "ru" ? "Для консоли ноды (OP_RETURN hex)" : "For node console (OP_RETURN hex)";
