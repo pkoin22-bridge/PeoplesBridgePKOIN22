@@ -94,16 +94,24 @@
       </div>
 
       <div id="panelIn">
-        <span class="label" id="t_lblMultisig">1. Мультисиг-адрес моста в Bastyon:</span>
-        <div class="mono" id="multisigAddr">P-адрес хранилища (уточняется после сбора 22 нод)</div>
-        <span class="label" id="t_lblPayload">2. Код получателя для транзакции в сети Bastyon:</span>
-        <input id="manualEvmInput" placeholder="Или вставьте свой EVM-адрес (0x...) вручную" oninput="onManualEvmInput()" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
-        <div class="mono" id="opReturnBox">Сначала подключите кошелёк</div>
-                <button class="sec" id="t_btnCopy" onclick="copyPayload()">Скопировать код получателя</button>
-        <div id="bastyonPayBox" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid #334155;">
-          <input id="bastyonPoolInput" placeholder="P/Z-адрес мультисиг-пула Bastyon" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
-          <input id="bastyonAmtInput" type="number" step="any" min="0" placeholder="Сумма PKOIN для перевода в мост" style="font-size:12px; margin-bottom:8px;" />
-          <button id="t_btnBastyonSend" onclick="sendViaBastyonSdk()" style="background:#0284c7;">Отправить PKOIN через Bastyon</button>
+        <span class="label" id="t_lblMultisig">1. Адрес Z-шлюза моста в Bastyon (куда отправить PKOIN):</span>
+        <div class="row" style="margin-bottom:8px;">
+          <div class="mono" id="multisigAddr" style="margin-bottom:0; flex:1;">Нестейкающие Z-шлюзы (5 × 1.2M PKOIN, 11/15 — активируются после сбора 22 нод)</div>
+          <button type="button" class="sec" id="t_btnCopyVault" onclick="copyVaultAddr()" style="width:110px;">Копировать</button>
+        </div>
+
+        <span class="label" id="t_lblPayload">2. Ваш EVM-адрес получателя (Optimism) и код OP_RETURN:</span>
+        <input id="manualEvmInput" placeholder="Подключите Wallet выше или вставьте EVM-адрес (0x...)" oninput="onManualEvmInput()" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
+        <div class="row" style="margin-bottom:10px;">
+          <div class="mono" id="opReturnBox" style="margin-bottom:0; flex:1;">Сначала подключите кошелёк</div>
+          <button type="button" class="sec" id="t_btnCopy" onclick="copyPayload()" style="width:110px;">Копировать</button>
+        </div>
+
+        <div id="bastyonPayBox" style="padding-top:8px; border-top:1px solid #334155;">
+          <span class="label" id="t_lblAmtIn">3. Сумма PKOIN для перевода в PKOIN22:</span>
+          <input id="bastyonPoolInput" type="hidden" />
+          <input id="bastyonAmtInput" type="number" step="any" min="0" placeholder="Введите сумму PKOIN (например, 100)" style="font-size:13px; margin-bottom:8px;" />
+          <button id="t_btnBastyonSend" onclick="sendViaBastyonSdk()" style="background:#0284c7;">Отправить PKOIN в мост</button>
         </div>
       </div>
 
@@ -174,8 +182,8 @@
         contractPh: "PeopleBridgePKOIN22 contract address (0x...)", btnConnect: "Connect your Wallet", btnConnected: "Wallet connected ✓", btnCopyAddr: "Copy",
         activeNodes: "Active nodes", vault: "Vault: 0xfE5a...14dC", waitPool: "Awaiting pool",
         setAddr: "set address &#9998;", liqPrefix: "Liq.: ", quorumPrefix: "quorum: ",
-        lblMultisig: "1. Bridge Multisig Address on Bastyon:", multisigVal: "Non-staking Z-vaults (5 × 1.2M PKOIN, 11/15 — activated after 22 nodes join)",
-        lblPayload: "2. Recipient Code for Bastyon transaction:", connectFirst: "Connect your wallet first",
+        lblMultisig: "1. Bridge Z-Vault Address on Bastyon (send PKOIN here):", multisigVal: "Non-staking Z-vaults (5 × 1.2M PKOIN, 11/15 — activated after 22 nodes join)",
+        lblPayload: "2. Your Optimism EVM Address & OP_RETURN Code:", connectFirst: "Connect your wallet first",
         btnCopy: "Copy Recipient Code", lblBal: "Your balance: ", burnAmtPh: "Amount of PKOIN22 to withdraw",
         bastyonDstPh: "Your P-address on Bastyon network", btnBurn: "Convert PKOIN22 to PKOIN", addrPrefix: "Address: ",
         alertBadAddr: "Invalid EVM address", alertSaved: "Contract address saved",
@@ -225,9 +233,11 @@
       const bPool = document.getElementById("bastyonPoolInput");
       if (bPool) bPool.placeholder = currentLang === "ru" ? "P/Z-адрес мультисиг-пула Bastyon" : "Bastyon multisig pool P/Z-address";
       const bAmt = document.getElementById("bastyonAmtInput");
-      if (bAmt) bAmt.placeholder = currentLang === "ru" ? "Сумма PKOIN для перевода в мост" : "Amount of PKOIN to bridge";
+      if (bAmt) bAmt.placeholder = currentLang === "ru" ? "Введите сумму PKOIN (например, 100)" : "Enter PKOIN amount (e.g. 100)";
+      const lAmt = document.getElementById("t_lblAmtIn");
+      if (lAmt) lAmt.textContent = currentLang === "ru" ? "3. Сумма PKOIN для перевода в PKOIN22:" : "3. Amount of PKOIN to convert to PKOIN22:";
       const bBtn = document.getElementById("t_btnBastyonSend");
-      if (bBtn) bBtn.textContent = currentLang === "ru" ? "Отправить PKOIN через Bastyon" : "Send PKOIN via Bastyon";
+      if (bBtn) bBtn.textContent = currentLang === "ru" ? "Отправить PKOIN в мост" : "Send PKOIN to Bridge";
       if (!localStorage.getItem("pkoin22_eth_pool") && !DEFAULT_ETH_POOL) {
         document.getElementById("ethPoolPrice").textContent = t("waitPool");
         document.getElementById("ethPoolLiq").innerHTML = t("setAddr");
@@ -419,6 +429,13 @@
       } else if (!v) {
         document.getElementById("opReturnBox").textContent = t("connectFirst");
       }
+    }
+
+    function copyVaultAddr() {
+      const v = (document.getElementById("multisigAddr").textContent || "").trim();
+      if (!v.startsWith("Z") && !v.startsWith("P")) return alert(currentLang === "ru" ? "Z-шлюзы активируются после подключения 22 нод" : "Z-vaults activate once 22 nodes join");
+      navigator.clipboard.writeText(v);
+      flashButton("t_btnCopyVault", "btnCopyAddr");
     }
 
     function copyPayload() {
