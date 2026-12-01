@@ -100,12 +100,15 @@
           <button type="button" class="sec" id="t_btnCopyVault" onclick="copyVaultAddr()" style="width:110px;">Копировать</button>
         </div>
 
-        <span class="label" id="t_lblPayload">2. Ваш EVM-адрес получателя (Optimism) и код OP_RETURN:</span>
+        <span class="label" id="t_lblPayload">2. Ваш EVM-адрес получателя в сети Optimism:</span>
         <input id="manualEvmInput" placeholder="Подключите Wallet выше или вставьте EVM-адрес (0x...)" oninput="onManualEvmInput()" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
-        <div class="row" style="margin-bottom:10px;">
-          <div class="mono" id="opReturnBox" style="margin-bottom:0; flex:1;">Сначала подключите кошелёк</div>
-          <button type="button" class="sec" id="t_btnCopy" onclick="copyPayload()" style="width:110px;">Копировать</button>
-        </div>
+        <details id="t_advDetails" style="margin-bottom:10px; font-size:11px; color:#94a3b8;">
+          <summary id="t_advSummary" style="cursor:pointer; user-select:none;">Для консоли ноды (OP_RETURN hex)</summary>
+          <div class="row" style="margin-top:6px;">
+            <div class="mono" id="opReturnBox" style="margin-bottom:0; flex:1;">Сначала подключите кошелёк</div>
+            <button type="button" class="sec" id="t_btnCopy" onclick="copyPayload()" style="width:110px;">Копировать</button>
+          </div>
+        </details>
 
         <div id="bastyonPayBox" style="padding-top:8px; border-top:1px solid #334155;">
           <span class="label" id="t_lblAmtIn">3. Сумма PKOIN для перевода в PKOIN22:</span>
@@ -186,7 +189,7 @@
         activeNodes: "Active nodes", vault: "Vault: 0xfE5a...14dC", waitPool: "Awaiting pool",
         setAddr: "set address &#9998;", liqPrefix: "Liq.: ", quorumPrefix: "quorum: ",
         lblMultisig: "1. Bridge Z-Vault Address on Bastyon (send PKOIN here):", multisigVal: "Non-staking Z-vaults (5 × 1.2M PKOIN, 11/15 — activated after 22 nodes join)",
-        lblPayload: "2. Your Optimism EVM Address & OP_RETURN Code:", connectFirst: "Connect your wallet first",
+        lblPayload: "2. Your Optimism EVM Recipient Address:", connectFirst: "Connect your wallet first",
         btnCopy: "Copy Recipient Code", lblBal: "Your balance: ", burnAmtPh: "Amount of PKOIN22 to withdraw",
         bastyonDstPh: "Your P-address on Bastyon network", btnBurn: "Convert PKOIN22 to PKOIN", addrPrefix: "Address: ",
         alertBadAddr: "Invalid EVM address", alertSaved: "Contract address saved",
@@ -218,7 +221,9 @@
       document.getElementById("multisigAddr").textContent = activeVault || t("multisigVal");
       const bPoolAuto = document.getElementById("bastyonPoolInput");
       if (bPoolAuto && activeVault && !bPoolAuto.value) bPoolAuto.value = activeVault;
-      document.getElementById("t_lblPayload").textContent = t("lblPayload");
+      document.getElementById("t_lblPayload").textContent = currentLang === "ru" ? "2. Ваш EVM-адрес получателя в сети Optimism:" : t("lblPayload");
+      const advSum = document.getElementById("t_advSummary");
+      if (advSum) advSum.textContent = currentLang === "ru" ? "Для консоли ноды (OP_RETURN hex)" : "For node console (OP_RETURN hex)";
       if (!userAddr) document.getElementById("opReturnBox").textContent = t("connectFirst");
       else document.getElementById("walletInfo").textContent = t("addrPrefix") + userAddr;
       document.getElementById("t_btnCopy").textContent = t("btnCopy");
