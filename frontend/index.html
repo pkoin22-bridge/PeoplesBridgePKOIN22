@@ -43,6 +43,22 @@
       88% { transform:translateY(2px) rotateX(1deg) scaleY(1.005); }
       100% { transform:translateY(0) rotateX(0deg) scaleY(1); }
     }
+    .btn-relief-bastyon {
+      background: linear-gradient(180deg, #2182d4 0%, #0966b4 52%, #004a94 100%) !important;
+      border: 1px solid rgba(255,255,255,0.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), inset 0 -2px 0 rgba(0,0,0,0.32), 0 4px 0 #00367e, 0 7px 14px rgba(0,0,0,0.42);
+      text-shadow: 0 1px 1px rgba(0,0,0,0.45);
+    }
+    .btn-relief-optimism {
+      background: linear-gradient(180deg, #ff334b 0%, #FF0420 52%, #c90017 100%) !important;
+      border: 1px solid rgba(255,255,255,0.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), inset 0 -2px 0 rgba(0,0,0,0.32), 0 4px 0 #8f0010, 0 7px 14px rgba(0,0,0,0.42);
+      text-shadow: 0 1px 1px rgba(0,0,0,0.45);
+    }
+    .btn-relief-bastyon:active, .btn-relief-optimism:active {
+      transform: translateY(3px) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 0 rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.4) !important;
+    }
   </style>
 </head>
 <body>
@@ -132,7 +148,7 @@
           <span class="label" id="t_lblAmtIn">3. Сумма PKOIN для перевода в PKOIN22:</span>
           <input id="bastyonPoolInput" type="hidden" />
           <input id="bastyonAmtInput" type="number" step="any" min="0" placeholder="Введите сумму PKOIN (например, 100)" style="font-size:13px; margin-bottom:8px;" />
-          <button id="t_btnBastyonSend" onclick="sendViaBastyonSdk()" style="background:#0069b4;">Конвертировать PKOIN в PKOIN22</button>
+          <button id="t_btnBastyonSend" class="btn-relief-bastyon" onclick="sendViaBastyonSdk()">Конвертировать PKOIN в PKOIN22</button>
           <div id="t_opReturnWarn" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11px; line-height:1.4;">
             ⚠ Важно: НЕ отправляйте PKOIN через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>.
           </div>
@@ -147,7 +163,7 @@
         </div>
         <input id="burnAmount" type="number" step="0.0001" placeholder="Сумма PKOIN22 для вывода" style="margin-bottom:10px;" />
         <input id="bastyonDest" placeholder="Ваш P-адрес в сети Bastyon" style="margin-bottom:12px;" />
-        <button id="t_btnBurn" onclick="burnAndRelease()">Конвертировать PKOIN22 в PKOIN</button>
+        <button id="t_btnBurn" class="btn-relief-optimism" onclick="burnAndRelease()">Конвертировать PKOIN22 в PKOIN</button>
         <div id="txStatus" class="status"></div>
       </div>
 
