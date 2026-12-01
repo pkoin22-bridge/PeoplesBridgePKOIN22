@@ -1,16 +1,16 @@
 {
   "id": "pkoin22.bridge.app",
   "name": "PKOIN22 Bridge",
-  "version": "1.1.0",
-  "author": "",
+  "version": "1.2.1",
+  "author": "PBjkLZBQskhFntEkoWUaTRbNc8E9rozHg9",
   "description": "People's Bridge PKOIN22 — Decentralized 22% Quorum Bridge between Bastyon (PKOIN) and Optimism (PKOIN22).",
   "descriptions": {
     "ru": "Народный Мост PKOIN22 — децентрализованный мост с кворумом 22% между Bastyon (PKOIN) и Optimism (PKOIN22).",
     "en": "People's Bridge PKOIN22 — Decentralized 22% Quorum Bridge between Bastyon (PKOIN) and Optimism (PKOIN22)."
   },
-  "scope": "./",
+  "scope": "a90ed0a41cfdbf.app.lhr.life",
   "start_url": "./index.html",
-  "icon": "./b_icon_95.png",
+  "icon": "./b_icon.png",
   "permissions": [
     "account",
     "payment"
