@@ -437,12 +437,32 @@
       return "0xb15f700c" + amountWei.toString(16).padStart(64, "0") + (64).toString(16).padStart(64, "0") + bytes.length.toString(16).padStart(64, "0") + strHex;
     }
 
+    async function isValidBastyonBase58(addr) {
+      if (!addr || (addr[0] !== "P" && addr[0] !== "Z") || addr.length < 26 || addr.length > 36) return false;
+      const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+      let num = 0n;
+      for (const ch of addr) {
+        const idx = ALPHABET.indexOf(ch);
+        if (idx < 0) return false;
+        num = num * 58n + BigInt(idx);
+      }
+      const bytes = [];
+      while (num > 0n) { bytes.unshift(Number(num & 0xffn)); num >>= 8n; }
+      for (const ch of addr) { if (ch === "1") bytes.unshift(0); else break; }
+      if (bytes.length !== 25) return false;
+      const payload = new Uint8Array(bytes.slice(0, 21));
+      const h1 = new Uint8Array(await crypto.subtle.digest("SHA-256", payload));
+      const h2 = new Uint8Array(await crypto.subtle.digest("SHA-256", h1));
+      return h2[0] === bytes[21] && h2[1] === bytes[22] && h2[2] === bytes[23] && h2[3] === bytes[24];
+    }
+
     async function burnAndRelease() {
       const st = document.getElementById("txStatus");
       if (!bridgeAddr || !userAddr) return alert(t("alertNeedConn"));
       const amt = document.getElementById("burnAmount").value.trim(), dst = document.getElementById("bastyonDest").value.trim();
       if (!amt || Number(amt) <= 0) return alert(t("alertNeedAmt"));
-      if (!dst.startsWith("P") && !dst.startsWith("Z")) return alert(t("alertBadBastyon"));
+      if (Number(amt) > 500000) return alert(currentLang === "ru" ? "Максимальный разовый вывод: 500 000 PKOIN" : "Max single withdrawal: 500,000 PKOIN");
+      if (!(await isValidBastyonBase58(dst))) return alert(currentLang === "ru" ? "Неверная контрольная сумма адреса Bastyon (Base58Check)!" : "Invalid Bastyon address checksum (Base58Check)!");
       try {
         st.textContent = t("txConfirm");
         const txHash = await eth().request({ method: "eth_sendTransaction", params: [{ from: userAddr, to: bridgeAddr, data: encodeBurnAndRelease(amt, dst) }] });

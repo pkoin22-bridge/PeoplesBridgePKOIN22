@@ -222,8 +222,11 @@ class BastyonRPC:
         Все оракулы выбирают одинаковые UTXO (сортировка по txid, vout),
         поэтому получают идентичный сырой hex транзакции для объединения подписей.
         """
-        utxos = self.call("listunspent", [6, 9999999, [vault_address]])
-        utxos.sort(key=lambda u: (u["txid"], u["vout"]))
+        vinfo = self.call("validateaddress", [to_address])
+        if not isinstance(vinfo, dict) or not vinfo.get("isvalid"):
+            raise ValueError(f"Невалидный адрес получателя Bastyon: {to_address}")
+        utxos = self.call("listunspent", [12, 9999999, [vault_address]])
+        utxos.sort(key=lambda u: (-int(u.get("confirmations", 0)), u["txid"], u["vout"]))
 
         target_sat = pkoin_to_satoshi(amount_pkoin)
         fee_sat = pkoin_to_satoshi(network_fee_pkoin)

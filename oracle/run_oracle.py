@@ -7,6 +7,25 @@ from auto_discover import find_bastyon_cookie
 from bastyon_client import BastyonRPC, make_leaf, build_merkle_tree, required_confirmations
 
 ABI_PATH = os.path.expanduser("~/pkoin22-bridge/out/PeopleBridgePKOIN22.sol/PeopleBridgePKOIN22.json")
+STATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
+
+def load_oracle_state() -> dict:
+    try:
+        if os.path.exists(STATE_PATH):
+            with open(STATE_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {}
+
+def save_oracle_state(bastyon_h: int, op_block: int):
+    try:
+        tmp = STATE_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"last_bastyon_height": int(bastyon_h), "last_op_block": int(op_block)}, f)
+        os.replace(tmp, STATE_PATH)
+    except Exception:
+        pass
 
 def load_bridge_abi():
     with open(ABI_PATH, "r", encoding="utf-8") as f:
@@ -46,9 +65,10 @@ def run_daemon(
     account = w3.eth.account.from_key(priv_key)
     bridge = w3.eth.contract(address=Web3.to_checksum_address(bridge_addr), abi=load_bridge_abi())
 
+    saved_state = load_oracle_state()
     tip_init = bastyon.call("getblockcount")
-    last_bastyon_height = max(0, tip_init - 60)
-    last_op_block = w3.eth.block_number
+    last_bastyon_height = max(saved_state.get("last_bastyon_height", 0), max(0, tip_init - 60))
+    last_op_block = saved_state.get("last_op_block") or w3.eth.block_number
     last_stale_check = 0
     submitted_txids = set()
     print(f"[START] Валидатор EVM={account.address} запущен | Шлюзов={len(vaults)} | Bastyon=#{tip_init} | OP=#{last_op_block}")
@@ -130,6 +150,7 @@ def run_daemon(
                         print(f"   -> Подписана часть мультисига (complete={res['complete']}): {res['signed_hex'][:64]}...")
 
                 last_op_block = current_op_block
+            save_oracle_state(last_bastyon_height, last_op_block)
 
         except Exception as e:
             print(f"[WARN] Ошибка итерации демона: {e}")
