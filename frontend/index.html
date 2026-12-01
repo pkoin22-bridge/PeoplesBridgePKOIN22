@@ -32,6 +32,16 @@
     button:active, .tab:active, .lang-btn:active { transform: scale(0.97) translateY(1px); filter: brightness(0.92); box-shadow: none; }
     button.copied-ok { background: var(--ok) !important; color: #fff !important; }
 
+    .vault-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-bottom:0; transition:max-height 0.85s cubic-bezier(0.33,1,0.68,1) 0s, margin-bottom 0.85s ease 0s; }
+    .vault-hinge-wrap.open { max-height:360px; margin-bottom:10px; overflow:visible; transition:max-height 0.25s ease-out 0s, margin-bottom 0.22s ease 0s; }
+    .vault-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-40deg); transition:transform 0.85s cubic-bezier(0.33,1,0.68,1) 0s, opacity 0.75s ease 0s; }
+    .vault-hinge-wrap.open .vault-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); }
+    .block-bounce { animation:blockBounce 0.68s cubic-bezier(0.25,0.46,0.45,0.94); }
+    @keyframes blockBounce {
+      0% { transform:translateY(0) scaleY(1); } 22% { transform:translateY(11px) scaleY(1.015); }
+      46% { transform:translateY(-7px) scaleY(0.988); } 68% { transform:translateY(4px) scaleY(1.006); }
+      85% { transform:translateY(-2px) scaleY(0.997); } 100% { transform:translateY(0) scaleY(1); }
+    }
   </style>
 </head>
 <body>
@@ -101,9 +111,12 @@
             <button type="button" class="sec" id="t_btnToggleVaults" onclick="toggleVaultsList()" style="width:auto; padding:3px 8px; font-size:11px;">Развернуть ▾</button>
           </div>
         </div>
-        <div id="vaultsListBox" class="hidden" style="background:#0b1220; border:1px solid #334155; border-radius:10px; padding:8px; margin-bottom:10px; font-size:11px;"></div>
+        <div id="vaultsHingeWrap" class="vault-hinge-wrap">
+          <div id="vaultsListBox" class="vault-hinge-panel" style="background:#0b1220; border:1px solid #334155; border-radius:10px; padding:8px; font-size:11px;"></div>
+        </div>
         <div id="multisigAddr" class="hidden"></div>
 
+        <div id="panelInBelow">
         <span class="label" id="t_lblPayload">2. Ваш EVM-адрес получателя в сети Optimism:</span>
         <input id="manualEvmInput" autocomplete="off" spellcheck="false" placeholder="Подключите Wallet выше или вставьте EVM-адрес (0x...)" oninput="onManualEvmInput()" style="font-family:monospace; font-size:12px; margin-bottom:8px;" />
         <details id="t_advDetails" style="margin-bottom:10px; font-size:11px; color:#94a3b8;">
@@ -122,6 +135,7 @@
           <div id="t_opReturnWarn" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11px; line-height:1.4;">
             ⚠ Важно: НЕ отправляйте PKOIN через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>.
           </div>
+        </div>
         </div>
       </div>
 
@@ -166,9 +180,15 @@
 
     function toggleVaultsList() {
       vaultsExpanded = !vaultsExpanded;
-      const box = document.getElementById("vaultsListBox");
+      const wrap = document.getElementById("vaultsHingeWrap");
+      const below = document.getElementById("panelInBelow");
       const btn = document.getElementById("t_btnToggleVaults");
-      if (box) box.classList.toggle("hidden", !vaultsExpanded);
+      if (wrap) wrap.classList.toggle("open", vaultsExpanded);
+      if (below) {
+        below.classList.remove("block-bounce");
+        void below.offsetWidth;
+        below.classList.add("block-bounce");
+      }
       if (btn) {
         const ru = currentLang === "ru";
         btn.textContent = vaultsExpanded ? (ru ? "Свернуть ▴" : "Collapse ▴") : (ru ? "Развернуть ▾" : "Expand ▾");
