@@ -17,6 +17,22 @@ def required_confirmations(amount_satoshi: int) -> int:
         return 22
     return 6
 
+def parse_opreturn_evm(hex_payload: str):
+    hp = (hex_payload or "").strip().lower()
+    if hp.startswith(BRIDGE_MAGIC_HEX) and len(hp) == 48:
+        cand = "0x" + hp[8:]
+        if Web3.is_address(cand):
+            return Web3.to_checksum_address(cand)
+    try:
+        txt = bytes.fromhex(hp).decode("utf-8").strip()
+        if txt.lower().startswith("pk22:0x") and len(txt) == 47:
+            cand = txt[5:]
+            if Web3.is_address(cand):
+                return Web3.to_checksum_address(cand)
+    except Exception:
+        pass
+    return None
+
 def double_sha256(data: bytes) -> bytes:
     return hashlib.sha256(hashlib.sha256(data).digest()).digest()
 
@@ -192,10 +208,9 @@ class BastyonRPC:
                     parts = asm.split(" ")
                     if len(parts) >= 2:
                         hex_payload = parts[1].lower()
-                        if hex_payload.startswith(BRIDGE_MAGIC_HEX) and len(hex_payload) == 48:
-                            candidate = "0x" + hex_payload[8:]
-                            if Web3.is_address(candidate):
-                                recipient_evm = Web3.to_checksum_address(candidate)
+                        parsed_addr = parse_opreturn_evm(hex_payload)
+                        if parsed_addr:
+                            recipient_evm = parsed_addr
 
             if amount_satoshi > 0 and recipient_evm:
                 deposits.append({

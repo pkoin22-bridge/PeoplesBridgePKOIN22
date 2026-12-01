@@ -112,6 +112,9 @@
           <input id="bastyonPoolInput" type="hidden" />
           <input id="bastyonAmtInput" type="number" step="any" min="0" placeholder="Введите сумму PKOIN (например, 100)" style="font-size:13px; margin-bottom:8px;" />
           <button id="t_btnBastyonSend" onclick="sendViaBastyonSdk()" style="background:#0284c7;">Отправить PKOIN в мост</button>
+          <div id="t_opReturnWarn" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11px; line-height:1.4;">
+            ⚠ Важно: НЕ отправляйте PKOIN через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>.
+          </div>
         </div>
       </div>
 
@@ -238,6 +241,8 @@
       if (lAmt) lAmt.textContent = currentLang === "ru" ? "3. Сумма PKOIN для перевода в PKOIN22:" : "3. Amount of PKOIN to convert to PKOIN22:";
       const bBtn = document.getElementById("t_btnBastyonSend");
       if (bBtn) bBtn.textContent = currentLang === "ru" ? "Отправить PKOIN в мост" : "Send PKOIN to Bridge";
+      const wWarn = document.getElementById("t_opReturnWarn");
+      if (wWarn) wWarn.innerHTML = currentLang === "ru" ? "⚠ Важно: <b>НЕ отправляйте PKOIN</b> через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>." : "⚠ Important: <b>DO NOT send PKOIN</b> via the regular Bastyon transfer window (the Comment field does not write OP_RETURN on-chain). Use the button above inside Bastyon Mini-App or the <code>data</code> parameter in <code>pocketcoind</code>.";
       if (!localStorage.getItem("pkoin22_eth_pool") && !DEFAULT_ETH_POOL) {
         document.getElementById("ethPoolPrice").textContent = t("waitPool");
         document.getElementById("ethPoolLiq").innerHTML = t("setAddr");
