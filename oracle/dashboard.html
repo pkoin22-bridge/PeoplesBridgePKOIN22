@@ -94,6 +94,29 @@
       font-size: 12px !important;
       white-space: nowrap !important;
     }
+    .btn-val-3d {
+      width: 100% !important;
+      padding: 12px 16px !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.6px !important;
+      text-transform: uppercase !important;
+      color: #ffffff !important;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 52%, #1e3a8a 100%) !important;
+      border: 1px solid rgba(255,255,255,0.36) !important;
+      background-clip: border-box !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), inset 0 -6px 10px -2px rgba(10,18,45,0.62), 0 6px 14px rgba(0,0,0,0.45) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5) !important;
+    }
+    .btn-val-3d:active {
+      transform: translateY(2px) !important;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.5), 0 2px 5px rgba(0,0,0,0.35) !important;
+    }
+    .cfg-hinge-wrap.open {
+      max-height: 360px !important;
+      margin-top: 0 !important;
+      margin-bottom: 10px !important;
+    }
   </style>
 </head>
 <body>
@@ -130,17 +153,19 @@
           <button id="btnCopyLog" class="btn-sec" onclick="copyOracleLog()" style="margin-left:auto;">Копировать лог</button>
           <button id="btnClear" class="btn-sec" onclick="apiAction('/api/clear_log', this)">Очистить лог</button>
         </div>
-        <div id="cfgBox" style="display:none; margin-bottom:10px; padding-top:8px; border-top:1px solid var(--border);">
-          <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
-          <textarea id="cfgText" rows="9"></textarea>
-          <div class="row" style="margin-top:8px; margin-bottom:0;"><button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button></div>
+        <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
+          <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px; border-top:1px solid var(--border);">
+            <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
+            <textarea id="cfgText" rows="9"></textarea>
+            <div class="row" style="margin-top:8px; margin-bottom:0;"><button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button></div>
+          </div>
         </div>
         <div id="logBox" class="logbox">Ожидание запуска...</div>
       </div>
     </div>
 
     <div style="text-align:center; margin-top:12px;">
-      <button class="btn-sec" id="btnValToggle" onclick="toggleValPanel()" style="width:100%;">Панель Валидатора ▾</button>
+      <button class="btn-val-3d" id="btnValToggle" onclick="toggleValPanel()">🛡️ ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▾</button>
     </div>
 
     <div id="valWrap" class="val-hinge-wrap">
@@ -199,7 +224,9 @@
 
     function syncValBtn() {
       const b = document.getElementById("btnValToggle");
-      if (b) b.textContent = lang === "ru" ? (valOpen ? "Панель Валидатора ▴" : "Панель Валидатора ▾") : (valOpen ? "Validator Panel ▴" : "Validator Panel ▾");
+      if (b) b.textContent = lang === "ru"
+        ? (valOpen ? "🛡️ ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▴" : "🛡️ ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▾")
+        : (valOpen ? "🛡️ VALIDATOR CONSOLE & TRANCHE AUDIT ▴" : "🛡️ VALIDATOR CONSOLE & TRANCHE AUDIT ▾");
     }
 
     function applyLang() {
@@ -301,7 +328,7 @@
         }
         const lb = document.getElementById("logBox");
         const atBottom = lb.scrollHeight - lb.scrollTop <= lb.clientHeight + 40;
-        if (d.log) lb.textContent = d.log;
+        if (d.log && lb.textContent !== d.log) lb.textContent = d.log;
         if (atBottom) lb.scrollTop = lb.scrollHeight;
       } catch (_) {}
     }
@@ -385,10 +412,20 @@
       if (btn) btn.textContent = I18N[lang].btnRefreshTr;
     }
 
+        let cfgOpen = false;
     async function toggleCfg() {
-      const box = document.getElementById("cfgBox");
-      if (box.style.display === "none") { const r = await fetch("/api/config"); document.getElementById("cfgText").value = await r.text(); box.style.display = "block"; }
-      else { box.style.display = "none"; }
+      cfgOpen = !cfgOpen;
+      const wrap = document.getElementById("cfgWrap"), box = document.getElementById("cfgBox"), lb = document.getElementById("logBox");
+      if (wrap) wrap.classList.toggle("open", cfgOpen);
+      if (cfgOpen) {
+        try {
+          const r = await fetch("/api/config"); const d = await r.json();
+          if (d.text !== undefined) document.getElementById("cfgText").value = d.text;
+        } catch (e) {}
+        setTimeout(() => triggerBounce(box), 220);
+      } else {
+        setTimeout(() => triggerBounce(lb), 180);
+      }
     }
     async function saveCfg() {
       await fetch("/api/config", { method: "POST", body: document.getElementById("cfgText").value });
