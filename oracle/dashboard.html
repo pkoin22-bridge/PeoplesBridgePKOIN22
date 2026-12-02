@@ -170,7 +170,7 @@
         </div>
         <div class="row oracle-actions-row" style="margin-bottom:10px;">
           <button id="btnToggleOracle" class="btn-start" onclick="toggleOracle(this)">▶ Запустить Оракул</button>
-          <button id="btnDry" class="btn-dry" onclick="if(!logOpen)toggleLog();apiAction('/api/dry', this)">⚡ Dry-Run тест</button>
+          <button id="btnDry" class="btn-dry" onclick="if(logOpen){toggleLog();}else{toggleLog();apiAction('/api/dry', this);}">⚡ Dry-Run тест</button>
           <button id="btnCfg" class="btn-sec" onclick="toggleCfg()">⚙ Настройки</button>
           <button id="btnLogToggle" class="btn-sec" onclick="toggleLog()" style="margin-left:auto;">📋 Лог ▾</button>
         </div>
