@@ -148,11 +148,14 @@ class BastyonRPC:
         return max(eligible, key=lambda v: (bals.get(v, 0.0), -vaults.index(v)))
 
     def find_stale_utxos(self, vault_addresses: str | list[str], min_confirmations: int = CSV_STAGE2_BLOCKS) -> list[dict]:
-        vaults = self.parse_vault_list(vault_addresses)
+        vaults = [v for v in self.parse_vault_list(vault_addresses) if v and "Placeholder" not in v]
         if not vaults:
             return []
-        utxos = self.call("listunspent", [min_confirmations, 9999999, vaults])
-        return sorted(utxos, key=lambda u: (-int(u.get("confirmations", 0)), u.get("txid", "")))
+        try:
+            utxos = self.call("listunspent", [min_confirmations, 9999999, vaults])
+            return sorted(utxos, key=lambda u: (-int(u.get("confirmations", 0)), u.get("txid", "")))
+        except Exception:
+            return []
 
     def extract_orphan_deposits(self, block_height: int, lock_address: str | list[str]) -> list[dict]:
         vault_set = set(self.parse_vault_list(lock_address))
