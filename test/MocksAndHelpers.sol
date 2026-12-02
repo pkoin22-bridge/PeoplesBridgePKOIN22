@@ -33,7 +33,7 @@ contract MockPositionManager is ERC721, INonfungiblePositionManager {
         uint256, uint256, uint128 tokensOwed0, uint128 tokensOwed1
     ) {
         PositionData memory p = mockPositions[tokenId];
-        return (0, address(0), p.token0, p.token1, 10000, -100, 100, p.liquidity, 0, 0, p.owed0, p.owed1);
+        return (0, address(0), p.token0, p.token1, 10000, 0, 69000, p.liquidity, 0, 0, p.owed0, p.owed1);
     }
 
     function collect(CollectParams calldata params) external payable override returns (uint256 amount0, uint256 amount1) {

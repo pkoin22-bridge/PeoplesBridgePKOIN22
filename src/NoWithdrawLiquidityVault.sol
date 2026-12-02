@@ -32,14 +32,31 @@ contract NoWithdrawLiquidityVault is IERC721Receiver, ReentrancyGuard {
     address public constant OP_WETH = 0x4200000000000000000000000000000000000006;
     address public constant OP_DAI  = 0xDA10009CBd590327Ac5c6c92a70604Bfa315317D;
 
+    /// @notice Минимальная ширина восходящего ценового коридора в тиках Uniswap v3 (46000 тиков ≈ 100x роста цены)
+    int24 public constant MIN_CORRIDOR_TICKS = 46000;
+
     INonfungiblePositionManager public immutable positionManager;
     address public immutable wPkoinToken;
     address public feeRecipient;
 
+    struct CorridorInfo {
+        int24 tickLower;
+        int24 tickUpper;
+        uint24 fee;
+    }
+
     uint256[] public lockedPositionIds;
     mapping(uint256 => bool) public isPositionLocked;
+    mapping(uint256 => CorridorInfo) public lockedCorridors;
 
-    event PositionLockedForever(uint256 indexed tokenId, address indexed token0, address indexed token1, uint128 liquidity);
+    event PositionLockedForever(
+        uint256 indexed tokenId,
+        address indexed token0,
+        address indexed token1,
+        int24 tickLower,
+        int24 tickUpper,
+        uint128 liquidity
+    );
     event FeesCollected(uint256 indexed tokenId, address indexed recipient, uint256 amount0, uint256 amount1);
     event FeeRecipientUpdated(address indexed oldRecipient, address indexed newRecipient);
 
@@ -57,17 +74,24 @@ contract NoWithdrawLiquidityVault is IERC721Receiver, ReentrancyGuard {
         require(msg.sender == address(positionManager), "Vault: Only official PositionManager");
         require(!isPositionLocked[tokenId], "Vault: Already locked");
 
-        (, , address token0, address token1, , , , uint128 liquidity, , , , ) = positionManager.positions(tokenId);
+        (
+            , , address token0, address token1,
+            uint24 fee, int24 tickLower, int24 tickUpper, uint128 liquidity,
+            , , ,
+        ) = positionManager.positions(tokenId);
+
         require(liquidity > 0, "Vault: Zero liquidity");
+        require(tickUpper - tickLower >= MIN_CORRIDOR_TICKS, "Vault: Ascending corridor too narrow (<100x)");
 
         bool validPair = (token0 == wPkoinToken && (token1 == OP_WETH || token1 == OP_DAI)) ||
                          (token1 == wPkoinToken && (token0 == OP_WETH || token0 == OP_DAI));
         require(validPair, "Vault: Only wPKOIN/WETH or wPKOIN/DAI allowed");
 
         isPositionLocked[tokenId] = true;
+        lockedCorridors[tokenId] = CorridorInfo({tickLower: tickLower, tickUpper: tickUpper, fee: fee});
         lockedPositionIds.push(tokenId);
 
-        emit PositionLockedForever(tokenId, token0, token1, liquidity);
+        emit PositionLockedForever(tokenId, token0, token1, tickLower, tickUpper, liquidity);
         return IERC721Receiver.onERC721Received.selector;
     }
 
