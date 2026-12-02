@@ -84,7 +84,8 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
           <b id="t_title"><img src="./b_wallet_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">Народный Мост PKOIN22</b>
-          <span class="badge" style="font-size:11px;padding:2px 8px;">v1.2.1-testnet</span>
+          <span id="walletVerBadge" class="badge" style="font-size:11px;padding:2px 8px;cursor:pointer;" onclick="checkWalletUpdate(true)" title="Проверить обновления">v1.2.1-testnet</span>
+          <a id="walletUpdPill" href="#" target="_blank" rel="noopener" class="badge" style="display:none;font-size:11px;padding:2px 8px;background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;text-decoration:none;">⬇ Обновить</a>
         </div>
         <button class="lang-btn" id="langToggle" onclick="toggleLang()" title="Switch language">EN</button>
       </div>
@@ -722,6 +723,45 @@
     }
 
     window.addEventListener("DOMContentLoaded", initBastyonMiniApp);
+    const LOCAL_WALLET_VERSION = "1.2.1";
+    const REMOTE_MANIFEST_URL = ""; // Заполнится автоматически при публикации на GitHub / Codeberg
+    const REMOTE_RELEASE_URL  = "";
+
+    function isNewerSemver(remoteVer, localVer) {
+      const a = String(remoteVer || "").replace(/^v/i, "").split("-")[0].split(".").map(n => parseInt(n, 10) || 0);
+      const b = String(localVer  || "").replace(/^v/i, "").split("-")[0].split(".").map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        if ((a[i] || 0) > (b[i] || 0)) return true;
+        if ((a[i] || 0) < (b[i] || 0)) return false;
+      }
+      return false;
+    }
+
+    async function checkWalletUpdate(manual) {
+      const vb = document.getElementById("walletVerBadge");
+      const up = document.getElementById("walletUpdPill");
+      const isRu = (typeof currentLang === "undefined" || currentLang === "ru");
+      if (!REMOTE_MANIFEST_URL) {
+        if (manual && vb) {
+          vb.textContent = isRu ? "v1.2.1-testnet (актуально)" : "v1.2.1-testnet (up to date)";
+          setTimeout(() => { vb.textContent = "v1.2.1-testnet"; }, 1800);
+        }
+        return;
+      }
+      try {
+        const res = await fetch(REMOTE_MANIFEST_URL, { cache: "no-store" });
+        const meta = await res.json();
+        if (meta && isNewerSemver(meta.version, LOCAL_WALLET_VERSION) && up) {
+          up.href = REMOTE_RELEASE_URL || REMOTE_MANIFEST_URL;
+          up.textContent = (isRu ? "⬇ Версия v" : "⬇ Release v") + meta.version;
+          up.style.display = "inline-block";
+        } else if (manual && vb) {
+          vb.textContent = isRu ? "✔ v1.2.1-testnet" : "✔ v1.2.1-testnet";
+          setTimeout(() => { vb.textContent = "v1.2.1-testnet"; }, 1800);
+        }
+      } catch (_) {}
+    }
+    setTimeout(() => checkWalletUpdate(false), 1500);
   </script>
 </body>
 </html>
