@@ -84,7 +84,8 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
           <b id="t_title"><img src="./b_wallet_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">Народный Мост PKOIN22</b>
-          <span id="walletVerBadge" class="badge" style="font-size:11px;padding:2px 8px;cursor:pointer;" onclick="checkWalletUpdate(true)" title="Проверить обновления">v1.2.1-testnet</span>
+          <span id="walletVerBadge" class="badge" style="font-size:11px;padding:2px 8px;">v1.2.1-testnet</span>
+          <button id="btnWalletCheckUpd" class="lang-btn" style="padding:2px 8px;font-size:11px;" onclick="checkWalletUpdate(true)">↻ Обновления</button>
           <a id="walletUpdPill" href="#" target="_blank" rel="noopener" class="badge" style="display:none;font-size:11px;padding:2px 8px;background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;text-decoration:none;">⬇ Обновить</a>
         </div>
         <button class="lang-btn" id="langToggle" onclick="toggleLang()" title="Switch language">EN</button>
@@ -738,13 +739,14 @@
     }
 
     async function checkWalletUpdate(manual) {
-      const vb = document.getElementById("walletVerBadge");
+      const btn = document.getElementById("btnWalletCheckUpd");
       const up = document.getElementById("walletUpdPill");
       const isRu = (typeof currentLang === "undefined" || currentLang === "ru");
+      if (manual && btn) btn.textContent = "⏳ ...";
       if (!REMOTE_MANIFEST_URL) {
-        if (manual && vb) {
-          vb.textContent = isRu ? "v1.2.1-testnet (актуально)" : "v1.2.1-testnet (up to date)";
-          setTimeout(() => { vb.textContent = "v1.2.1-testnet"; }, 1800);
+        if (manual && btn) {
+          btn.textContent = isRu ? "✔ Актуально" : "✔ Up to date";
+          setTimeout(() => { btn.textContent = isRu ? "↻ Обновления" : "↻ Updates"; }, 1800);
         }
         return;
       }
@@ -755,11 +757,14 @@
           up.href = REMOTE_RELEASE_URL || REMOTE_MANIFEST_URL;
           up.textContent = (isRu ? "⬇ Версия v" : "⬇ Release v") + meta.version;
           up.style.display = "inline-block";
-        } else if (manual && vb) {
-          vb.textContent = isRu ? "✔ v1.2.1-testnet" : "✔ v1.2.1-testnet";
-          setTimeout(() => { vb.textContent = "v1.2.1-testnet"; }, 1800);
+          if (btn) btn.style.display = "none";
+        } else if (manual && btn) {
+          btn.textContent = isRu ? "✔ Актуально" : "✔ Up to date";
+          setTimeout(() => { btn.textContent = isRu ? "↻ Обновления" : "↻ Updates"; }, 1800);
         }
-      } catch (_) {}
+      } catch (_) {
+        if (manual && btn) btn.textContent = isRu ? "↻ Обновления" : "↻ Updates";
+      }
     }
     setTimeout(() => checkWalletUpdate(false), 1500);
   </script>
