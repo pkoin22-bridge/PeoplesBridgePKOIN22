@@ -125,6 +125,18 @@
       margin-bottom: 10px !important;
       border-top-color: var(--border);
     }
+    .log-hinge-wrap {
+      overflow: hidden !important;
+      clip-path: inset(0 -12px -14px -12px);
+      border-top: 1px solid transparent;
+    }
+    .log-hinge-wrap.open {
+      overflow: hidden !important;
+      clip-path: inset(0 -12px -14px -12px);
+      max-height: 240px !important;
+      margin-top: 0 !important;
+      border-top-color: var(--border);
+    }
   </style>
 </head>
 <body>
@@ -158,10 +170,9 @@
         </div>
         <div class="row oracle-actions-row" style="margin-bottom:10px;">
           <button id="btnToggleOracle" class="btn-start" onclick="toggleOracle(this)">▶ Запустить Оракул</button>
-          <button id="btnDry" class="btn-dry" onclick="apiAction('/api/dry', this)">⚡ Dry-Run тест</button>
+          <button id="btnDry" class="btn-dry" onclick="if(!logOpen)toggleLog();apiAction('/api/dry', this)">⚡ Dry-Run тест</button>
           <button id="btnCfg" class="btn-sec" onclick="toggleCfg()">⚙ Настройки</button>
-          <button id="btnCopyLog" class="btn-sec" onclick="copyOracleLog()" style="margin-left:auto;">Копировать лог</button>
-          <button id="btnClear" class="btn-sec" onclick="apiAction('/api/clear_log', this)">Очистить лог</button>
+          <button id="btnLogToggle" class="btn-sec" onclick="toggleLog()" style="margin-left:auto;">📋 Лог ▾</button>
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
@@ -170,7 +181,18 @@
             <div class="row" style="margin-top:8px; margin-bottom:0;"><button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button></div>
           </div>
         </div>
-        <div id="logBox" class="logbox">Ожидание запуска...</div>
+        <div id="logWrap" class="val-hinge-wrap log-hinge-wrap">
+          <div id="logPanel" class="val-hinge-panel" style="padding-top:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <span id="t_logHead" style="font-size:11.5px; color:var(--muted);">Журнал фонового демона Оракула:</span>
+              <div style="display:flex; gap:6px;">
+                <button id="btnCopyLog" class="btn-sec" style="padding:4px 9px; font-size:11px;" onclick="copyOracleLog()">Копировать лог</button>
+                <button id="btnClear" class="btn-sec" style="padding:4px 9px; font-size:11px;" onclick="apiAction('/api/clear_log', this)">Очистить лог</button>
+              </div>
+            </div>
+            <div id="logBox" class="logbox">Ожидание запуска...</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -306,7 +328,7 @@
       document.getElementById("t_btnCheck").textContent = t.btnCheck;
       document.getElementById("t_trancheHead").textContent = t.trancheHead;
       document.getElementById("daemonBadge").textContent = isRun ? t.runOn : t.runOff;
-      syncValBtn();
+      syncValBtn(); syncLogBtn();
     }
 
     function toggleLang() {
@@ -462,7 +484,23 @@
       if (btn) btn.textContent = I18N[lang].btnRefreshTr;
     }
 
-        let cfgOpen = false;
+        let logOpen = false;
+    function syncLogBtn() {
+      const b = document.getElementById("btnLogToggle");
+      if (b) b.textContent = lang === "ru" ? (logOpen ? "📋 Лог ▴" : "📋 Лог ▾") : (logOpen ? "📋 Log ▴" : "📋 Log ▾");
+    }
+    function toggleLog() {
+      logOpen = !logOpen;
+      const wrap = document.getElementById("logWrap"), panel = document.getElementById("logPanel"), card = document.querySelector("#topOracleBlock .card");
+      if (wrap) wrap.classList.toggle("open", logOpen);
+      syncLogBtn();
+      if (logOpen) {
+        setTimeout(() => triggerBounce(panel), 220);
+      } else {
+        setTimeout(() => triggerBounce(card), 180);
+      }
+    }
+    let cfgOpen = false;
     async function toggleCfg() {
       cfgOpen = !cfgOpen;
       const wrap = document.getElementById("cfgWrap"), box = document.getElementById("cfgBox"), lb = document.getElementById("logBox");
