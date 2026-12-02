@@ -60,6 +60,29 @@
       transform: translateY(2px) !important;
       box-shadow: inset 0 2px 5px rgba(0,0,0,0.48), 0 2px 5px rgba(0,0,0,0.35) !important;
     }
+    .btn-start {
+      background: linear-gradient(180deg, #34d399 0%, #16a34a 52%, #15803d 100%) !important;
+      border: 1px solid rgba(255,255,255,0.34) !important;
+      background-clip: border-box !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(5,46,22,0.55), 0 5px 12px rgba(0,0,0,0.42) !important;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+    }
+    .btn-stop {
+      background: linear-gradient(180deg, #ff596c 0%, #FF0420 52%, #cc0017 100%) !important;
+      border: 1px solid rgba(255,255,255,0.34) !important;
+      background-clip: border-box !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(70,0,8,0.52), 0 5px 12px rgba(0,0,0,0.42) !important;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+    }
+    .btn-start:active, .btn-stop:active {
+      transform: translateY(2px) !important;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.48), 0 2px 5px rgba(0,0,0,0.35) !important;
+    }
+    pre, .log, #logBox, #trancheBox, #trancheList {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      cursor: text !important;
+    }
   </style>
 </head>
 <body>
@@ -93,7 +116,8 @@
           <button id="btnToggleOracle" class="btn-start" onclick="toggleOracle(this)">▶ Запустить Оракул</button>
           <button id="btnDry" class="btn-dry" onclick="apiAction('/api/dry', this)">⚡ Dry-Run тест</button>
           <button id="btnCfg" class="btn-sec" onclick="toggleCfg()">⚙ Настройки (config.env)</button>
-          <button id="btnClear" class="btn-sec" onclick="apiAction('/api/clear_log', this)" style="margin-left:auto;">Очистить лог</button>
+          <button id="btnCopyLog" class="btn-sec" onclick="copyOracleLog()" style="margin-left:auto;">Копировать лог</button>
+          <button id="btnClear" class="btn-sec" onclick="apiAction('/api/clear_log', this)">Очистить лог</button>
         </div>
         <div id="cfgBox" style="display:none; margin-bottom:10px; padding-top:8px; border-top:1px solid var(--border);">
           <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
@@ -143,7 +167,7 @@
       ru: {
         langBtn: "EN", title: "Оракул Народного Моста PKOIN22", sub: "Фоновый узел синхронизации Bastyon ↔ OP Sepolia",
         secOracle: "Фоновый демон Оракула (синхронизация сетей)", bastyonLbl: "Сеть Bastyon (Pocketnet RPC)", opLbl: "Сеть OP Sepolia (Optimism RPC)",
-        btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", btnDry: "⚡ Dry-Run тест", btnCfg: "⚙ Настройки (config.env)", btnClear: "Очистить лог",
+        btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", btnDry: "⚡ Dry-Run тест", btnCfg: "⚙ Настройки (config.env)", btnClear: "Очистить лог", btnCopy: "Копировать лог",
         cfgTitle: "Конфигурация ноды (oracle/config.env):", btnSave: "Сохранить настройки",
         secVal: "Панель Валидатора (контракт OP Sepolia)", btnRefreshTr: "↻ Обновить транши",
         chainStLbl: "Статус в контракте OP Sepolia", quorumLbl: "Кворум сети (22–55)", stakeLbl: "Залог ноды", modeLbl: "Режим автоподписи",
@@ -153,7 +177,7 @@
       en: {
         langBtn: "RU", title: "People's Bridge PKOIN22 Oracle", sub: "Background Sync Node Bastyon ↔ OP Sepolia",
         secOracle: "Oracle Background Daemon (Chain Sync)", bastyonLbl: "Bastyon Network (Pocketnet RPC)", opLbl: "OP Sepolia Network (Optimism RPC)",
-        btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", btnDry: "⚡ Dry-Run Test", btnCfg: "⚙ Settings (config.env)", btnClear: "Clear Log",
+        btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", btnDry: "⚡ Dry-Run Test", btnCfg: "⚙ Settings (config.env)", btnClear: "Clear Log", btnCopy: "Copy Log",
         cfgTitle: "Node Configuration (oracle/config.env):", btnSave: "Save Settings",
         secVal: "Validator Panel (OP Sepolia Contract)", btnRefreshTr: "↻ Refresh Tranches",
         chainStLbl: "OP Sepolia Contract Status", quorumLbl: "Network Quorum (22–55)", stakeLbl: "Node Stake", modeLbl: "Auto-Sign Mode",
@@ -181,7 +205,7 @@
       tb.textContent = isRun ? t.btnStop : t.btnStart;
       document.getElementById("btnDry").textContent = t.btnDry;
       document.getElementById("btnCfg").textContent = t.btnCfg;
-      document.getElementById("btnClear").textContent = t.btnClear;
+      document.getElementById("btnClear").textContent = t.btnClear; if (document.getElementById("btnCopyLog")) document.getElementById("btnCopyLog").textContent = t.btnCopy;
       document.getElementById("t_cfgTitle").textContent = t.cfgTitle;
       document.getElementById("t_btnSave").textContent = t.btnSave;
       document.getElementById("t_secVal").textContent = t.secVal;
@@ -279,6 +303,16 @@
       b.style.background = nextRunning ? "#14532d" : "#7f1d1d";
       b.style.color = nextRunning ? "#4ade80" : "#fca5a5";
       await apiAction(nextRunning ? "/api/start" : "/api/stop", btn);
+    }
+        function copyOracleLog() {
+      const el = document.querySelector("pre") || document.getElementById("logBox");
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText || el.textContent || "");
+      const b = document.getElementById("btnCopyLog");
+      if (b) {
+        b.textContent = currentLang === "ru" ? "Скопировано!" : "Copied!";
+        setTimeout(() => { b.textContent = I18N[currentLang].btnCopy; }, 1400);
+      }
     }
     async function apiAction(url, btn) {
       if (btn) btn.style.opacity = "0.65";
