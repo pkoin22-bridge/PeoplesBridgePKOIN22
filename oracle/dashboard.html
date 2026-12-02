@@ -112,10 +112,18 @@
       transform: translateY(2px) !important;
       box-shadow: inset 0 2px 5px rgba(0,0,0,0.5), 0 2px 5px rgba(0,0,0,0.35) !important;
     }
+    .cfg-hinge-wrap {
+      overflow: hidden !important;
+      clip-path: inset(0 -12px -14px -12px);
+      border-top: 1px solid transparent;
+    }
     .cfg-hinge-wrap.open {
+      overflow: hidden !important;
+      clip-path: inset(0 -12px -14px -12px);
       max-height: 360px !important;
       margin-top: 0 !important;
       margin-bottom: 10px !important;
+      border-top-color: var(--border);
     }
   </style>
 </head>
@@ -154,7 +162,7 @@
           <button id="btnClear" class="btn-sec" onclick="apiAction('/api/clear_log', this)">Очистить лог</button>
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
-          <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px; border-top:1px solid var(--border);">
+          <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
             <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
             <textarea id="cfgText" rows="9"></textarea>
             <div class="row" style="margin-top:8px; margin-bottom:0;"><button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button></div>
@@ -430,7 +438,11 @@
     async function saveCfg() {
       await fetch("/api/config", { method: "POST", body: document.getElementById("cfgText").value });
       alert(lang === "ru" ? "Настройки сохранены в oracle/config.env" : "Settings saved to oracle/config.env");
-      document.getElementById("cfgBox").style.display = "none"; pollStatus();
+      cfgOpen = false;
+      const wrap = document.getElementById("cfgWrap"), lb = document.getElementById("logBox");
+      if (wrap) wrap.classList.remove("open");
+      setTimeout(() => triggerBounce(lb), 180);
+      pollStatus();
     }
 
     applyLang();
