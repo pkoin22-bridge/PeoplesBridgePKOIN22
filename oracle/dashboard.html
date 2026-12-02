@@ -83,6 +83,17 @@
       -webkit-user-select: text !important;
       cursor: text !important;
     }
+    .oracle-actions-row {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+    .oracle-actions-row button {
+      padding: 8px 10px !important;
+      font-size: 12px !important;
+      white-space: nowrap !important;
+    }
   </style>
 </head>
 <body>
@@ -112,10 +123,10 @@
           <div class="stat"><div class="stat-lbl" id="t_bastyonLbl">Сеть Bastyon (Pocketnet RPC)</div><div id="bastyonChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
           <div class="stat"><div class="stat-lbl" id="t_opLbl">Сеть OP Sepolia (Optimism RPC)</div><div id="opChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
         </div>
-        <div class="row" style="margin-bottom:10px;">
+        <div class="row oracle-actions-row" style="margin-bottom:10px;">
           <button id="btnToggleOracle" class="btn-start" onclick="toggleOracle(this)">▶ Запустить Оракул</button>
           <button id="btnDry" class="btn-dry" onclick="apiAction('/api/dry', this)">⚡ Dry-Run тест</button>
-          <button id="btnCfg" class="btn-sec" onclick="toggleCfg()">⚙ Настройки (config.env)</button>
+          <button id="btnCfg" class="btn-sec" onclick="toggleCfg()">⚙ Настройки</button>
           <button id="btnCopyLog" class="btn-sec" onclick="copyOracleLog()" style="margin-left:auto;">Копировать лог</button>
           <button id="btnClear" class="btn-sec" onclick="apiAction('/api/clear_log', this)">Очистить лог</button>
         </div>
@@ -167,7 +178,7 @@
       ru: {
         langBtn: "EN", title: "Оракул Народного Моста PKOIN22", sub: "Фоновый узел синхронизации Bastyon ↔ OP Sepolia",
         secOracle: "Фоновый демон Оракула (синхронизация сетей)", bastyonLbl: "Сеть Bastyon (Pocketnet RPC)", opLbl: "Сеть OP Sepolia (Optimism RPC)",
-        btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", btnDry: "⚡ Dry-Run тест", btnCfg: "⚙ Настройки (config.env)", btnClear: "Очистить лог", btnCopy: "Копировать лог",
+        btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", btnDry: "⚡ Dry-Run тест", btnCfg: "⚙ Настройки", btnClear: "Очистить лог", btnCopy: "Копировать лог",
         cfgTitle: "Конфигурация ноды (oracle/config.env):", btnSave: "Сохранить настройки",
         secVal: "Панель Валидатора (контракт OP Sepolia)", btnRefreshTr: "↻ Обновить транши",
         chainStLbl: "Статус в контракте OP Sepolia", quorumLbl: "Кворум сети (22–55)", stakeLbl: "Залог ноды", modeLbl: "Режим автоподписи",
@@ -177,7 +188,7 @@
       en: {
         langBtn: "RU", title: "People's Bridge PKOIN22 Oracle", sub: "Background Sync Node Bastyon ↔ OP Sepolia",
         secOracle: "Oracle Background Daemon (Chain Sync)", bastyonLbl: "Bastyon Network (Pocketnet RPC)", opLbl: "OP Sepolia Network (Optimism RPC)",
-        btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", btnDry: "⚡ Dry-Run Test", btnCfg: "⚙ Settings (config.env)", btnClear: "Clear Log", btnCopy: "Copy Log",
+        btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", btnDry: "⚡ Dry-Run Test", btnCfg: "⚙ Settings", btnClear: "Clear Log", btnCopy: "Copy Log",
         cfgTitle: "Node Configuration (oracle/config.env):", btnSave: "Save Settings",
         secVal: "Validator Panel (OP Sepolia Contract)", btnRefreshTr: "↻ Refresh Tranches",
         chainStLbl: "OP Sepolia Contract Status", quorumLbl: "Network Quorum (22–55)", stakeLbl: "Node Stake", modeLbl: "Auto-Sign Mode",
