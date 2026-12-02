@@ -135,7 +135,9 @@
           <div class="title">
             <img src="/icon.png" alt="PKOIN22">
             <span id="t_title">Оракул Народного Моста PKOIN22</span>
-            <span class="ver">v1.2.1-testnet</span>
+            <span class="ver" id="curVerBadge">v1.2.1-testnet</span>
+            <button id="btnCheckUpd" class="lang-btn" style="padding:3px 9px; font-size:11px;" onclick="checkUpdates(this)">↻ Обновления</button>
+            <button id="btnApplyUpd" class="btn-start" style="display:none; padding:3px 10px; font-size:11px;" onclick="applyUpdate(this)">⬇ Обновить</button>
           </div>
           <button class="lang-btn" id="langBtn" onclick="toggleLang()" title="Switch language">EN</button>
         </div>
@@ -232,6 +234,40 @@
       }
     };
 
+    async function checkUpdates(btn) {
+      if (btn) btn.textContent = "⏳ ...";
+      try {
+        const r = await fetch("/api/check_update"); const d = await r.json();
+        if (d.current) document.getElementById("curVerBadge").textContent = d.current;
+        const ap = document.getElementById("btnApplyUpd");
+        if (!d.has_remote) {
+          if (btn) btn.textContent = lang === "ru" ? "Локальная сборка" : "Local build";
+        } else if (d.update_available) {
+          if (btn) btn.textContent = (lang === "ru" ? "Новое: " : "New: ") + d.latest;
+          if (ap) { ap.style.display = "inline-block"; ap.textContent = (lang === "ru" ? "⬇ Обновить до " : "⬇ Update to ") + d.latest; }
+        } else {
+          if (btn) btn.textContent = lang === "ru" ? "✔ Актуально" : "✔ Up to date";
+          if (ap) ap.style.display = "none";
+        }
+      } catch (e) {
+        if (btn) btn.textContent = lang === "ru" ? "↻ Обновления" : "↻ Updates";
+      }
+    }
+    async function applyUpdate(btn) {
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ ..."; }
+      try {
+        const r = await fetch("/api/apply_update", { method: "POST" }); const d = await r.json();
+        await pollStatus();
+        if (d.ok) {
+          alert(lang === "ru" ? "Код успешно обновлён (oracle/config.env сохранён). Перезапустите Оракул и обновите страницу." : "Updated successfully (oracle/config.env preserved). Restart Oracle and reload.");
+          location.reload();
+        } else {
+          alert((lang === "ru" ? "Ошибка обновления: " : "Update error: ") + (d.error || ""));
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
     function syncValBtn() {
       const b = document.getElementById("btnValToggle");
       if (b) b.textContent = lang === "ru"
@@ -241,7 +277,7 @@
 
     function applyLang() {
       const t = I18N[lang];
-      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("langBtn").textContent = t.langBtn; const bu = document.getElementById("btnCheckUpd"); if (bu && bu.textContent.includes("↻")) bu.textContent = lang === "ru" ? "↻ Обновления" : "↻ Updates";
       document.getElementById("t_title").textContent = t.title;
       document.getElementById("t_sub").textContent = t.sub;
       document.getElementById("t_secOracle").textContent = t.secOracle;

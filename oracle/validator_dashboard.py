@@ -128,6 +128,39 @@ def get_cached_rpc_info(cfg, node_addr):
     _rpc_cache["data"] = data
     return data
 
+def get_git_update_info(fetch_remote=False):
+    if not (BASE_DIR / ".git").exists():
+        return {"has_git": False, "current": "v1.2.1-testnet", "latest": "", "update_available": False, "has_remote": False}
+    try:
+        cur = subprocess.check_output(["git", "describe", "--tags", "--always"], cwd=str(BASE_DIR), stderr=subprocess.DEVNULL, timeout=3).decode().strip()
+    except Exception:
+        cur = "v1.2.1-testnet"
+    try:
+        remotes = subprocess.check_output(["git", "remote"], cwd=str(BASE_DIR), stderr=subprocess.DEVNULL, timeout=3).decode().strip().splitlines()
+        has_remote = len(remotes) > 0
+    except Exception:
+        has_remote = False
+    if fetch_remote and has_remote:
+        try:
+            subprocess.run(["git", "fetch", "--tags", "--quiet"], cwd=str(BASE_DIR), stderr=subprocess.DEVNULL, timeout=8)
+        except Exception:
+            pass
+    latest = cur
+    if has_remote:
+        try:
+            tags = subprocess.check_output(["git", "tag", "-l", "v*", "--sort=-v:refname"], cwd=str(BASE_DIR), stderr=subprocess.DEVNULL, timeout=3).decode().strip().splitlines()
+            if tags:
+                latest = tags[0].strip()
+        except Exception:
+            pass
+    return {
+        "has_git": True,
+        "has_remote": has_remote,
+        "current": cur,
+        "latest": latest,
+        "update_available": bool(has_remote and latest and latest != cur),
+    }
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args): pass
     def do_GET(self):
@@ -147,6 +180,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             }
             out.update(rpc_info)
             payload = json.dumps(out).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
+        elif self.path == "/api/check_update":
+            info = get_git_update_info(fetch_remote=True)
+            payload = json.dumps(info).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/config":
             txt = ENV_FILE.read_text(encoding="utf-8") if ENV_FILE.exists() else ""
@@ -192,6 +229,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _addr_cache = ("", "")
             _rpc_cache["ts"] = 0.0
             self.send_response(200); self.end_headers()
+        elif self.path == "/api/apply_update":
+            try:
+                out = subprocess.check_output(["git", "pull", "--ff-only"], cwd=str(BASE_DIR), stderr=subprocess.STDOUT, timeout=15).decode("utf-8", errors="replace").strip()
+                with open(LOG_FILE, "a", encoding="utf-8") as lf:
+                    lf.write(f"\n[UPDATE] Код обновлён из Git (oracle/config.env сохранён): {out}\n")
+                res = {"ok": True, "output": out}
+            except Exception as e:
+                err = getattr(e, "output", b"").decode("utf-8", errors="replace") if hasattr(e, "output") else str(e)
+                with open(LOG_FILE, "a", encoding="utf-8") as lf:
+                    lf.write(f"\n[UPDATE-WARN] Не удалось обновить автоматически: {err}\n")
+                res = {"ok": False, "error": err}
+            payload = json.dumps(res).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
 
 if __name__ == "__main__":
     http.server.ThreadingHTTPServer(("127.0.0.1", 8096), Handler).serve_forever()
