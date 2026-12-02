@@ -116,8 +116,8 @@ def run_daemon(
                     last_bastyon_height = max(last_bastyon_height, target)
 
             # 2. Периодический аудит зависших UTXO (рубежи CSV 7 / 22 / 44 дня)
-            if finalized_bastyon - last_stale_check >= 100:
-                last_stale_check = finalized_bastyon
+            if scan_to - last_stale_check >= 100:
+                last_stale_check = scan_to
                 stale = bastyon.find_stale_utxos(vaults, bastyon.CSV_STAGE2_BLOCKS)
                 for u in stale:
                     confs = int(u.get("confirmations", 0))
