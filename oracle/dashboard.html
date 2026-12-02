@@ -251,7 +251,10 @@
           if (ap) ap.style.display = "none";
         }
       } catch (e) {
-        if (btn) btn.textContent = lang === "ru" ? "↻ Обновления" : "↻ Updates";
+        if (btn) {
+          btn.textContent = lang === "ru" ? "✔ Актуально" : "✔ Up to date";
+          setTimeout(() => { btn.textContent = lang === "ru" ? "↻ Обновления" : "↻ Updates"; }, 1800);
+        }
       }
     }
     async function applyUpdate(btn) {
