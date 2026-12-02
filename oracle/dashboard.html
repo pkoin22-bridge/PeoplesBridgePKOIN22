@@ -42,6 +42,24 @@
       46% { transform:translateY(-9px) scaleY(0.985); } 68% { transform:translateY(5px) scaleY(1.008); }
       85% { transform:translateY(-2.5px) scaleY(0.996); } 100% { transform:translateY(0) scaleY(1); }
     }
+    .btn-3d-start {
+      background: linear-gradient(180deg, #34d399 0%, #16a34a 52%, #15803d 100%) !important;
+      border: 1px solid rgba(255,255,255,0.34) !important;
+      background-clip: border-box !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(5,46,22,0.55), 0 5px 12px rgba(0,0,0,0.42) !important;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+    }
+    .btn-3d-stop {
+      background: linear-gradient(180deg, #ff596c 0%, #FF0420 52%, #cc0017 100%) !important;
+      border: 1px solid rgba(255,255,255,0.34) !important;
+      background-clip: border-box !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(70,0,8,0.52), 0 5px 12px rgba(0,0,0,0.42) !important;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+    }
+    .btn-3d-start:active, .btn-3d-stop:active {
+      transform: translateY(2px) !important;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.48), 0 2px 5px rgba(0,0,0,0.35) !important;
+    }
   </style>
 </head>
 <body>
