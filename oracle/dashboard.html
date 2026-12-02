@@ -180,7 +180,6 @@
       <div id="valPanel" class="card val-hinge-panel" style="margin-bottom:0;">
         <div class="sec-title">
           <span id="t_secVal">Панель Валидатора (контракт OP Sepolia)</span>
-          <button id="t_btnRefreshTr" class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadTranches(this)">↻ Обновить транши</button>
         </div>
         <div class="grid3" style="grid-template-columns:repeat(4,1fr);">
           <div class="stat"><div class="stat-lbl" id="t_chainStLbl">Статус в OP Sepolia</div><div id="chainStatus" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
@@ -192,7 +191,10 @@
           <input id="nodeAddr" placeholder="EVM-адрес вашей ноды (0x...)" style="flex:1;" />
           <button id="t_btnCheck" class="btn-sec" onclick="checkChain(this)">Проверить ноду</button>
         </div>
-        <div id="t_trancheHead" style="font-size:12px; color:var(--muted); margin-bottom:6px;">Подписанные транши и статус валидатора:</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <div id="t_trancheHead" style="font-size:12px; color:var(--muted);">Подписанные транши и статус валидатора:</div>
+          <button id="t_btnRefreshTr" class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadTranches(this)">↻ Обновить транши</button>
+        </div>
         <div id="trancheBox" class="tranchebox">Инициализация журнала траншей...</div>
       </div>
     </div>
