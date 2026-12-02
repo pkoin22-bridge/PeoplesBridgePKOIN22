@@ -240,13 +240,14 @@
         const r = await fetch("/api/check_update"); const d = await r.json();
         if (d.current) document.getElementById("curVerBadge").textContent = d.current;
         const ap = document.getElementById("btnApplyUpd");
-        if (!d.has_remote) {
-          if (btn) btn.textContent = lang === "ru" ? "Локальная сборка" : "Local build";
-        } else if (d.update_available) {
+        if (d.update_available) {
           if (btn) btn.textContent = (lang === "ru" ? "Новое: " : "New: ") + d.latest;
           if (ap) { ap.style.display = "inline-block"; ap.textContent = (lang === "ru" ? "⬇ Обновить до " : "⬇ Update to ") + d.latest; }
         } else {
-          if (btn) btn.textContent = lang === "ru" ? "✔ Актуально" : "✔ Up to date";
+          if (btn) {
+            btn.textContent = lang === "ru" ? "✔ Актуально" : "✔ Up to date";
+            setTimeout(() => { btn.textContent = lang === "ru" ? "↻ Обновления" : "↻ Updates"; }, 1800);
+          }
           if (ap) ap.style.display = "none";
         }
       } catch (e) {
