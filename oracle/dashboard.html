@@ -102,7 +102,7 @@
       letter-spacing: 0.6px !important;
       text-transform: uppercase !important;
       color: #ffffff !important;
-      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 52%, #1e3a8a 100%) !important;
+      background: linear-gradient(180deg, #475569 0%, #334155 52%, #1e293b 100%) !important;
       border: 1px solid rgba(255,255,255,0.36) !important;
       background-clip: border-box !important;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), inset 0 -6px 10px -2px rgba(10,18,45,0.62), 0 6px 14px rgba(0,0,0,0.45) !important;
@@ -419,8 +419,8 @@
       if (wrap) wrap.classList.toggle("open", cfgOpen);
       if (cfgOpen) {
         try {
-          const r = await fetch("/api/config"); const d = await r.json();
-          if (d.text !== undefined) document.getElementById("cfgText").value = d.text;
+          const r = await fetch("/api/config");
+          document.getElementById("cfgText").value = await r.text();
         } catch (e) {}
         setTimeout(() => triggerBounce(box), 220);
       } else {
