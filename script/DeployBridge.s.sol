@@ -2,7 +2,7 @@
 pragma solidity ^0.8.20;
 
 import "forge-std/Script.sol";
-import "../src/PeopleBridgePKOIN22.sol";
+import "../src/PeoplesBridgePKOIN22.sol";
 import "../src/NoWithdrawLiquidityVault.sol";
 
 contract DeployBridge is Script {
@@ -16,12 +16,12 @@ contract DeployBridge is Script {
         vm.startBroadcast(deployerPrivateKey);
 
         // 1. Деплой основного контракта моста и токена wPKOIN
-        PeopleBridgePKOIN22 bridge = new PeopleBridgePKOIN22(
+        PeoplesBridgePKOIN22 bridge = new PeoplesBridgePKOIN22(
             oracleMirror,
             feeCollector,
             bastyonGenesisHash
         );
-        console.log("PeopleBridgePKOIN22 (wPKOIN) deployed at:", address(bridge));
+        console.log("PeoplesBridgePKOIN22 (wPKOIN) deployed at:", address(bridge));
 
         // 2. Деплой вечного неизменяемого сейфа ликвидности Uniswap V3
         NoWithdrawLiquidityVault vault = new NoWithdrawLiquidityVault(

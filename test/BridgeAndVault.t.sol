@@ -2,13 +2,13 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {PeopleBridgePKOIN22} from "../src/PeopleBridgePKOIN22.sol";
+import {PeoplesBridgePKOIN22} from "../src/PeoplesBridgePKOIN22.sol";
 import {BridgeStorageAndEvents} from "../src/BridgeStorageAndEvents.sol";
 import {NoWithdrawLiquidityVault} from "../src/NoWithdrawLiquidityVault.sol";
 import {MockPositionManager, BastyonMerkleHelper} from "./MocksAndHelpers.sol";
 
 contract BridgeAndVaultTest is Test {
-    PeopleBridgePKOIN22 public bridge;
+    PeoplesBridgePKOIN22 public bridge;
     NoWithdrawLiquidityVault public vault;
     MockPositionManager public posManager;
 
@@ -21,7 +21,7 @@ contract BridgeAndVaultTest is Test {
     uint256 public constant NODE_COUNT = 25;
 
     function setUp() public {
-        bridge = new PeopleBridgePKOIN22(oracleMirror, feeCollector, BASTYON_GENESIS);
+        bridge = new PeoplesBridgePKOIN22(oracleMirror, feeCollector, BASTYON_GENESIS);
         posManager = new MockPositionManager();
         vault = new NoWithdrawLiquidityVault(address(posManager), address(bridge), feeCollector);
 

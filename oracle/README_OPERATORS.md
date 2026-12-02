@@ -14,7 +14,7 @@
    chmod +x install_node.sh && ./install_node.sh
    Скрипт создаст виртуальное окружение, зарегистрирует системный сервис `pkoin22-oracle.service` и выведет ваш уникальный аппаратный отпечаток **HWID** (`0x...`).
 
-3. Передайте ваш **HWID** и публичный ключ ноды для регистрации в смарт-контракте `PeopleBridgePKOIN22` (`registerNode(bytes32 _hwid)`).
+3. Передайте ваш **HWID** и публичный ключ ноды для регистрации в смарт-контракте `PeoplesBridgePKOIN22` (`registerNode(bytes32 _hwid)`).
 
 4. Заполните файл конфигурации `config.env` (создаётся автоматически из `config.env.example`):
    nano config.env

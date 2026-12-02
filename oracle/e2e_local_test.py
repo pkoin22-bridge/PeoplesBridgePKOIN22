@@ -38,8 +38,8 @@ def main():
         alice = next(it)
         validators = [next(it) for _ in range(25)]
 
-        print("=== 2. ДЕПЛОЙ КОНТРАКТА PeopleBridgePKOIN22 В OPTIMISM ===")
-        abi, bytecode = load_artifact("PeopleBridgePKOIN22")
+        print("=== 2. ДЕПЛОЙ КОНТРАКТА PeoplesBridgePKOIN22 В OPTIMISM ===")
+        abi, bytecode = load_artifact("PeoplesBridgePKOIN22")
         Bridge = w3.eth.contract(abi=abi, bytecode=bytecode)
         tx_hash = Bridge.constructor(
             oracle_mirror, treasury, bytes.fromhex(genesis_hash)

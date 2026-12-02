@@ -5,7 +5,7 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {ERC20Burnable} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
 import {BridgeMerkleVerifier} from "./BridgeMerkleVerifier.sol";
 
-contract PeopleBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
+contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
     constructor(
         address _oracleMirror,
         address _feeCollector,

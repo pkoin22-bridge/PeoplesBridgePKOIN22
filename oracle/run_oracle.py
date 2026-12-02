@@ -6,7 +6,7 @@ from web3 import Web3
 from auto_discover import find_bastyon_cookie
 from bastyon_client import BastyonRPC, make_leaf, build_merkle_tree, required_confirmations
 
-ABI_PATH = os.path.expanduser("~/pkoin22-bridge/out/PeopleBridgePKOIN22.sol/PeopleBridgePKOIN22.json")
+ABI_PATH = os.path.expanduser("~/pkoin22-bridge/out/PeoplesBridgePKOIN22.sol/PeoplesBridgePKOIN22.json")
 STATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 
 def load_oracle_state() -> dict:
