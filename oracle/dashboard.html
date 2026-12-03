@@ -32,9 +32,9 @@
     .btn-start { background:#16a34a; } .btn-stop { background:#dc2626; } .btn-dry { background:#0284c7; } .btn-sec { background:#334155; border-color:#475569; }
     .tranchebox { background:#0b1120; border:1px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:150px; max-height:230px; overflow-y:auto; line-height:1.55; }
     .logbox { background:#050811; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-family:monospace; font-size:11.5px; color:#4ade80; height:125px; overflow-y:auto; white-space:pre-wrap; line-height:1.4; }
-    .val-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-top:0; transition:max-height 1.15s cubic-bezier(0.33,1,0.68,1) 0s, margin-top 1.15s ease 0s; }
-    .val-hinge-wrap.open { max-height:600px; margin-top:12px; overflow:visible; transition:max-height 0.65s cubic-bezier(0.25,1,0.5,1) 0s, margin-top 0.45s ease 0s; }
-    .val-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-40deg); transition:transform 0.85s cubic-bezier(0.25,1,0.5,1) 0s, opacity 0.65s ease 0s; }
+    .val-hinge-wrap { perspective:750px; overflow:hidden; clip-path:inset(0 -14px -20px -14px); max-height:0; margin-top:0; transition:max-height 0.9s cubic-bezier(0.42,0,0.58,1) 0s, margin-top 0.9s cubic-bezier(0.42,0,0.58,1) 0s; }
+    .val-hinge-wrap.open { max-height:600px; margin-top:12px; overflow:hidden; clip-path:inset(0 -14px -20px -14px); transition:max-height 0.25s ease-out 0s, margin-top 0.22s ease 0s; }
+    .val-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-18deg); transition:transform 0.65s cubic-bezier(0.42,0,0.58,1) 0s, opacity 0.5s ease 0s; }
     .val-hinge-wrap.open .val-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); }
     .block-bounce { animation:blockBounce 0.68s cubic-bezier(0.25,0.46,0.45,0.94); }
     @keyframes blockBounce {
@@ -131,6 +131,7 @@
       overflow: hidden !important;
       clip-path: inset(0 -12px -14px -12px);
       border-top: 1px solid transparent;
+      transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.55s cubic-bezier(0.4, 0, 0.2, 1), margin-bottom 0.55s cubic-bezier(0.4, 0, 0.2, 1), border-top-color 0.2s ease 0.4s !important;
     }
     .cfg-hinge-wrap.open {
       overflow: hidden !important;
@@ -145,6 +146,7 @@
       overflow: hidden !important;
       clip-path: inset(0 -12px -14px -12px);
       border-top: 1px solid transparent;
+      transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.55s cubic-bezier(0.4, 0, 0.2, 1), border-top-color 0.2s ease 0.4s !important;
     }
     .log-hinge-wrap.open {
       overflow: hidden !important;
@@ -153,6 +155,7 @@
       margin-top: 12px !important;
       padding-bottom: 4px !important;
       border-top-color: var(--border);
+      transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.55s cubic-bezier(0.4, 0, 0.2, 1), border-top-color 0.2s ease 0.4s !important;
     }
     [data-tip] { position: relative; }
     [data-tip]::after {
@@ -188,6 +191,16 @@
       opacity: 1;
       visibility: visible;
       transform: translateY(0);
+    }
+    #cfgBox, #logPanel {
+      transform: translateY(-100%) !important;
+      opacity: 0 !important;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0s, opacity 0.12s ease 0.45s !important;
+    }
+    #cfgWrap.open #cfgBox, #logWrap.open #logPanel {
+      transform: translateY(0) !important;
+      opacity: 1 !important;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0s, opacity 0.18s ease 0s !important;
     }
   </style>
 </head>
@@ -398,25 +411,52 @@
       el.classList.remove("block-bounce"); void el.offsetWidth; el.classList.add("block-bounce");
     }
 
+    function smoothScrollDynamic(getTargetY, duration, onDone) {
+      const startY = window.scrollY || window.pageYOffset;
+      let startTime = null;
+      function step(ts) {
+        if (!startTime) startTime = ts;
+        const p = Math.min((ts - startTime) / duration, 1);
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const targetY = getTargetY();
+        window.scrollTo(0, startY + (targetY - startY) * ease);
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          window.scrollTo(0, getTargetY());
+          if (onDone) onDone();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
     function toggleValPanel() {
       valOpen = !valOpen;
-      const wrap = document.getElementById("valWrap"), panel = document.getElementById("valPanel"), top = document.getElementById("topOracleBlock");
+      const wrap = document.getElementById("valWrap"), panel = document.getElementById("valPanel"), top = document.getElementById("topOracleBlock"), btn = document.getElementById("btnValToggle");
       wrap.classList.toggle("open", valOpen);
       if (valOpen) {
         if (top) top.classList.remove("block-bounce");
         if (panel) panel.classList.remove("block-bounce");
+        // При любом масштабе (75%, 100%, 150%) гарантируем запас высоты снизу, чтобы кнопка могла доехать строго под верхний край окна
+        document.body.style.paddingBottom = Math.max(18, window.innerHeight - 120) + "px";
         setTimeout(() => {
-          wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          setTimeout(() => triggerBounce(panel), 460);
-        }, 220);
+          smoothScrollDynamic(
+            () => btn ? Math.max(0, Math.round(btn.getBoundingClientRect().top + window.scrollY - 8)) : wrap.offsetTop,
+            900,
+            () => triggerBounce(panel)
+          );
+        }, 80);
       } else {
         if (panel) panel.classList.remove("block-bounce");
-        if (top) top.scrollIntoView({ behavior: "smooth", block: "start" });
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          triggerBounce(top);
-        }, 920);
+        smoothScrollDynamic(
+          () => 0,
+          900,
+          () => {
+            document.body.style.paddingBottom = "18px";
+            window.scrollTo(0, 0);
+            triggerBounce(top);
+          }
+        );
       }
       syncValBtn();
     }
@@ -559,7 +599,7 @@
       if (wrap) wrap.classList.toggle("open", logOpen);
       syncLogBtn();
       if (logOpen) {
-        setTimeout(() => triggerBounce(panel), 220);
+        setTimeout(() => triggerBounce(panel), 480);
       } else {
         setTimeout(() => triggerBounce(card), 180);
       }
@@ -574,7 +614,7 @@
           const r = await fetch("/api/config");
           window._rawCfg = await r.text(); document.getElementById("cfgText").value = trText(window._rawCfg, CFG_PAIRS);
         } catch (e) {}
-        setTimeout(() => triggerBounce(box), 220);
+        setTimeout(() => triggerBounce(box), 480);
       } else {
         setTimeout(() => triggerBounce(lb), 180);
       }
