@@ -32,9 +32,9 @@
     .btn-start { background:#16a34a; } .btn-stop { background:#dc2626; } .btn-dry { background:#0284c7; } .btn-sec { background:#334155; border-color:#475569; }
     .tranchebox { background:#0b1120; border:1px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:150px; max-height:230px; overflow-y:auto; line-height:1.55; }
     .logbox { background:#050811; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-family:monospace; font-size:11.5px; color:#4ade80; height:125px; overflow-y:auto; white-space:pre-wrap; line-height:1.4; }
-    .val-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-top:0; transition:max-height 0.85s cubic-bezier(0.33,1,0.68,1) 0s, margin-top 0.85s ease 0s; }
-    .val-hinge-wrap.open { max-height:600px; margin-top:12px; overflow:visible; transition:max-height 0.25s ease-out 0s, margin-top 0.22s ease 0s; }
-    .val-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-40deg); transition:transform 0.85s cubic-bezier(0.33,1,0.68,1) 0s, opacity 0.75s ease 0s; }
+    .val-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-top:0; transition:max-height 1.15s cubic-bezier(0.33,1,0.68,1) 0s, margin-top 1.15s ease 0s; }
+    .val-hinge-wrap.open { max-height:600px; margin-top:12px; overflow:visible; transition:max-height 0.65s cubic-bezier(0.25,1,0.5,1) 0s, margin-top 0.45s ease 0s; }
+    .val-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-40deg); transition:transform 0.85s cubic-bezier(0.25,1,0.5,1) 0s, opacity 0.65s ease 0s; }
     .val-hinge-wrap.open .val-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); }
     .block-bounce { animation:blockBounce 0.68s cubic-bezier(0.25,0.46,0.45,0.94); }
     @keyframes blockBounce {
@@ -97,20 +97,35 @@
     .btn-val-3d {
       width: 100% !important;
       padding: 12px 16px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 10px !important;
       font-size: 14px !important;
       font-weight: 800 !important;
+      line-height: 1.2 !important;
       letter-spacing: 0.6px !important;
       text-transform: uppercase !important;
       color: #ffffff !important;
-      background: linear-gradient(180deg, #475569 0%, #334155 52%, #1e293b 100%) !important;
+      border-radius: 8px !important;
+      background: linear-gradient(180deg, #64748b 0%, #2b303c 36%, #0d0f14 68%, #030406 100%) !important;
       border: 1px solid rgba(255,255,255,0.36) !important;
       background-clip: border-box !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), inset 0 -6px 10px -2px rgba(10,18,45,0.62), 0 6px 14px rgba(0,0,0,0.45) !important;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.5) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.52),
+        inset 0 -9px 14px -2px rgba(0,0,0,0.98),
+        0 7px 16px rgba(0,0,0,0.72) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85) !important;
+    }
+    .btn-val-3d:hover {
+      filter: brightness(1.12) !important;
+      border-color: rgba(255,255,255,0.48) !important;
     }
     .btn-val-3d:active {
       transform: translateY(2px) !important;
-      box-shadow: inset 0 2px 5px rgba(0,0,0,0.5), 0 2px 5px rgba(0,0,0,0.35) !important;
+      box-shadow:
+        inset 0 2px 6px rgba(0,0,0,0.95),
+        0 2px 6px rgba(0,0,0,0.5) !important;
     }
     .cfg-hinge-wrap {
       overflow: hidden !important;
@@ -121,7 +136,8 @@
       overflow: hidden !important;
       clip-path: inset(0 -12px -14px -12px);
       max-height: 360px !important;
-      margin-top: 0 !important;
+      margin-top: 12px !important;
+      padding-bottom: 4px !important;
       margin-bottom: 10px !important;
       border-top-color: var(--border);
     }
@@ -134,8 +150,44 @@
       overflow: hidden !important;
       clip-path: inset(0 -12px -14px -12px);
       max-height: 240px !important;
-      margin-top: 0 !important;
+      margin-top: 12px !important;
+      padding-bottom: 4px !important;
       border-top-color: var(--border);
+    }
+    [data-tip] { position: relative; }
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 9px);
+      right: 0;
+      width: max-content;
+      max-width: 290px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: left;
+      white-space: normal;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+      z-index: 60;
+    }
+    #btnDry[data-tip]::after {
+      left: 0;
+      right: auto;
+    }
+    [data-tip]:hover::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
     }
   </style>
 </head>
@@ -147,19 +199,22 @@
           <div class="title">
             <img src="/icon.png" alt="PKOIN22">
             <span id="t_title">Оракул Народного Моста PKOIN22</span>
-            <span class="ver" id="curVerBadge">v1.2.1-testnet</span>
+            <span class="ver" id="curVerBadge">v1.2.2-testnet</span>
             <button id="btnCheckUpd" class="lang-btn" style="padding:3px 9px; font-size:11px;" onclick="checkUpdates(this)">↻ Обновления</button>
             <button id="btnApplyUpd" class="btn-start" style="display:none; padding:3px 10px; font-size:11px;" onclick="applyUpdate(this)">⬇ Обновить</button>
           </div>
           <button class="lang-btn" id="langBtn" onclick="toggleLang()" title="Switch language">EN</button>
         </div>
         <div class="head-sub">
-          <span id="t_sub" style="font-size:13px; color:var(--muted);">Фоновый узел синхронизации Bastyon ↔ OP Sepolia</span>
-          <span id="daemonBadge" class="badge" style="background:#7f1d1d; color:#fca5a5;">ОРАКУЛ ОСТАНОВЛЕН</span>
+          <span id="t_sub" style="font-size:13px; color:var(--muted);">Фоновый узел синхронизации Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="btnToggleOracle" class="btn-start" style="padding:5px 8px; font-size:12px; width:160px; min-width:160px; text-align:center; white-space:nowrap;" onclick="toggleOracle(this)">▶ Запустить Оракул</button>
+            <span id="daemonBadge" class="badge" style="background:#7f1d1d; color:#fca5a5; display:inline-block; width:160px; min-width:160px; text-align:center; white-space:nowrap;">ОСТАНОВЛЕН</span>
+          </div>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:0;">
+      <div class="card" style="margin-bottom:0; padding-bottom:12px;">
         <div class="sec-title">
           <span id="t_secOracle">Фоновый демон Оракула (синхронизация сетей)</span>
           <span id="rpcInfo" style="font-size:11px; color:var(--muted); text-transform:none;">OP Sepolia</span>
@@ -168,11 +223,10 @@
           <div class="stat"><div class="stat-lbl" id="t_bastyonLbl">Сеть Bastyon (Pocketnet RPC)</div><div id="bastyonChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
           <div class="stat"><div class="stat-lbl" id="t_opLbl">Сеть OP Sepolia (Optimism RPC)</div><div id="opChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
         </div>
-        <div class="row oracle-actions-row" style="margin-bottom:10px;">
-          <button id="btnToggleOracle" class="btn-start" onclick="toggleOracle(this)">▶ Запустить Оракул</button>
-          <button id="btnDry" class="btn-dry" onclick="if(logOpen){toggleLog();}else{toggleLog();apiAction('/api/dry', this);}">⚡ Dry-Run тест</button>
-          <button id="btnCfg" class="btn-sec" onclick="toggleCfg()">⚙ Настройки</button>
-          <button id="btnLogToggle" class="btn-sec" onclick="toggleLog()" style="margin-left:auto;">📋 Лог ▾</button>
+        <div class="row oracle-actions-row" style="margin-bottom:0;">
+          <button id="btnDry" class="btn-dry" data-tip="Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций" onclick="if(logOpen){toggleLog();}else{toggleLog();apiAction('/api/dry', this);}">⚡ Dry-Run тест</button>
+          <button id="btnLogToggle" class="btn-sec" data-tip="Открыть или свернуть журнал работы демона Оракула и результаты тестов" onclick="toggleLog()" style="margin-left:auto;">📋 Лог ▾</button>
+          <button id="btnCfg" class="btn-sec" onclick="toggleCfg()" data-tip="Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)" style="padding:7px 9px; display:inline-flex; align-items:center; justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
@@ -213,7 +267,7 @@
         </div>
         <div class="row">
           <input id="nodeAddr" placeholder="EVM-адрес вашей ноды (0x...)" style="flex:1;" />
-          <button id="t_btnCheck" class="btn-sec" onclick="checkChain(this)">Проверить ноду</button>
+          <button id="t_btnCheck" class="btn-sec" data-tip="Проверить регистрацию EVM-адреса ноды и залог 0.01 ETH в смарт-контракте моста (OP Sepolia)" onclick="checkChain(this)">Проверить ноду</button>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
           <div id="t_trancheHead" style="font-size:12px; color:var(--muted);">Подписанные транши и статус валидатора:</div>
@@ -223,7 +277,7 @@
       </div>
     </div>
     <div style="text-align:center; font-size:11px; color:#64748b; margin-top:16px; padding-top:10px; border-top:1px solid #1e293b;">
-      People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.2.1-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
+      People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.2.2-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
       <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
     </div>
   </div>
@@ -235,24 +289,24 @@
 
     const I18N = {
       ru: {
-        langBtn: "EN", title: "Оракул Народного Моста PKOIN22", sub: "Фоновый узел синхронизации Bastyon ↔ OP Sepolia",
+        langBtn: "EN", title: "Оракул Народного Моста PKOIN22", sub: 'Фоновый узел синхронизации Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia',
         secOracle: "Фоновый демон Оракула (синхронизация сетей)", bastyonLbl: "Сеть Bastyon (Pocketnet RPC)", opLbl: "Сеть OP Sepolia (Optimism RPC)",
-        btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", btnDry: "⚡ Dry-Run тест", btnCfg: "⚙ Настройки", btnClear: "Очистить лог", btnCopy: "Копировать лог",
-        cfgTitle: "Конфигурация ноды (oracle/config.env):", btnSave: "Сохранить настройки",
+        btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", btnDry: "⚡ Dry-Run тест", tipDry: "Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций", tipLog: "Открыть или свернуть журнал работы демона Оракула и результаты тестов", tipCfg: "Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)", btnClear: "Очистить лог", btnCopy: "Копировать лог",
+        cfgTitle: "Конфигурация ноды (oracle/config.env):", btnSave: "Сохранить настройки", logHead: "Журнал фонового демона Оракула:", logWait: "Ожидание запуска...",
         secVal: "Панель Валидатора (контракт OP Sepolia)", btnRefreshTr: "↻ Обновить транши",
         chainStLbl: "Статус в контракте OP Sepolia", quorumLbl: "Кворум сети (22–55)", stakeLbl: "Залог ноды", modeLbl: "Режим автоподписи",
-        nodePh: "EVM-адрес вашей ноды (0x...)", btnCheck: "Проверить ноду", trancheHead: "Подписанные транши и статус валидатора:",
-        runOn: "ОРАКУЛ РАБОТАЕТ (BOT-MODE)", runOff: "ОРАКУЛ ОСТАНОВЛЕН", blk: "● Блок #", noNode: "● Нет связи с нодой", noRpc: "● Нет связи с RPC"
+        nodePh: "EVM-адрес вашей ноды (0x...)", btnCheck: "Проверить ноду", tipCheck: "Проверить регистрацию EVM-адреса ноды и залог 0.01 ETH в смарт-контракте моста (OP Sepolia)", trancheHead: "Подписанные транши и статус валидатора:",
+        runOn: "РАБОТАЕТ (BOT-MODE)", runOff: "ОСТАНОВЛЕН", blk: "● Блок #", noNode: "● Нет связи с нодой", noRpc: "● Нет связи с RPC"
       },
       en: {
-        langBtn: "RU", title: "People's Bridge PKOIN22 Oracle", sub: "Background Sync Node Bastyon ↔ OP Sepolia",
+        langBtn: "RU", title: "People's Bridge PKOIN22 Oracle", sub: 'Background Sync Node Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia',
         secOracle: "Oracle Background Daemon (Chain Sync)", bastyonLbl: "Bastyon Network (Pocketnet RPC)", opLbl: "OP Sepolia Network (Optimism RPC)",
-        btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", btnDry: "⚡ Dry-Run Test", btnCfg: "⚙ Settings", btnClear: "Clear Log", btnCopy: "Copy Log",
-        cfgTitle: "Node Configuration (oracle/config.env):", btnSave: "Save Settings",
+        btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", btnDry: "⚡ Dry-Run Test", tipDry: "Simulation run: check Bastyon node & RPC connection without broadcasting transactions", tipLog: "Show or hide the Oracle daemon event log and test results", tipCfg: "Oracle settings: RPC endpoints, bridge contract & validator key (config.env)", btnClear: "Clear Log", btnCopy: "Copy Log",
+        cfgTitle: "Node Configuration (oracle/config.env):", btnSave: "Save Settings", logHead: "Oracle Background Daemon Log:", logWait: "Waiting to start...",
         secVal: "Validator Panel (OP Sepolia Contract)", btnRefreshTr: "↻ Refresh Tranches",
         chainStLbl: "OP Sepolia Contract Status", quorumLbl: "Network Quorum (22–55)", stakeLbl: "Node Stake", modeLbl: "Auto-Sign Mode",
-        nodePh: "Your Node EVM Address (0x...)", btnCheck: "Verify Node", trancheHead: "Signed Tranches & Validator Status:",
-        runOn: "ORACLE RUNNING (BOT-MODE)", runOff: "ORACLE STOPPED", blk: "● Block #", noNode: "● Node Offline", noRpc: "● RPC Offline"
+        nodePh: "Your Node EVM Address (0x...)", btnCheck: "Verify Node", tipCheck: "Check node EVM address registration and 0.01 ETH stake in the bridge smart contract (OP Sepolia)", trancheHead: "Signed Tranches & Validator Status:",
+        runOn: "RUNNING (BOT-MODE)", runOff: "STOPPED", blk: "● Block #", noNode: "● Node Offline", noRpc: "● RPC Offline"
       }
     };
 
@@ -296,16 +350,18 @@
     }
     function syncValBtn() {
       const b = document.getElementById("btnValToggle");
-      if (b) b.textContent = lang === "ru"
-        ? (valOpen ? "🛡️ ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▴" : "🛡️ ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▾")
-        : (valOpen ? "🛡️ VALIDATOR CONSOLE & TRANCHE AUDIT ▴" : "🛡️ VALIDATOR CONSOLE & TRANCHE AUDIT ▾");
+      if (!b) return;
+      const lbl = lang === "ru"
+        ? (valOpen ? "ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▴" : "ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▾")
+        : (valOpen ? "VALIDATOR CONSOLE & TRANCHE AUDIT ▴" : "VALIDATOR CONSOLE & TRANCHE AUDIT ▾");
+      b.innerHTML = '<svg width="22" height="24" viewBox="0 0 24 26" style="flex-shrink:0; margin:-2px 0; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.8));"><defs><linearGradient id="bastClassic" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#082f49"/></linearGradient><linearGradient id="opClassic" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#FF0420"/><stop offset="100%" stop-color="#500724"/></linearGradient><linearGradient id="shieldRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.65"/></linearGradient><linearGradient id="shieldGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M12 1.5C9.2 3.6 6.2 4.6 3.2 4.8V11.6C3.2 17.6 8.2 22.1 12 25.0V1.5Z" fill="url(#bastClassic)"/><path d="M12 1.5C14.8 3.6 17.8 4.6 20.8 4.8V11.6C20.8 17.6 15.8 22.1 12 25.0V1.5Z" fill="url(#opClassic)"/><path d="M12 2.3C9.5 4.1 6.8 5.0 4.0 5.2V10.8C8.1 12.2 15.9 12.2 20.0 10.8V5.2C17.2 5.0 14.5 4.1 12 2.3Z" fill="url(#shieldGloss)"/><line x1="12" y1="1.8" x2="12" y2="24.5" stroke="rgba(255,255,255,0.4)" stroke-width="0.9"/><path d="M12 1.5C9.2 3.6 6.2 4.6 3.2 4.8V11.6C3.2 17.6 8.2 22.1 12 25.0C15.8 22.1 20.8 17.6 20.8 11.6V4.8C17.8 4.6 14.8 3.6 12 1.5Z" fill="none" stroke="url(#shieldRim)" stroke-width="1.5" stroke-linejoin="round"/></svg><span>' + lbl + '</span>';
     }
 
     function applyLang() {
       const t = I18N[lang];
       document.getElementById("langBtn").textContent = t.langBtn; const bu = document.getElementById("btnCheckUpd"); if (bu && bu.textContent.includes("↻")) bu.textContent = lang === "ru" ? "↻ Обновления" : "↻ Updates";
       document.getElementById("t_title").textContent = t.title;
-      document.getElementById("t_sub").textContent = t.sub;
+      document.getElementById("t_sub").innerHTML = t.sub;
       document.getElementById("t_secOracle").textContent = t.secOracle;
       document.getElementById("t_bastyonLbl").textContent = t.bastyonLbl;
       document.getElementById("t_opLbl").textContent = t.opLbl;
@@ -314,9 +370,9 @@
       tb.className = isRun ? "btn-stop" : "btn-start";
       tb.textContent = isRun ? t.btnStop : t.btnStart;
       document.getElementById("btnDry").textContent = t.btnDry;
-      document.getElementById("btnCfg").textContent = t.btnCfg;
+      document.getElementById("btnDry").setAttribute("data-tip", t.tipDry); document.getElementById("btnLogToggle").setAttribute("data-tip", t.tipLog); document.getElementById("btnCfg").setAttribute("data-tip", t.tipCfg);
       document.getElementById("btnClear").textContent = t.btnClear; if (document.getElementById("btnCopyLog")) document.getElementById("btnCopyLog").textContent = t.btnCopy;
-      document.getElementById("t_cfgTitle").textContent = t.cfgTitle;
+      document.getElementById("t_cfgTitle").textContent = t.cfgTitle; const lh = document.getElementById("t_logHead"); if (lh) lh.textContent = t.logHead;
       document.getElementById("t_btnSave").textContent = t.btnSave;
       document.getElementById("t_secVal").textContent = t.secVal;
       document.getElementById("t_btnRefreshTr").textContent = t.btnRefreshTr;
@@ -325,10 +381,10 @@
       document.getElementById("t_stakeLbl").textContent = t.stakeLbl;
       document.getElementById("t_modeLbl").textContent = t.modeLbl;
       document.getElementById("nodeAddr").placeholder = t.nodePh;
-      document.getElementById("t_btnCheck").textContent = t.btnCheck;
+      document.getElementById("t_btnCheck").textContent = t.btnCheck; document.getElementById("t_btnCheck").setAttribute("data-tip", t.tipCheck);
       document.getElementById("t_trancheHead").textContent = t.trancheHead;
       document.getElementById("daemonBadge").textContent = isRun ? t.runOn : t.runOff;
-      syncValBtn(); syncLogBtn();
+      syncValBtn(); syncLogBtn(); const lb2 = document.getElementById("logBox"); if (lb2) lb2.textContent = window._rawLog ? trText(window._rawLog, LOG_PAIRS) : t.logWait; const cf2 = document.getElementById("cfgText"); if (cfgOpen && cf2 && window._rawCfg) cf2.value = trText(window._rawCfg, CFG_PAIRS);
     }
 
     function toggleLang() {
@@ -349,10 +405,18 @@
       if (valOpen) {
         if (top) top.classList.remove("block-bounce");
         if (panel) panel.classList.remove("block-bounce");
-        setTimeout(() => { wrap.scrollIntoView({ behavior: "smooth", block: "nearest" }); setTimeout(() => triggerBounce(panel), 220); }, 180);
+        setTimeout(() => {
+          wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          setTimeout(() => triggerBounce(panel), 460);
+        }, 220);
       } else {
         if (panel) panel.classList.remove("block-bounce");
-        setTimeout(() => { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => triggerBounce(top), 80); }, 280);
+        if (top) top.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          triggerBounce(top);
+        }, 920);
       }
       syncValBtn();
     }
@@ -400,7 +464,7 @@
         }
         const lb = document.getElementById("logBox");
         const atBottom = lb.scrollHeight - lb.scrollTop <= lb.clientHeight + 40;
-        if (d.log && lb.textContent !== d.log) lb.textContent = d.log;
+        if (d.log) { window._rawLog = d.log; const tr = trText(d.log, LOG_PAIRS); if (lb.textContent !== tr) lb.textContent = tr; } else { window._rawLog = ""; lb.textContent = I18N[lang].logWait; }
         if (atBottom) lb.scrollTop = lb.scrollHeight;
       } catch (_) {}
     }
@@ -420,8 +484,8 @@
       navigator.clipboard.writeText(el.innerText || el.textContent || "");
       const b = document.getElementById("btnCopyLog");
       if (b) {
-        b.textContent = currentLang === "ru" ? "Скопировано!" : "Copied!";
-        setTimeout(() => { b.textContent = I18N[currentLang].btnCopy; }, 1400);
+        b.textContent = lang === "ru" ? "Скопировано!" : "Copied!";
+        setTimeout(() => { b.textContent = I18N[lang].btnCopy; }, 1400);
       }
     }
     async function apiAction(url, btn) {
@@ -508,7 +572,7 @@
       if (cfgOpen) {
         try {
           const r = await fetch("/api/config");
-          document.getElementById("cfgText").value = await r.text();
+          window._rawCfg = await r.text(); document.getElementById("cfgText").value = trText(window._rawCfg, CFG_PAIRS);
         } catch (e) {}
         setTimeout(() => triggerBounce(box), 220);
       } else {
@@ -526,6 +590,47 @@
     }
 
     applyLang();
+    function trText(txt, pairs) {
+      if (!txt || lang === "ru") return txt;
+      let res = txt;
+      for (let i = 0; i < pairs.length; i++) {
+        res = res.split(pairs[i][0]).join(pairs[i][1]);
+      }
+      return res;
+    }
+    const LOG_PAIRS = [
+      ["Журнал пуст. Нажмите «Запустить Оракул» или «Dry-Run тест».", "Log is empty. Click «Start Oracle» or «Dry-Run Test»."],
+      ["--- Запуск демона Оракула PKOIN22 ---", "--- Starting PKOIN22 Oracle Daemon ---"],
+      ["--- Оракул остановлен оператором ---", "--- Oracle stopped by operator ---"],
+      ["Код обновлён из Git (oracle/config.env сохранён):", "Code updated from Git (oracle/config.env preserved):"],
+      ["Не удалось обновить автоматически:", "Auto-update failed:"],
+      ["=== DRY-RUN ПРОВЕРКА СВЯЗИ С НОДОЙ BASTYON (", "=== DRY-RUN BASTYON NODE CONNECTION CHECK ("],
+      ["Текущая высота цепи Bastyon:", "Current Bastyon chain height:"],
+      ["| Финализированная (tip - 6):", "| Finalized (tip - 6):"],
+      ["Активных Z-шлюзов («сообщающихся сосудов»):", "Active Z-gateways (communicating vessels):"],
+      ["Рекомендуемый приёмный Z-шлюз (мин. баланс):", "Recommended receiving Z-gateway (min balance):"],
+      ["Блок #", "Block #"],
+      [": найдено депозитов в мост =", ": bridge deposits found ="],
+      ["Тестовый Merkle Root (double SHA-256, LE):", "Test Merkle Root (double SHA-256, LE):"],
+      ["=== DRY-RUN ЗАВЕРШЁН УСПЕШНО ===", "=== DRY-RUN COMPLETED SUCCESSFULLY ==="],
+      ["Валидатор EVM=", "Validator EVM="],
+      ["запущен | Шлюзов=", "started | Gateways="],
+      ["без валидного OP_RETURN (требуется возврат)", "without valid OP_RETURN (refund required)"],
+      ["ожидает глубину", "awaiting depth"],
+      ["блоков", "blocks"],
+      ["Депозит в", "Deposit to"],
+      ["| Голос за", "| Vote for"],
+      ["отправлен:", "submitted:"],
+      ["Депозит", "Deposit"],
+      ["Обнаружен нетронутый UTXO", "Detected untouched UTXO"],
+      ["-> доступен рубеж:", "-> milestone available:"],
+      ["ЗАПРОС ВЫВОДА", "WITHDRAWAL REQUEST"],
+      ["(шлюз:", "(gateway:"],
+      ["-> Подписана часть мультисига", "-> Multisig partial signature created"],
+      ["Ошибка итерации демона:", "Daemon loop error:"],
+      ["Ожидание запуска...", "Waiting to start..."]
+    ];
+    const CFG_PAIRS = [];
     const saved = localStorage.getItem("pkoin22_val_addr");
     if (saved) document.getElementById("nodeAddr").value = saved;
     pollStatus().then(() => loadTranches());

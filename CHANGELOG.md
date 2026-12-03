@@ -1,4 +1,16 @@
 ## [1.1.0-testnet] - 2026-11-26
+
+## [v1.2.2-testnet] - 2026-12-03
+### Улучшено (UI / UX и локализация)
+- **Пульт Оракула (`oracle/dashboard.html`):**
+  - Выровнены отступы вокруг панели управления и перенесена кнопка запуска/остановки Оракула в верхнюю строку статуса с фиксированной шириной элементов и крупной стрелкой `↔`.
+  - Добавлена полная локализация (`RU / EN`) журнала демона Оракула и отчёта **Dry-Run тест**, а также крупные всплывающие подсказки для всех кнопок.
+  - Оформлена чёрная 3D-кнопка **«Панель Валидатора»** с рельефным 3D-щитом в цветах Bastyon × Optimism и плавной фокусировкой при сворачивании.
+- **Кошелёк Моста (`frontend/index.html`):**
+  - Выровнен плавный 3D-градиент главных кнопок («Подключите ваш Wallet», «Конвертировать PKOIN в PKOIN22», «Конвертировать PKOIN22 в PKOIN»).
+  - Длинное предупреждение об отправке без `OP_RETURN` убрано под выпадающую кнопку **«⚠ Важно ▾»**.
+- **Безопасность (`ROADMAP.md`):** зафиксировано обязательное требование ротации всех тестовых EVM-ключей и `Z`-шлюзов перед запуском в OP Mainnet.
+
 ### Added & Changed (Architectural Split)
 - **Standalone Oracle & Validator Desktop Dashboard:** Separated operator tools into `oracle/validator_dashboard.py` + `oracle/dashboard.html` with one-button daemon toggle, live Bastyon & OP Sepolia block telemetry, spring-animated Validator Panel, signed tranche monitor, and RU/EN localization.
 - **Streamlined User Wallet UI:** Removed operator-only panels from `frontend/index.html` while keeping Bastyon Mini App SDK integration and custom branding.

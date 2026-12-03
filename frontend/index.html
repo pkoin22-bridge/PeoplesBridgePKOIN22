@@ -44,36 +44,40 @@
       100% { transform:translateY(0) rotateX(0deg) scaleY(1); }
     }
     .btn-relief-bastyon {
-      background: linear-gradient(180deg, #42a8ff 0%, #0a79eb 52%, #055ec2 100%) !important;
-      border: 1px solid rgba(255,255,255,0.34) !important;
+      background: linear-gradient(180deg, #7cc4ff 0%, #1d75e8 32%, #0e52ad 65%, #0a3e87 100%) !important;
+      border: 1px solid rgba(255,255,255,0.36) !important;
       background-clip: border-box !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(0,22,56,0.52), 0 5px 12px rgba(0,0,0,0.42) !important;
-      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.52),
+        inset 0 -7px 11px -2px rgba(0,18,54,0.45),
+        0 6px 14px rgba(0,0,0,0.52) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6) !important;
     }
-    .btn-relief-optimism {
-      background: linear-gradient(180deg, #ff596c 0%, #FF0420 52%, #cc0017 100%) !important;
-      border: 1px solid rgba(255,255,255,0.34) !important;
+    .btn-relief-optimism, .btn-relief-wallet {
+      background: linear-gradient(180deg, #ff8594 0%, #e61730 32%, #b0091e 65%, #8a0616 100%) !important;
+      border: 1px solid rgba(255,255,255,0.36) !important;
       background-clip: border-box !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(70,0,8,0.52), 0 5px 12px rgba(0,0,0,0.42) !important;
-      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
-    }
-    .btn-relief-wallet {
-      background: linear-gradient(180deg, #ff596c 0%, #FF0420 52%, #cc0017 100%) !important;
-      border: 1px solid rgba(255,255,255,0.34) !important;
-      background-clip: border-box !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(70,0,8,0.52), 0 5px 12px rgba(0,0,0,0.42) !important;
-      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.52),
+        inset 0 -7px 11px -2px rgba(45,0,6,0.45),
+        0 6px 14px rgba(0,0,0,0.52) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6) !important;
     }
     .btn-relief-wallet.connected {
-      background: linear-gradient(180deg, #34d399 0%, #16a34a 52%, #15803d 100%) !important;
-      border: 1px solid rgba(255,255,255,0.34) !important;
+      background: linear-gradient(180deg, #6ee7b7 0%, #1da851 32%, #127a39 65%, #0c5929 100%) !important;
+      border: 1px solid rgba(255,255,255,0.36) !important;
       background-clip: border-box !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(5,46,22,0.55), 0 5px 12px rgba(0,0,0,0.42) !important;
-      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.52),
+        inset 0 -7px 11px -2px rgba(2,28,12,0.45),
+        0 6px 14px rgba(0,0,0,0.52) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6) !important;
     }
     .btn-relief-wallet:active, .btn-relief-bastyon:active, .btn-relief-optimism:active {
       transform: translateY(2px) !important;
-      box-shadow: inset 0 2px 5px rgba(0,0,0,0.48), 0 2px 5px rgba(0,0,0,0.35) !important;
+      box-shadow:
+        inset 0 2px 6px rgba(0,0,0,0.6),
+        0 2px 6px rgba(0,0,0,0.42) !important;
     }
   </style>
 </head>
@@ -84,7 +88,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
           <b id="t_title"><img src="./b_wallet_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">Народный Мост PKOIN22</b>
-          <span id="walletVerBadge" class="badge" style="font-size:11px;padding:2px 8px;">v1.2.1-testnet</span>
+          <span id="walletVerBadge" class="badge" style="font-size:11px;padding:2px 8px;">v1.2.2-testnet</span>
           <button id="btnWalletCheckUpd" class="lang-btn" style="padding:2px 8px;font-size:11px;" onclick="checkWalletUpdate(true)">↻ Обновления</button>
           <a id="walletUpdPill" href="#" target="_blank" rel="noopener" class="badge" style="display:none;font-size:11px;padding:2px 8px;background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;text-decoration:none;">⬇ Обновить</a>
         </div>
@@ -167,8 +171,13 @@
           <input id="bastyonPoolInput" type="hidden" />
           <input id="bastyonAmtInput" type="number" step="any" min="0" placeholder="Введите сумму PKOIN (например, 100)" style="font-size:13px; margin-bottom:8px;" />
           <button id="t_btnBastyonSend" class="btn-relief-bastyon" onclick="sendViaBastyonSdk()">Конвертировать PKOIN в PKOIN22</button>
-          <div id="t_opReturnWarn" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11px; line-height:1.4;">
-            ⚠ Важно: НЕ отправляйте PKOIN через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>.
+          <div style="margin-top:8px;">
+            <button type="button" id="t_btnWarnToggle" onclick="toggleOpWarn()" style="width:100%; padding:6px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11.5px; font-weight:700; text-align:center;">⚠ Важно ▾</button>
+            <div id="opWarnHingeWrap" class="vault-hinge-wrap" style="margin-top:0;">
+              <div id="t_opReturnWarn" class="vault-hinge-panel" style="margin-top:6px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.38); color:#fbbf24; font-size:11px; line-height:1.45;">
+                <b>НЕ отправляйте PKOIN</b> через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>.
+              </div>
+            </div>
           </div>
         </div>
         </div>
@@ -187,7 +196,7 @@
 
     </div>
     <div style="text-align:center; font-size:11px; color:#64748b; margin-top:14px; padding-top:10px; border-top:1px solid #1e293b;">
-      People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.2.1-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
+      People's Bridge PKOIN22 &bull; <span style="color:#94a3b8; font-weight:600;">v1.2.2-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
       <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
       <div style="margin-top:8px;">
         <a id="t_dlOffline" href="./pkoin22-wallet-offline.zip" download style="color:#38bdf8; text-decoration:none; font-size:11px; border:1px solid #334155; padding:4px 10px; border-radius:999px; display:inline-block; background:#0f172a;">⬇ Скачать локальный кошелёк (ПК / Телефон)</a>
@@ -212,6 +221,20 @@
     let vaultBalancesMap = {};
 
     let vaultsExpanded = false;
+
+    let opWarnExpanded = false;
+    function syncOpWarnBtn() {
+      const b = document.getElementById("t_btnWarnToggle");
+      if (!b) return;
+      const ru = currentLang === "ru";
+      b.textContent = opWarnExpanded ? (ru ? "⚠ Важно ▴" : "⚠ Important ▴") : (ru ? "⚠ Важно ▾" : "⚠ Important ▾");
+    }
+    function toggleOpWarn() {
+      opWarnExpanded = !opWarnExpanded;
+      const w = document.getElementById("opWarnHingeWrap");
+      if (w) w.classList.toggle("open", opWarnExpanded);
+      syncOpWarnBtn();
+    }
 
     function toggleVaultsList() {
       vaultsExpanded = !vaultsExpanded;
@@ -391,8 +414,9 @@
       if (lAmt) lAmt.textContent = currentLang === "ru" ? "3. Сумма PKOIN для перевода в PKOIN22:" : "3. Amount of PKOIN to convert to PKOIN22:";
       const bBtn = document.getElementById("t_btnBastyonSend");
       if (bBtn) bBtn.textContent = currentLang === "ru" ? "Конвертировать PKOIN в PKOIN22" : "Convert PKOIN to PKOIN22";
+      syncOpWarnBtn();
       const wWarn = document.getElementById("t_opReturnWarn");
-      if (wWarn) wWarn.innerHTML = currentLang === "ru" ? "⚠ Важно: <b>НЕ отправляйте PKOIN</b> через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>." : "⚠ Important: <b>DO NOT send PKOIN</b> via the regular Bastyon transfer window (the Comment field does not write OP_RETURN on-chain). Use the button above inside Bastyon Mini-App or the <code>data</code> parameter in <code>pocketcoind</code>.";
+      if (wWarn) wWarn.innerHTML = currentLang === "ru" ? "<b>НЕ отправляйте PKOIN</b> через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>." : "<b>DO NOT send PKOIN</b> via the regular Bastyon transfer window (the Comment field does not write OP_RETURN on-chain). Use the button above inside Bastyon Mini-App or the <code>data</code> parameter in <code>pocketcoind</code>.";
       if (!localStorage.getItem("pkoin22_eth_pool") && !DEFAULT_ETH_POOL) {
         document.getElementById("ethPoolPrice").textContent = t("waitPool");
         document.getElementById("ethPoolLiq").innerHTML = t("setAddr");
