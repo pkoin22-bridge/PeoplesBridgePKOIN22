@@ -212,6 +212,9 @@
       opacity: 1 !important;
       transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0s, opacity 0.18s ease 0s !important;
     }
+    #cfgWrap.open #cfgBox.block-bounce, #logWrap.open #logPanel.block-bounce {
+      animation: blockBounce 0.52s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+    }
   </style>
 </head>
 <body>
@@ -231,8 +234,8 @@
         <div class="head-sub">
           <span id="t_sub" style="font-size:13px; color:var(--muted);">Фоновый Web3 &amp; DAO узел синхронизации Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia</span>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button id="btnToggleOracle" class="btn-start" data-tip="После запуска браузер можно полностью закрыть — узел продолжит работать в фоне" style="padding:5px 8px; font-size:12px; width:160px; min-width:160px; text-align:center; white-space:nowrap;" onclick="toggleOracle(this)">▶ Запустить Оракул</button>
-            <span id="daemonBadge" class="badge" style="background:#7f1d1d; color:#fca5a5; display:inline-block; width:160px; min-width:160px; text-align:center; white-space:nowrap;">ОСТАНОВЛЕН</span>
+            <button id="btnToggleOracle" class="btn-start" data-tip="После запуска браузер можно полностью закрыть — узел продолжит работать в фоне" style="padding:7px 10px; font-size:13px; line-height:1.2; height:32px; width:168px; min-width:168px; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;" onclick="toggleOracle(this)"><svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><path d="M2 1.2L10.8 6 2 10.8V1.2z"/></svg>Запустить Оракул</button>
+            <span id="daemonBadge" class="badge" style="background:#7f1d1d; color:#fca5a5; display:inline-block; width:168px; min-width:168px; text-align:center; white-space:nowrap;">ОСТАНОВЛЕН</span>
           </div>
         </div>
       </div>
@@ -246,9 +249,9 @@
           <div class="stat"><div class="stat-lbl" id="t_bastyonLbl">Сеть Bastyon (Pocketnet RPC)</div><div id="bastyonChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
           <div class="stat"><div class="stat-lbl" id="t_opLbl">Сеть OP Sepolia (Optimism RPC)</div><div id="opChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
         </div>
-        <div class="row oracle-actions-row" style="margin-bottom:0;">
-          <button id="btnDry" class="btn-dry" data-tip="Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций" onclick="if(!logOpen){toggleLog();}apiAction('/api/dry', this);">⚡ Dry-Run тест</button>
-          <button id="btnLogToggle" class="btn-sec" data-tip="Открыть или свернуть журнал работы демона Оракула и результаты тестов" onclick="toggleLog()" style="margin-left:auto;">📋 Лог ▾</button>
+        <div class="row oracle-actions-row" style="margin-bottom:0; display:flex; justify-content:center; align-items:center; gap:10px;">
+          <button id="btnDry" class="btn-dry" data-tip="Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций" onclick="if(logOpen){toggleLog();}else{toggleLog();apiAction('/api/dry', this);}">⚡ Dry-Run тест ▾</button>
+          <button id="btnLogToggle" class="btn-sec" data-tip="Открыть или свернуть журнал работы демона Оракула и результаты тестов" onclick="toggleLog()" style="width:auto;">📋 Лог ▾</button>
           <button id="btnCfg" class="btn-sec" onclick="toggleCfg()" data-tip="Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)" style="padding:7px 9px; display:inline-flex; align-items:center; justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
@@ -314,7 +317,7 @@
       ru: {
         langBtn: "EN", title: "Оракул Народного Моста PKOIN22", sub: 'Фоновый Web3 &amp; DAO узел синхронизации Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia',
         secOracle: "Мониторинг сетей и управление демоном", bastyonLbl: "Сеть Bastyon (Pocketnet RPC)", opLbl: "Сеть OP Sepolia (Optimism RPC)",
-        btnStart: "▶ Запустить Оракул", btnStop: "■ Остановить Оракул", tipStart: "После запуска браузер можно полностью закрыть — узел продолжит работать в фоне", tipStop: "Оракул работает в фоне — браузер можно полностью закрыть. Нажмите, чтобы остановить демона", btnDry: "⚡ Dry-Run тест", tipDry: "Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций", tipLog: "Открыть или свернуть журнал работы демона Оракула и результаты тестов", tipCfg: "Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)", btnClear: "Очистить лог", btnCopy: "Копировать лог",
+        btnStart: '<svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><path d="M2 1.2L10.8 6 2 10.8V1.2z"/></svg>Запустить Оракул', btnStop: '<svg width="10.5" height="10.5" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><rect x="1" y="1" width="10" height="10" rx="1.6"/></svg>Остановить Оракул', tipStart: "После запуска браузер можно полностью закрыть — узел продолжит работать в фоне", tipStop: "Оракул работает в фоне — браузер можно полностью закрыть. Нажмите, чтобы остановить демона", btnDry: "⚡ Dry-Run тест", tipDry: "Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций", tipLog: "Открыть или свернуть журнал работы демона Оракула и результаты тестов", tipCfg: "Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)", btnClear: "Очистить лог", btnCopy: "Копировать лог",
         cfgTitle: "Конфигурация ноды (oracle/config.env):", btnSave: "Сохранить настройки", logHead: "Журнал фонового демона Оракула:", logWait: "Ожидание запуска...",
         secVal: "Панель Валидатора (контракт OP Sepolia)", btnRefreshTr: "↻ Обновить транши",
         chainStLbl: "Статус в контракте OP Sepolia", quorumLbl: "Кворум сети (22–55)", stakeLbl: "Залог ноды", modeLbl: "Режим автоподписи",
@@ -324,7 +327,7 @@
       en: {
         langBtn: "RU", title: "People's Bridge PKOIN22 Oracle", sub: 'Background Web3 &amp; DAO Sync Node Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia',
         secOracle: "Network Status & Daemon Control", bastyonLbl: "Bastyon Network (Pocketnet RPC)", opLbl: "OP Sepolia Network (Optimism RPC)",
-        btnStart: "▶ Start Oracle", btnStop: "■ Stop Oracle", tipStart: "Once started, you can close the browser completely — the node will keep running in the background", tipStop: "Oracle is running in the background — you can close the browser completely. Click to stop the daemon", btnDry: "⚡ Dry-Run Test", tipDry: "Simulation run: check Bastyon node & RPC connection without broadcasting transactions", tipLog: "Show or hide the Oracle daemon event log and test results", tipCfg: "Oracle settings: RPC endpoints, bridge contract & validator key (config.env)", btnClear: "Clear Log", btnCopy: "Copy Log",
+        btnStart: '<svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><path d="M2 1.2L10.8 6 2 10.8V1.2z"/></svg>Start Oracle', btnStop: '<svg width="10.5" height="10.5" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><rect x="1" y="1" width="10" height="10" rx="1.6"/></svg>Stop Oracle', tipStart: "Once started, you can close the browser completely — the node will keep running in the background", tipStop: "Oracle is running in the background — you can close the browser completely. Click to stop the daemon", btnDry: "⚡ Dry-Run Test", tipDry: "Simulation run: check Bastyon node & RPC connection without broadcasting transactions", tipLog: "Show or hide the Oracle daemon event log and test results", tipCfg: "Oracle settings: RPC endpoints, bridge contract & validator key (config.env)", btnClear: "Clear Log", btnCopy: "Copy Log",
         cfgTitle: "Node Configuration (oracle/config.env):", btnSave: "Save Settings", logHead: "Oracle Background Daemon Log:", logWait: "Waiting to start...",
         secVal: "Validator Panel (OP Sepolia Contract)", btnRefreshTr: "↻ Refresh Tranches",
         chainStLbl: "OP Sepolia Contract Status", quorumLbl: "Network Quorum (22–55)", stakeLbl: "Node Stake", modeLbl: "Auto-Sign Mode",
@@ -391,8 +394,7 @@
       const tb = document.getElementById("btnToggleOracle");
       const isRun = tb.classList.contains("btn-stop") || lastRunning;
       tb.className = isRun ? "btn-stop" : "btn-start";
-      tb.textContent = isRun ? t.btnStop : t.btnStart; tb.setAttribute("data-tip", isRun ? t.tipStop : t.tipStart);
-      document.getElementById("btnDry").textContent = t.btnDry;
+      tb.innerHTML = isRun ? t.btnStop : t.btnStart; tb.setAttribute("data-tip", isRun ? t.tipStop : t.tipStart);
       document.getElementById("btnDry").setAttribute("data-tip", t.tipDry); document.getElementById("btnLogToggle").setAttribute("data-tip", t.tipLog); document.getElementById("btnCfg").setAttribute("data-tip", t.tipCfg);
       document.getElementById("btnClear").textContent = t.btnClear; if (document.getElementById("btnCopyLog")) document.getElementById("btnCopyLog").textContent = t.btnCopy;
       document.getElementById("t_cfgTitle").textContent = t.cfgTitle; const lh = document.getElementById("t_logHead"); if (lh) lh.textContent = t.logHead;
@@ -480,7 +482,7 @@
 
         const b = document.getElementById("daemonBadge"), tb = document.getElementById("btnToggleOracle");
         tb.className = lastRunning ? "btn-stop" : "btn-start";
-        tb.textContent = lastRunning ? t.btnStop : t.btnStart; tb.setAttribute("data-tip", lastRunning ? t.tipStop : t.tipStart);
+        tb.innerHTML = lastRunning ? t.btnStop : t.btnStart; tb.setAttribute("data-tip", lastRunning ? t.tipStop : t.tipStart);
         b.style.background = lastRunning ? "#14532d" : "#7f1d1d";
         b.style.color = lastRunning ? "#4ade80" : "#fca5a5";
         b.textContent = lastRunning ? t.runOn : t.runOff;
@@ -601,7 +603,13 @@
         let logOpen = false;
     function syncLogBtn() {
       const b = document.getElementById("btnLogToggle");
-      if (b) b.textContent = lang === "ru" ? (logOpen ? "📋 Лог ▴" : "📋 Лог ▾") : (logOpen ? "📋 Log ▴" : "📋 Log ▾");
+      if (b) b.textContent = lang === "ru"
+        ? (logOpen ? "📋 Лог ▴" : "📋 Лог ▾")
+        : (logOpen ? "📋 Log ▴" : "📋 Log ▾");
+      const d = document.getElementById("btnDry");
+      if (d) d.textContent = lang === "ru"
+        ? (logOpen ? "⚡ Dry-Run тест ▴" : "⚡ Dry-Run тест ▾")
+        : (logOpen ? "⚡ Dry-Run Test ▴" : "⚡ Dry-Run Test ▾");
     }
     function toggleLog() {
       logOpen = !logOpen;
@@ -609,9 +617,9 @@
       if (wrap) wrap.classList.toggle("open", logOpen);
       syncLogBtn();
       if (logOpen) {
-        setTimeout(() => triggerBounce(panel), 480);
+        setTimeout(() => triggerBounce(card), 540);
       } else {
-        setTimeout(() => triggerBounce(card), 180);
+        setTimeout(() => triggerBounce(card), 540);
       }
     }
     let cfgOpen = false;
@@ -624,9 +632,9 @@
           const r = await fetch("/api/config");
           window._rawCfg = await r.text(); document.getElementById("cfgText").value = trText(window._rawCfg, CFG_PAIRS);
         } catch (e) {}
-        setTimeout(() => triggerBounce(box), 480);
+        setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
       } else {
-        setTimeout(() => triggerBounce(lb), 180);
+        setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
       }
     }
     async function saveCfg() {
@@ -635,7 +643,7 @@
       cfgOpen = false;
       const wrap = document.getElementById("cfgWrap"), lb = document.getElementById("logBox");
       if (wrap) wrap.classList.remove("open");
-      setTimeout(() => triggerBounce(lb), 180);
+      setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
       pollStatus();
     }
 
