@@ -13,25 +13,42 @@
     .head-top, .head-sub { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .title { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:700; }
     .title img { width:34px; height:34px; border-radius:8px; box-shadow:0 0 10px rgba(168,85,247,0.35); }
-    .ver { background:#1e293b; border:1px solid #334155; color:#94a3b8; font-size:11px; padding:2px 8px; border-radius:999px; }
+    .ver { background:#1e293b; border:0.65px solid #334155; color:#94a3b8; font-size:11px; padding:2px 8px; border-radius:999px; }
     .badge { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; transition:all 0.25s ease; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
+    .card { background:var(--card); border:0.65px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
     .sec-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#a855f7; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
     .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
-    .stat { background:#0b1120; border:1px solid var(--border); border-radius:8px; padding:10px; }
+    .stat { background:#0b1120; border:0.65px solid var(--border); border-radius:8px; padding:10px; }
     .stat-lbl { font-size:11px; color:var(--muted); }
     .stat-val { font-size:14px; font-weight:700; margin-top:4px; }
     .row { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
-    input, textarea { width:100%; background:#0b1120; border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:8px; font-family:monospace; font-size:12px; }
-    button { border:1px solid transparent; border-radius:8px; padding:9px 15px; font-weight:600; cursor:pointer; color:#fff; font-size:13px; transition:transform 0.12s ease, box-shadow 0.18s ease, background-color 0.22s ease, filter 0.18s ease; user-select:none; }
+    input, textarea { width:100%; background:#0b1120; border:0.65px solid var(--border); color:var(--text); padding:9px 11px; border-radius:8px; font-family:monospace; font-size:12px; }
+    button { border:0.65px solid transparent; border-radius:8px; padding:9px 15px; font-weight:600; cursor:pointer; color:#fff; font-size:13px; transition:transform 0.12s ease, box-shadow 0.18s ease, background-color 0.22s ease, filter 0.18s ease; user-select:none; }
     button:hover { transform:translateY(-1px); filter:brightness(1.12); box-shadow:0 4px 12px rgba(0,0,0,0.35); }
     button:active { transform:translateY(1px) scale(0.97); box-shadow:none; }
+    button:focus, button:focus-visible { outline:none !important; }
     .lang-btn { background:#1e293b; border-color:#475569; color:#e2e8f0; padding:5px 11px; font-size:12px; }
     .lang-btn:hover { border-color:#a855f7; color:#fff; }
-    .btn-start { background:#16a34a; } .btn-stop { background:#dc2626; } .btn-dry { background:#0284c7; } .btn-sec { background:#334155; border-color:#475569; }
-    .tranchebox { background:#0b1120; border:1px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:150px; max-height:230px; overflow-y:auto; line-height:1.55; }
-    .logbox { background:#050811; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-family:monospace; font-size:11.5px; color:#4ade80; height:125px; overflow-y:auto; white-space:pre-wrap; line-height:1.4; }
+    .btn-start { background:#16a34a; } .btn-stop { background:#dc2626; }
+    .btn-dry {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0095ff 36%, #0077dd 68%, #005bb5 100%) !important;
+      border: none !important;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.36), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -5px 8px -1.5px rgba(0,48,102,0.72), 0 5px 12px rgba(0,0,0,0.72) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.75) !important;
+    }
+    .btn-sec {
+      background: linear-gradient(180deg, #64748b 0%, #2b303c 36%, #0d0f14 68%, #030406 100%) !important;
+      border: none !important;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.36), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -6.5px 10px -1.5px rgba(0,0,0,0.98), 0 5px 12px rgba(0,0,0,0.72) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85) !important;
+    }
+    .btn-dry:active, .btn-sec:active {
+      transform: translateY(2px) !important;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.65), 0 2px 5px rgba(0,0,0,0.4) !important;
+    }
+    .tranchebox { background:#0b1120; border:0.65px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:150px; max-height:230px; overflow-y:auto; line-height:1.55; }
+    .logbox { background:#050811; border:0.65px solid var(--border); border-radius:8px; padding:10px 12px; font-family:monospace; font-size:11.5px; color:#4ade80; height:125px; overflow-y:auto; white-space:pre-wrap; line-height:1.4; }
     .val-hinge-wrap { perspective:750px; overflow:hidden; clip-path:inset(0 -14px -20px -14px); max-height:0; margin-top:0; transition:max-height 0.9s cubic-bezier(0.42,0,0.58,1) 0s, margin-top 0.9s cubic-bezier(0.42,0,0.58,1) 0s; }
     .val-hinge-wrap.open { max-height:600px; margin-top:12px; overflow:hidden; clip-path:inset(0 -14px -20px -14px); transition:max-height 0.25s ease-out 0s, margin-top 0.22s ease 0s; }
     .val-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-18deg); transition:transform 0.65s cubic-bezier(0.42,0,0.58,1) 0s, opacity 0.5s ease 0s; }
@@ -61,18 +78,24 @@
       box-shadow: inset 0 2px 5px rgba(0,0,0,0.48), 0 2px 5px rgba(0,0,0,0.35) !important;
     }
     .btn-start {
-      background: linear-gradient(180deg, #34d399 0%, #16a34a 52%, #15803d 100%) !important;
-      border: 1px solid rgba(255,255,255,0.34) !important;
-      background-clip: border-box !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(5,46,22,0.55), 0 5px 12px rgba(0,0,0,0.42) !important;
-      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 45%, #0f5132 100%) !important;
+      border: none !important;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.34),
+        inset 0 1px 0 rgba(255,255,255,0.52),
+        inset 0 -9px 14px -2px rgba(2,28,14,0.92),
+        0 7px 16px rgba(0,0,0,0.72) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85) !important;
     }
     .btn-stop {
-      background: linear-gradient(180deg, #ff596c 0%, #FF0420 52%, #cc0017 100%) !important;
-      border: 1px solid rgba(255,255,255,0.34) !important;
-      background-clip: border-box !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px -2px rgba(70,0,8,0.52), 0 5px 12px rgba(0,0,0,0.42) !important;
-      text-shadow: 0 1px 1px rgba(0,0,0,0.42);
+      background: linear-gradient(180deg, #ff6b7a 0%, #FF0420 45%, #880010 100%) !important;
+      border: none !important;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.34),
+        inset 0 1px 0 rgba(255,255,255,0.52),
+        inset 0 -9px 14px -2px rgba(55,0,6,0.94),
+        0 7px 16px rgba(0,0,0,0.72) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85) !important;
     }
     .btn-start:active, .btn-stop:active {
       transform: translateY(2px) !important;
@@ -112,6 +135,7 @@
       border: 1px solid rgba(255,255,255,0.36) !important;
       background-clip: border-box !important;
       box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.32),
         inset 0 1px 0 rgba(255,255,255,0.52),
         inset 0 -9px 14px -2px rgba(0,0,0,0.98),
         0 7px 16px rgba(0,0,0,0.72) !important;
@@ -119,7 +143,6 @@
     }
     .btn-val-3d:hover {
       filter: brightness(1.12) !important;
-      border-color: rgba(255,255,255,0.48) !important;
     }
     .btn-val-3d:active {
       transform: translateY(2px) !important;
@@ -183,7 +206,7 @@
       pointer-events: none;
       z-index: 60;
     }
-    #btnToggleOracle[data-tip]::after {
+    #btnToggleOracle[data-tip]::after { z-index: 9999;
       top: calc(100% + 9px);
       bottom: auto;
       right: 0;
@@ -229,7 +252,7 @@
     .space-backdrop { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
     #starfieldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #realMoonWrap {
-      position: absolute; width: 104px; height: 104px; transform: translate(-50%, -50%);
+      position: absolute; width: 9.5vmin; height: 9.5vmin; min-width: 72px; min-height: 72px; max-width: 118px; max-height: 118px; transform: translate(-50%, -50%);
       box-shadow: none; filter: none; background: transparent;
       transition: left 2s linear, top 2s linear;
     }
@@ -240,8 +263,8 @@
     #realMoonPhaseSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .container, .wrap { position: relative; z-index: 1; }
     .card {
-      background: rgba(18, 27, 46, 0.82) !important;
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.58) !important;
+      backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
       border-color: rgba(148, 163, 184, 0.25) !important;
     }
 
@@ -263,7 +286,7 @@
 
 
   <div class="wrap">
-    <div id="topOracleBlock">
+    <div id="topOracleBlock" style="position:relative; z-index:50;">
       <div class="head">
         <div class="head-top">
           <div class="title">
@@ -275,11 +298,11 @@
           </div>
           <button class="lang-btn" id="langBtn" onclick="toggleLang()" title="Switch language">EN</button>
         </div>
-        <div class="head-sub">
+        <div class="head-sub" style="position:relative; z-index:40;">
           <span id="t_sub" style="font-size:13px; color:var(--muted);">Фоновый Web3 &amp; DAO узел синхронизации Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia</span>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button id="btnToggleOracle" class="btn-start" data-tip="После запуска браузер можно полностью закрыть — узел продолжит работать в фоне" style="padding:7px 10px; font-size:13px; line-height:1.2; height:32px; width:168px; min-width:168px; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;" onclick="toggleOracle(this)"><svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><path d="M2 1.2L10.8 6 2 10.8V1.2z"/></svg>Запустить Оракул</button>
-            <span id="daemonBadge" class="badge" style="background:#7f1d1d; color:#fca5a5; display:inline-block; width:168px; min-width:168px; text-align:center; white-space:nowrap;">ОСТАНОВЛЕН</span>
+            <button id="btnToggleOracle" class="btn-start" data-tip="Запустить Оракул. После запуска браузер можно полностью закрыть, узел продолжит работать в фоне." style="box-sizing:border-box; padding:0; margin:0 5px 0 0; line-height:0; width:38px; height:38px; min-width:38px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;" onclick="toggleOracle(this)"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="display:block; flex-shrink:0; pointer-events:none;"><path d="M6.33 4.5L17.33 10 6.33 15.5V4.5z"/></svg></button>
+            <span id="daemonBadge" class="badge" style="background:#7f1d1d; color:#fca5a5; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; height:38px; border-radius:10px; padding:0 14px; width:159px; min-width:159px; text-align:center; white-space:nowrap;">ОСТАНОВЛЕН</span>
           </div>
         </div>
       </div>
@@ -294,9 +317,9 @@
           <div class="stat"><div class="stat-lbl" id="t_opLbl">Сеть OP Sepolia (Optimism RPC)</div><div id="opChain" class="stat-val" style="color:#94a3b8;">Проверка...</div></div>
         </div>
         <div class="row oracle-actions-row" style="margin-bottom:0; display:flex; justify-content:center; align-items:center; gap:10px;">
-          <button id="btnDry" class="btn-dry" data-tip="Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций" onclick="if(logOpen){toggleLog();}else{toggleLog();apiAction('/api/dry', this);}">⚡ Dry-Run тест ▾</button>
-          <button id="btnLogToggle" class="btn-sec" data-tip="Открыть или свернуть журнал работы демона Оракула и результаты тестов" onclick="toggleLog()" style="width:auto;">📋 Лог ▾</button>
-          <button id="btnCfg" class="btn-sec" onclick="toggleCfg()" data-tip="Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)" style="padding:7px 9px; display:inline-flex; align-items:center; justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+          <button id="btnDry" class="btn-dry" style="box-sizing:border-box; height:32px; width:128px; min-width:128px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;" data-tip="Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций." onclick="if(logOpen){toggleLog();}else{toggleLog();apiAction('/api/dry', this);}">⚡ Dry-Run тест ▾</button>
+          <button id="btnLogToggle" class="btn-sec" data-tip="Открыть или свернуть журнал работы демона Оракула и результаты тестов." onclick="toggleLog()" style="box-sizing:border-box; height:32px; width:128px; min-width:128px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;">📋 Лог ▾</button>
+          <button id="btnCfg" class="btn-sec" onclick="toggleCfg()" data-tip="Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)." style="box-sizing:border-box; height:32px; width:32px; min-width:32px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
@@ -337,7 +360,7 @@
         </div>
         <div class="row">
           <input id="nodeAddr" placeholder="EVM-адрес вашей ноды (0x...)" style="flex:1;" />
-          <button id="t_btnCheck" class="btn-sec" data-tip="Проверить регистрацию EVM-адреса ноды и залог 0.01 ETH в смарт-контракте моста (OP Sepolia)" onclick="checkChain(this)">Проверить ноду</button>
+          <button id="t_btnCheck" class="btn-sec" data-tip="Проверить регистрацию EVM-адреса ноды и залог 0.01 ETH в смарт-контракте моста (OP Sepolia)." onclick="checkChain(this)">Проверить ноду</button>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
           <div id="t_trancheHead" style="font-size:12px; color:var(--muted);">Подписанные транши и статус валидатора:</div>
@@ -361,21 +384,21 @@
       ru: {
         langBtn: "EN", title: "Оракул Народного Моста PKOIN22", sub: 'Фоновый Web3 &amp; DAO узел синхронизации Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia',
         secOracle: "Мониторинг сетей и управление демоном", bastyonLbl: "Сеть Bastyon (Pocketnet RPC)", opLbl: "Сеть OP Sepolia (Optimism RPC)",
-        btnStart: '<svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><path d="M2 1.2L10.8 6 2 10.8V1.2z"/></svg>Запустить Оракул', btnStop: '<svg width="10.5" height="10.5" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><rect x="1" y="1" width="10" height="10" rx="1.6"/></svg>Остановить Оракул', tipStart: "После запуска браузер можно полностью закрыть — узел продолжит работать в фоне", tipStop: "Оракул работает в фоне — браузер можно полностью закрыть. Нажмите, чтобы остановить демона", btnDry: "⚡ Dry-Run тест", tipDry: "Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций", tipLog: "Открыть или свернуть журнал работы демона Оракула и результаты тестов", tipCfg: "Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)", btnClear: "Очистить лог", btnCopy: "Копировать лог",
+        btnStart: '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="display:block; flex-shrink:0; pointer-events:none;"><path d="M6.33 4.5L17.33 10 6.33 15.5V4.5z"/></svg>', btnStop: '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="display:block; flex-shrink:0; pointer-events:none;"><rect x="5.2" y="5.2" width="9.6" height="9.6" rx="1.6"/></svg>', tipStart: "Запустить Оракул. После запуска браузер можно полностью закрыть, узел продолжит работать в фоне.", tipStop: "Нажмите, чтобы остановить Оракул.", btnDry: "⚡ Dry-Run тест", tipDry: "Тестовый прогон: проверка связи с нодой Bastyon и RPC без отправки транзакций.", tipLog: "Открыть или свернуть журнал работы демона Оракула и результаты тестов.", tipCfg: "Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env).", btnClear: "Очистить лог", btnCopy: "Копировать лог",
         cfgTitle: "Конфигурация ноды (oracle/config.env):", btnSave: "Сохранить настройки", logHead: "Журнал фонового демона Оракула:", logWait: "Ожидание запуска...",
         secVal: "Панель Валидатора (контракт OP Sepolia)", btnRefreshTr: "↻ Обновить транши",
         chainStLbl: "Статус в контракте OP Sepolia", quorumLbl: "Кворум сети (22–55)", stakeLbl: "Залог ноды", modeLbl: "Режим автоподписи",
-        nodePh: "EVM-адрес вашей ноды (0x...)", btnCheck: "Проверить ноду", tipCheck: "Проверить регистрацию EVM-адреса ноды и залог 0.01 ETH в смарт-контракте моста (OP Sepolia)", trancheHead: "Подписанные транши и статус валидатора:",
+        nodePh: "EVM-адрес вашей ноды (0x...)", btnCheck: "Проверить ноду", tipCheck: "Проверить регистрацию EVM-адреса ноды и залог 0.01 ETH в смарт-контракте моста (OP Sepolia).", trancheHead: "Подписанные транши и статус валидатора:",
         runOn: "РАБОТАЕТ (BOT-MODE)", runOff: "ОСТАНОВЛЕН", blk: "● Блок #", noNode: "● Нет связи с нодой", noRpc: "● Нет связи с RPC"
       },
       en: {
         langBtn: "RU", title: "People's Bridge PKOIN22 Oracle", sub: 'Background Web3 &amp; DAO Sync Node Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 2px;"><path d="M4.5 3.3L1.8 6l2.7 2.7M13.5 3.3L16.2 6l-2.7 2.7M1.8 6h14.4"/></svg> OP Sepolia',
         secOracle: "Network Status & Daemon Control", bastyonLbl: "Bastyon Network (Pocketnet RPC)", opLbl: "OP Sepolia Network (Optimism RPC)",
-        btnStart: '<svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><path d="M2 1.2L10.8 6 2 10.8V1.2z"/></svg>Start Oracle', btnStop: '<svg width="10.5" height="10.5" viewBox="0 0 12 12" fill="currentColor" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:5px;"><rect x="1" y="1" width="10" height="10" rx="1.6"/></svg>Stop Oracle', tipStart: "Once started, you can close the browser completely — the node will keep running in the background", tipStop: "Oracle is running in the background — you can close the browser completely. Click to stop the daemon", btnDry: "⚡ Dry-Run Test", tipDry: "Simulation run: check Bastyon node & RPC connection without broadcasting transactions", tipLog: "Show or hide the Oracle daemon event log and test results", tipCfg: "Oracle settings: RPC endpoints, bridge contract & validator key (config.env)", btnClear: "Clear Log", btnCopy: "Copy Log",
+        btnStart: '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="display:block; flex-shrink:0; pointer-events:none;"><path d="M6.33 4.5L17.33 10 6.33 15.5V4.5z"/></svg>', btnStop: '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="display:block; flex-shrink:0; pointer-events:none;"><rect x="5.2" y="5.2" width="9.6" height="9.6" rx="1.6"/></svg>', tipStart: "Start Oracle. Once started, you can close the browser completely, the node will keep running in the background.", tipStop: "Click to stop Oracle.", btnDry: "⚡ Dry-Run Test", tipDry: "Simulation run: check Bastyon node & RPC connection without broadcasting transactions.", tipLog: "Show or hide the Oracle daemon event log and test results.", tipCfg: "Oracle settings: RPC endpoints, bridge contract & validator key (config.env).", btnClear: "Clear Log", btnCopy: "Copy Log",
         cfgTitle: "Node Configuration (oracle/config.env):", btnSave: "Save Settings", logHead: "Oracle Background Daemon Log:", logWait: "Waiting to start...",
         secVal: "Validator Panel (OP Sepolia Contract)", btnRefreshTr: "↻ Refresh Tranches",
         chainStLbl: "OP Sepolia Contract Status", quorumLbl: "Network Quorum (22–55)", stakeLbl: "Node Stake", modeLbl: "Auto-Sign Mode",
-        nodePh: "Your Node EVM Address (0x...)", btnCheck: "Verify Node", tipCheck: "Check node EVM address registration and 0.01 ETH stake in the bridge smart contract (OP Sepolia)", trancheHead: "Signed Tranches & Validator Status:",
+        nodePh: "Your Node EVM Address (0x...)", btnCheck: "Verify Node", tipCheck: "Check node EVM address registration and 0.01 ETH stake in the bridge smart contract (OP Sepolia).", trancheHead: "Signed Tranches & Validator Status:",
         runOn: "RUNNING (BOT-MODE)", runOff: "STOPPED", blk: "● Block #", noNode: "● Node Offline", noRpc: "● RPC Offline"
       }
     };
@@ -526,7 +549,7 @@
 
         const b = document.getElementById("daemonBadge"), tb = document.getElementById("btnToggleOracle");
         tb.className = lastRunning ? "btn-stop" : "btn-start";
-        tb.innerHTML = lastRunning ? t.btnStop : t.btnStart; tb.setAttribute("data-tip", lastRunning ? t.tipStop : t.tipStart);
+        const nextHtml = lastRunning ? t.btnStop : t.btnStart; if (tb.innerHTML !== nextHtml) tb.innerHTML = nextHtml; tb.setAttribute("data-tip", lastRunning ? t.tipStop : t.tipStart);
         b.style.background = lastRunning ? "#14532d" : "#7f1d1d";
         b.style.color = lastRunning ? "#4ade80" : "#fca5a5";
         b.textContent = lastRunning ? t.runOn : t.runOff;
@@ -752,103 +775,209 @@
         navigator.geolocation.getCurrentPosition(p => { obsLat = p.coords.latitude; obsLon = p.coords.longitude; updateMoon(); }, () => {}, { maximumAge: 3600000, timeout: 4000 });
       }
       const CAT = [
-        {ra:11.06,dec:61.75,r:2.6,c:"#e0f2fe"},{ra:11.03,dec:56.38,r:2.3,c:"#fff"},{ra:11.90,dec:53.69,r:2.3,c:"#fff"},{ra:12.26,dec:57.03,r:2,c:"#e0f2fe"},{ra:12.90,dec:55.96,r:2.5,c:"#fff"},{ra:13.40,dec:54.93,r:2.4,c:"#bae6fd"},{ra:13.79,dec:49.31,r:2.6,c:"#bae6fd"},
-        {ra:2.53,dec:89.26,r:2.8,c:"#fef9c3"},{ra:17.54,dec:86.58,r:1.8,c:"#fff"},{ra:16.76,dec:82.04,r:1.9,c:"#e0f2fe"},{ra:15.73,dec:77.79,r:1.9,c:"#fff"},{ra:16.29,dec:75.75,r:1.8,c:"#fff"},{ra:15.35,dec:71.83,r:2.2,c:"#fde047"},{ra:14.85,dec:74.15,r:2.4,c:"#fed7aa"},
-        {ra:0.15,dec:59.15,r:2.4,c:"#e0f2fe"},{ra:0.68,dec:56.54,r:2.5,c:"#fde047"},{ra:0.95,dec:60.72,r:2.5,c:"#bae6fd"},{ra:1.43,dec:60.24,r:2.3,c:"#fff"},{ra:1.91,dec:63.67,r:2.2,c:"#e0f2fe"},
-        {ra:5.92,dec:7.41,r:2.9,c:"#fdba74"},{ra:5.42,dec:6.35,r:2.5,c:"#bae6fd"},{ra:5.68,dec:-1.94,r:2.3,c:"#e0f2fe"},{ra:5.60,dec:-1.20,r:2.4,c:"#fff"},{ra:5.53,dec:-0.30,r:2.3,c:"#e0f2fe"},{ra:5.80,dec:-9.67,r:2.3,c:"#bae6fd"},{ra:5.24,dec:-8.20,r:3,c:"#7dd3fc"},
-        {ra:20.69,dec:45.28,r:2.8,c:"#fff"},{ra:20.37,dec:40.26,r:2.3,c:"#fef08a"},{ra:19.51,dec:27.96,r:2.3,c:"#fde047"},{ra:19.75,dec:45.13,r:2.1,c:"#e0f2fe"},{ra:20.77,dec:33.97,r:2.2,c:"#fed7aa"},
-        {ra:6.75,dec:-16.72,r:3.2,c:"#e0f2fe"},{ra:18.62,dec:38.78,r:2.9,c:"#bae6fd"},{ra:5.28,dec:46,r:2.9,c:"#fef08a"},{ra:14.26,dec:19.18,r:2.9,c:"#fdba74"},{ra:4.60,dec:16.51,r:2.7,c:"#fb923c"}
+        // 0..6: Большая Медведица (Дубхе, Мерак, Фекда, Мегрец, Алиот, Мицар, Алькаид)
+        {ra:11.062,dec:61.751,r:1.69,c:"#fef08a"},{ra:11.031,dec:56.382,r:1.49,c:"#e0f2fe"},{ra:11.897,dec:53.695,r:1.49,c:"#e0f2fe"},{ra:12.257,dec:57.033,r:1.3,c:"#fff"},{ra:12.900,dec:55.960,r:1.62,c:"#fff"},{ra:13.399,dec:54.925,r:1.56,c:"#bae6fd"},{ra:13.792,dec:49.313,r:1.69,c:"#bae6fd"},
+        // 7..13: Малая Медведица (Полярная, Йильдун, Эпсилон, Дзета, Кохаб, Феркад, Эта)
+        {ra:2.530,dec:89.264,r:1.76,c:"#fef9c3"},{ra:17.537,dec:86.586,r:1.17,c:"#fff"},{ra:16.766,dec:82.037,r:1.23,c:"#e0f2fe"},{ra:15.734,dec:77.794,r:1.23,c:"#fff"},{ra:14.845,dec:74.156,r:1.56,c:"#fed7aa"},{ra:15.345,dec:71.834,r:1.43,c:"#e0f2fe"},{ra:16.292,dec:75.755,r:1.17,c:"#fff"},
+        // 14..18: Кассиопея (Каф, Шедар, Нави, Рукбах, Сегин)
+        {ra:0.153,dec:59.150,r:1.56,c:"#e0f2fe"},{ra:0.675,dec:56.537,r:1.62,c:"#fde047"},{ra:0.945,dec:60.717,r:1.62,c:"#bae6fd"},{ra:1.430,dec:60.235,r:1.49,c:"#fff"},{ra:1.907,dec:63.670,r:1.37,c:"#e0f2fe"},
+        // 19..25: Орион (Бетельгейзе, Беллатрикс, Альнитак, Альнилам, Минтака, Саиф, Ригель)
+        {ra:5.919,dec:7.407,r:1.89,c:"#fdba74"},{ra:5.419,dec:6.350,r:1.62,c:"#bae6fd"},{ra:5.679,dec:-1.943,r:1.56,c:"#bae6fd"},{ra:5.603,dec:-1.202,r:1.56,c:"#e0f2fe"},{ra:5.533,dec:-0.299,r:1.49,c:"#bae6fd"},{ra:5.796,dec:-9.670,r:1.49,c:"#bae6fd"},{ra:5.242,dec:-8.202,r:1.95,c:"#7dd3fc"},
+        // 26..33: Лебедь (Денеб, Садр, Эта, Альбирео + по 2 звезды в каждом крыле: Дженах, Дзета и Фаварис, Йота)
+        {ra:20.691,dec:45.280,r:1.82,c:"#fff"},{ra:20.370,dec:40.257,r:1.56,c:"#fef08a"},{ra:19.938,dec:35.083,r:1.3,c:"#fed7aa"},{ra:19.512,dec:27.960,r:1.49,c:"#fde047"},{ra:20.770,dec:33.970,r:1.49,c:"#fed7aa"},{ra:21.216,dec:30.227,r:1.37,c:"#fef08a"},{ra:19.750,dec:45.131,r:1.43,c:"#e0f2fe"},{ra:19.495,dec:51.730,r:1.3,c:"#e0f2fe"},
+        // 34..38: Цефей (Альдерамин, Альфирк, Эрраи, Дзета, Йота)
+        {ra:21.310,dec:62.586,r:1.49,c:"#fff"},{ra:21.478,dec:70.561,r:1.37,c:"#bae6fd"},{ra:23.656,dec:77.632,r:1.37,c:"#fed7aa"},{ra:22.181,dec:58.201,r:1.3,c:"#fdba74"},{ra:22.828,dec:66.200,r:1.3,c:"#fef08a"},
+        // 39..43: Яркие навигационные звёзды (Сириус, Вега, Капелла, Арктур, Альдебаран)
+        {ra:6.752,dec:-16.716,r:2.02,c:"#e0f2fe"},{ra:18.616,dec:38.784,r:1.82,c:"#bae6fd"},{ra:5.278,dec:45.998,r:1.82,c:"#fef08a"},{ra:14.261,dec:19.182,r:1.82,c:"#fdba74"},{ra:4.599,dec:16.509,r:1.69,c:"#fb923c"}
       ];
-      const LINES = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,10],[14,15],[15,16],[16,17],[17,18],[19,20],[19,21],[20,23],[21,22],[22,23],[21,24],[23,25],[24,25],[26,27],[27,28],[29,27],[27,30]];
+      const LINES = [
+        [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,0],
+        [7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,10],
+        [14,15],[15,16],[16,17],[17,18],
+        [19,20],[19,21],[20,23],[21,22],[22,23],[21,24],[23,25],[24,25],
+        [26,27],[27,28],[28,29],[27,30],[30,31],[27,32],[32,33],
+        [34,35],[35,36],[36,38],[38,37],[37,34],[35,38]
+      ];
       let bg = [];
+      let skyOnly = false, timeWarp = 1, simAnchorReal = Date.now(), simAnchorVirt = Date.now(), lastMoonStep = 0;
+      const getAstroNow = () => new Date(simAnchorVirt + (Date.now() - simAnchorReal) * timeWarp);
+      const setWarp = (w) => {
+        simAnchorVirt = getAstroNow().getTime();
+        simAnchorReal = Date.now();
+        timeWarp = w;
+        if (w === 1) { simAnchorVirt = simAnchorReal; }
+        const wb = document.getElementById("btnSkyWarp");
+        if (wb) wb.innerHTML = w === 1 ? "⏩ Демо: 1× (Реал)" : (w === 3600 ? "⏩ Демо: 3600× (1ч/с)" : "⏩ Демо: 86400× (1д/с)");
+        if (typeof updateMoon === "function") updateMoon();
+      };
+      const appRoot = document.querySelector(".wrap") || document.querySelector(".container");
+      if (appRoot) {
+        appRoot.style.transition = "opacity 0.35s ease, transform 0.35s ease";
+        const skyBar = document.createElement("div");
+        skyBar.id = "skyControlBar";
+        skyBar.style.cssText = "position:fixed; right:18px; bottom:18px; z-index:9999; display:flex; align-items:center; gap:8px; opacity:0; pointer-events:none; transition:opacity 0.3s ease;";
+        const btnStyle = "width:auto !important; min-width:0 !important; padding:8px 13px; border-radius:10px; background:rgba(15,23,42,0.82); border:1px solid rgba(148,163,184,0.38); color:#e2e8f0; font-size:12px; font-weight:600; cursor:pointer; backdrop-filter:blur(6px); display:inline-flex; align-items:center; gap:6px;";
+        const wb = document.createElement("button");
+        wb.id = "btnSkyWarp";
+        wb.innerHTML = "⏩ Демо: 1× (Реал)";
+        wb.style.cssText = btnStyle;
+        const rb = document.createElement("button");
+        rb.id = "btnRestoreUi";
+        rb.innerHTML = "🔭 Показать интерфейс <span style='opacity:0.75;font-size:11px;'>(Alt+H)</span>";
+        rb.style.cssText = btnStyle;
+        skyBar.appendChild(wb);
+        skyBar.appendChild(rb);
+        document.body.appendChild(skyBar);
+
+        const toggleSky = (st) => {
+          skyOnly = typeof st === "boolean" ? st : !skyOnly;
+          appRoot.style.opacity = skyOnly ? "0" : "1";
+          appRoot.style.transform = skyOnly ? "scale(0.97)" : "scale(1)";
+          appRoot.style.pointerEvents = skyOnly ? "none" : "auto";
+          skyBar.style.opacity = skyOnly ? "1" : "0";
+          skyBar.style.pointerEvents = skyOnly ? "auto" : "none";
+          if (!skyOnly && timeWarp !== 1) setWarp(1);
+        };
+        wb.addEventListener("click", () => setWarp(timeWarp === 1 ? 3600 : (timeWarp === 3600 ? 86400 : 1)));
+        rb.addEventListener("click", () => toggleSky(false));
+        document.addEventListener("keydown", (e) => {
+          if (e.altKey && e.code === "KeyH") { e.preventDefault(); toggleSky(); }
+          else if (e.key === "Escape" && skyOnly) toggleSky(false);
+        });
+        document.addEventListener("dblclick", (e) => {
+          if (e.target === document.body || e.target.classList.contains("space-backdrop") || e.target.id === "starfieldCanvas") toggleSky();
+        });
+      }
       function buildBg() {
         const w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
         const pal = ["#fff","#e0f2fe","#bae6fd","#fef08a","#ddd6fe","#fed7aa"];
         bg = Array.from({ length: Math.max(380, Math.floor((w*h)/3200)) }, () => ({ x:Math.random()*w, y:Math.random()*h, r:Math.random()<0.85?0.5+Math.random():1.4+Math.random()*1.1, a:0.3+Math.random()*0.65, sp:0.008+Math.random()*0.02, ph:Math.random()*6.28, c:pal[Math.floor(Math.random()*pal.length)] }));
       }
-      function getLST(d) {
-        const jd = d.getTime()/86400000 + 2440587.5;
-        return (((18.697374558 + 24.06570982441908*(jd - 2451545)) % 24 + obsLon/15) % 24 + 24) % 24;
-      }
+      function getLST(dt) { const jd = dt.getTime()/86400000 + 2440587.5; return (((18.697374558 + 24.06570982441908*(jd - 2451545.0)) + obsLon/15) % 24 + 24) % 24; }
       function proj(ra, decDeg, lst, w, h) {
         const ha = (lst - ra)*15*D2R, dec = decDeg*D2R, lat = obsLat*D2R;
         const alt = Math.asin(Math.max(-1, Math.min(1, Math.sin(dec)*Math.sin(lat) + Math.cos(dec)*Math.cos(lat)*Math.cos(ha))));
         let az = Math.acos(Math.max(-1, Math.min(1, (Math.sin(dec) - Math.sin(alt)*Math.sin(lat)) / (Math.cos(alt)*Math.cos(lat) + 1e-6))));
-        if (Math.sin(ha) > 0) az = 6.283185 - az;
-        const rad = Math.max(w, h) * 0.62 * ((1.570796 - alt) / 1.759);
-        return { x: w*0.5 + rad*Math.sin(az), y: h*0.52 - rad*Math.cos(az), vis: alt > -0.18 };
+        if (Math.sin(ha) > 0) az = 6.2831853 - az;
+        const rad = Math.min(w, h) * 0.48 * ((1.5707963 - alt) / 1.61);
+        return { x: w * 0.50 - rad * Math.sin(az), y: h * 0.50 - rad * Math.cos(az), vis: alt > -0.04 };
       }
       function render(ts) {
         const w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
         for (const st of bg) { ctx.globalAlpha = st.a*(0.6 + 0.4*Math.sin(ts*0.0014*(st.sp*60)+st.ph)); ctx.fillStyle = st.c; ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.283); ctx.fill(); }
-        const lst = getLST(new Date()), pts = CAT.map(s => ({ ...proj(s.ra, s.dec, lst, w, h), r: s.r, c: s.c }));
-        ctx.globalAlpha = 0.25; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1; ctx.beginPath();
+        const astroNow = getAstroNow(), lst = getLST(astroNow), pts = CAT.map(s => ({ ...proj(s.ra, s.dec, lst, w, h), r: s.r, c: s.c }));
+        ctx.globalAlpha = 0.13; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1; ctx.beginPath();
         for (const [a,b] of LINES) if (pts[a].vis && pts[b].vis) { ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); }
         ctx.stroke();
         for (const p of pts) if (p.vis) {
-          ctx.globalAlpha = 0.94; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
-          ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*2.5, 0, 6.283); ctx.fill();
+          ctx.globalAlpha = 0.82; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+          ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.5, 0, 6.283); ctx.fill();
         }
+        if (timeWarp > 1 && ts - lastMoonStep > 16) { lastMoonStep = ts; updateMoon(); }
         ctx.globalAlpha = 1; requestAnimationFrame(render);
       }
       function updateMoon() {
         if (!moonWrap) return;
-        const now = new Date(), d = (now.getTime()/86400000 + 2440587.5) - 2451545;
-        const L = (218.316 + 13.176396*d)*D2R, M = (134.963 + 13.064993*d)*D2R, F = (93.272 + 13.22935*d)*D2R;
-        const lon = L + 6.289*D2R*Math.sin(M), lat = 5.128*D2R*Math.sin(F), eps = 23.439*D2R;
-        const ra = Math.atan2(Math.sin(lon)*Math.cos(eps) - Math.tan(lat)*Math.sin(eps), Math.cos(lon)) / D2R / 15;
-        const ha = (getLST(now) - ((ra + 24)%24)) * 15 * D2R;
-        moonWrap.style.left = Math.max(8, Math.min(92, 50 + Math.sin(ha)*38)).toFixed(3) + "%";
-        moonWrap.style.top = Math.max(8, Math.min(34, 24 - Math.cos(ha)*12)).toFixed(3) + "%";
-                const phCan = document.getElementById("realMoonPhaseCanvas");
-        const moonImg = document.getElementById("realMoonImg");
+        const now = getAstroNow(), jd = now.getTime() / 86400000 + 2440587.5, d = jd - 2451545.0, T = d / 36525.0;
+        const L = (218.316 + 13.176396 * d) * D2R, M = (134.963 + 13.064993 * d) * D2R, F = (93.272 + 13.22935 * d) * D2R;
+        const lon = L + 6.289 * D2R * Math.sin(M), lat = 5.128 * D2R * Math.sin(F), eps = 23.439 * D2R;
+        const raM = Math.atan2(Math.sin(lon) * Math.cos(eps) - Math.tan(lat) * Math.sin(eps), Math.cos(lon));
+        const decM = Math.asin(Math.sin(lat) * Math.cos(eps) + Math.cos(lat) * Math.sin(eps) * Math.sin(lon));
+        const lst = getLST(now), w = window.innerWidth, h = window.innerHeight;
+
+        const mPt = proj((((raM / D2R) / 15) % 24 + 24) % 24, decM / D2R, lst, w, h);
+        moonWrap.style.transition = "none";
+        if (mPt.vis) {
+          moonWrap.style.left = mPt.x.toFixed(1) + "px";
+          moonWrap.style.top = mPt.y.toFixed(1) + "px";
+          moonWrap.style.opacity = "1";
+        } else {
+          moonWrap.style.opacity = "0";
+        }
+
+        const D0 = (297.8501921 + 445267.1114034 * T - 0.0018819 * T * T) * D2R;
+        const Ms = (357.5291092 + 35999.0502909 * T - 0.0001536 * T * T) * D2R;
+        const Mm = (134.9633964 + 477198.8675055 * T + 0.0087414 * T * T) * D2R;
+        const Dtrue = D0 + (6.288774 * Math.sin(Mm) + 1.274027 * Math.sin(2 * D0 - Mm) + 0.658314 * Math.sin(2 * D0) + 0.213618 * Math.sin(2 * Mm) - 1.851160 * Math.sin(Ms)) * D2R;
+        const k = Math.cos(Dtrue);
+
+        const lonS = ((280.46646 + 36000.76983 * T) * D2R) + (1.914602 * Math.sin(Ms) + 0.019993 * Math.sin(2 * Ms)) * D2R;
+        const raS = Math.atan2(Math.cos(eps) * Math.sin(lonS), Math.cos(lonS));
+        const decS = Math.asin(Math.sin(eps) * Math.sin(lonS));
+        const chi = Math.atan2(Math.cos(decS) * Math.sin(raS - raM), Math.sin(decS) * Math.cos(decM) - Math.cos(decS) * Math.sin(decM) * Math.cos(raS - raM));
+        const haM = (lst * 15 * D2R) - raM, latObs = obsLat * D2R;
+        const qPar = Math.atan2(Math.sin(haM), Math.tan(latObs) * Math.cos(decM) - Math.sin(decM) * Math.cos(haM));
+        const sunLimbRot = -Math.PI / 2 - (chi - qPar);
+
+        const phCan = document.getElementById("realMoonPhaseCanvas"), moonImg = document.getElementById("realMoonImg");
         if (phCan && moonImg) {
           const drawUnifiedMoon = () => {
             const pctx = phCan.getContext("2d"), W = phCan.width, H = phCan.height, R = W / 2 - 2.5;
-            const syn = 29.530588853 * 86400000;
-            const refNewMoon = Date.UTC(2024, 11, 1, 6, 21, 0);
-            const ph = (((now.getTime() - refNewMoon) % syn) + syn) % syn / syn;
-            const k = Math.cos(Math.PI * 2 * ph);
-            const wan = ph > 0.5;
-            pctx.clearRect(0, 0, W, H);
-            pctx.save();
-            // 1. Обрезаем по чистому кругу внутри Canvas (без CSS border-radius артефактов!)
+            pctx.clearRect(0, 0, W, H); pctx.save();
             pctx.beginPath(); pctx.arc(W/2, H/2, R, 0, Math.PI * 2); pctx.clip();
-            // 2. Рисуем фото Луны прямо в Canvas (с небольшим кропом краёв снимка)
             pctx.filter = "contrast(1.12) brightness(1.06)";
             pctx.drawImage(moonImg, -W * 0.08, -H * 0.08, W * 1.16, H * 1.16);
             pctx.filter = "none";
-            // 3. Мягкий естественный терминатор через offscreen-слой + чистая внешняя дуга без каймы
-            const off = document.createElement("canvas");
-            off.width = W; off.height = H;
+            const off = document.createElement("canvas"); off.width = W; off.height = H;
             const octx = off.getContext("2d");
-            octx.filter = "blur(6.5px)";
-            octx.fillStyle = "rgba(2, 5, 13, 0.85)";
-            octx.beginPath();
-            if (wan) {
-              octx.arc(W/2, H/2, R + 12, -Math.PI / 2, Math.PI / 2, false);
-              octx.ellipse(W/2, H/2, Math.abs(k) * R, R + 12, 0, Math.PI / 2, -Math.PI / 2, k < 0);
-            } else {
-              octx.arc(W/2, H/2, R + 12, Math.PI / 2, -Math.PI / 2, false);
-              octx.ellipse(W/2, H/2, Math.abs(k) * R, R + 12, 0, -Math.PI / 2, Math.PI / 2, k < 0);
+            octx.translate(W / 2, H / 2); octx.rotate(sunLimbRot); octx.translate(-W / 2, -H / 2);
+            octx.filter = "blur(6.5px)"; octx.fillStyle = "rgba(2, 5, 13, 0.85)";
+            octx.beginPath(); octx.arc(W/2, H/2, R + 12, Math.PI / 2, -Math.PI / 2, false);
+            octx.ellipse(W/2, H/2, Math.abs(k) * R, R + 12, 0, -Math.PI / 2, Math.PI / 2, k < 0);
+            octx.closePath(); octx.fill(); pctx.drawImage(off, 0, 0);
+            const dFull = Math.abs(((Dtrue / D2R) % 360) - 180), bMoonDeg = Math.abs(lat / D2R);
+            if (dFull < 1.5 && bMoonDeg < 1.0) {
+              const ex = (((Dtrue / D2R) % 360) - 180) * 24, ey = (lat / D2R) * 36;
+              pctx.save(); pctx.globalCompositeOperation = "source-atop";
+              const eg = pctx.createRadialGradient(W/2 + ex, H/2 + ey, R * 0.2, W/2 + ex, H/2 + ey, R * 1.45);
+              eg.addColorStop(0.0, "rgba(153, 27, 27, 0.82)"); eg.addColorStop(0.68, "rgba(127, 29, 29, 0.65)"); eg.addColorStop(1.0, "rgba(2, 5, 13, 0)");
+              pctx.fillStyle = eg; pctx.fillRect(0, 0, W, H); pctx.restore();
             }
-            octx.closePath();
-            octx.fill();
-            // Внешний край диска оставляем нетронутым
-
-            pctx.drawImage(off, 0, 0);
             pctx.restore();
           };
-          if (moonImg.complete) drawUnifiedMoon();
-          else moonImg.onload = drawUnifiedMoon;
-          moonWrap.style.boxShadow = "none";
-          moonWrap.style.filter = "none";
+          if (moonImg.complete) drawUnifiedMoon(); else moonImg.onload = drawUnifiedMoon;
+          moonWrap.style.boxShadow = "none"; moonWrap.style.filter = "none";
+        }
+
+        let sunWrap = document.getElementById("realSunWrap");
+        if (!sunWrap) {
+          sunWrap = document.createElement("div"); sunWrap.id = "realSunWrap";
+          sunWrap.style.cssText = "position:absolute; width:11vmin; height:11vmin; min-width:84px; min-height:84px; max-width:136px; max-height:136px; transform:translate(-50%,-50%); pointer-events:none;";
+          const sc = document.createElement("canvas"); sc.width = 160; sc.height = 160; sc.style.cssText = "width:100%; height:100%; display:block;";
+          sunWrap.appendChild(sc); moonWrap.parentNode.insertBefore(sunWrap, moonWrap);
+          window._sunTex = new Image(); window._sunTex.src = "";
+        }
+        const sc = sunWrap.firstChild, sctx = sc.getContext("2d"), sunImg = window._sunTex;
+        const drawSun = () => {
+          sctx.clearRect(0, 0, 160, 160);
+          const g = sctx.createRadialGradient(80, 80, 34, 80, 80, 79);
+          g.addColorStop(0.0, "rgba(255, 220, 130, 0.88)"); g.addColorStop(0.45, "rgba(251, 146, 60, 0.36)"); g.addColorStop(1.0, "rgba(245, 158, 11, 0)");
+          sctx.fillStyle = g; sctx.fillRect(0, 0, 160, 160);
+          sctx.save(); sctx.beginPath(); sctx.arc(80, 80, 44, 0, Math.PI * 2); sctx.clip();
+          if (sunImg && sunImg.complete && sunImg.naturalWidth) sctx.drawImage(sunImg, 32, 32, 96, 96);
+          else { sctx.fillStyle = "#fde047"; sctx.fillRect(32, 32, 96, 96); }
+          const dNew = Math.abs(((Dtrue / D2R + 180) % 360) - 180), bDeg = Math.abs(lat / D2R);
+          if (dNew < 1.5 && bDeg < 1.0) {
+            const shiftX = (((Dtrue / D2R + 180) % 360) - 180) * 28, shiftY = (lat / D2R) * 42;
+            sctx.fillStyle = "#02050d"; sctx.beginPath(); sctx.arc(80 + shiftX, 80 + shiftY, 43.5, 0, Math.PI * 2); sctx.fill();
+          }
+          sctx.restore();
+        };
+        if (sunImg && sunImg.complete) drawSun(); else if (sunImg) sunImg.onload = drawSun;
+
+        const sPt = proj((((raS / D2R) / 15) % 24 + 24) % 24, decS / D2R, lst, w, h);
+        sunWrap.style.transition = "none";
+        if (sPt.vis) {
+          sunWrap.style.display = "block";
+          sunWrap.style.left = sPt.x.toFixed(1) + "px";
+          sunWrap.style.top = sPt.y.toFixed(1) + "px";
+        } else {
+          sunWrap.style.display = "none";
         }
       }
       window.addEventListener("resize", buildBg);
       buildBg(); requestAnimationFrame(render); updateMoon(); setInterval(updateMoon, 15000);
     })();
   </script>
-
 </body>
 </html>

@@ -93,7 +93,7 @@
     .space-backdrop { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
     #starfieldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #realMoonWrap {
-      position: absolute; width: 104px; height: 104px; transform: translate(-50%, -50%);
+      position: absolute; width: 9.5vmin; height: 9.5vmin; min-width: 72px; min-height: 72px; max-width: 118px; max-height: 118px; transform: translate(-50%, -50%);
       box-shadow: none; filter: none; background: transparent;
       transition: left 2s linear, top 2s linear;
     }
@@ -103,9 +103,12 @@
     }
     #realMoonPhaseSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .container, .wrap { position: relative; z-index: 1; }
+    .card, .stat, .pool-card, .box {
+      background: rgba(15, 23, 42, 0.58) !important;
+      backdrop-filter: blur(1px) !important;
+      -webkit-backdrop-filter: blur(1px) !important;
+    }
     .card {
-      background: rgba(18, 27, 46, 0.82) !important;
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       border-color: rgba(148, 163, 184, 0.25) !important;
     }
 
@@ -158,12 +161,12 @@
 
 <div class="card">
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
+        <div style="background:#0f172a; border:0.65px solid #334155; border-radius:8px; padding:10px;">
           <div id="t_activeNodesLbl" style="font-size:11px; color:#94a3b8;">Активных нод</div>
           <div id="activeNodesCount" style="font-size:15px; font-weight:700; color:#22c55e; margin-top:4px;">— / 22</div>
           <div id="t_vaultLbl" style="font-size:10px; color:#64748b; margin-top:2px;">Сейф: 0xfE5a...14dC</div>
         </div>
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
+        <div style="background:#0f172a; border:0.65px solid #334155; border-radius:8px; padding:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:11px; color:#94a3b8;">PKOIN22 / ETH (70%)</span>
             <a id="ethPoolLink" href="https://uniswap.org" target="_blank" style="font-size:10px; color:#38bdf8; text-decoration:none;">DEX &nearr;</a>
@@ -171,7 +174,7 @@
           <div id="ethPoolPrice" style="font-size:14px; font-weight:700; color:#f8fafc; margin-top:4px;">Ожидает пул</div>
           <div id="ethPoolLiq" style="font-size:10px; color:#64748b; margin-top:2px; cursor:pointer;" onclick="setPool('eth')">задать адрес &#9998;</div>
         </div>
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px;">
+        <div style="background:#0f172a; border:0.65px solid #334155; border-radius:8px; padding:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:11px; color:#94a3b8;">PKOIN22 / DAI (30%)</span>
             <a id="daiPoolLink" href="https://uniswap.org" target="_blank" style="font-size:10px; color:#38bdf8; text-decoration:none;">DEX &nearr;</a>
@@ -195,7 +198,7 @@
           </div>
         </div>
         <div id="vaultsHingeWrap" class="vault-hinge-wrap">
-          <div id="vaultsListBox" class="vault-hinge-panel" style="background:#0b1220; border:1px solid #334155; border-radius:10px; padding:8px; font-size:11px;"></div>
+          <div id="vaultsListBox" class="vault-hinge-panel" style="background:#0b1220; border:0.65px solid #334155; border-radius:10px; padding:8px; font-size:11px;"></div>
         </div>
         <div id="multisigAddr" class="hidden"></div>
 
@@ -216,9 +219,9 @@
           <input id="bastyonAmtInput" type="number" step="any" min="0" placeholder="Введите сумму PKOIN (например, 100)" style="font-size:13px; margin-bottom:8px;" />
           <button id="t_btnBastyonSend" class="btn-relief-bastyon" onclick="sendViaBastyonSdk()">Конвертировать PKOIN в PKOIN22</button>
           <div style="margin-top:8px;">
-            <button type="button" id="t_btnWarnToggle" onclick="toggleOpWarn()" style="width:100%; padding:6px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11.5px; font-weight:700; text-align:center;">⚠ Важно ▾</button>
+            <button type="button" id="t_btnWarnToggle" onclick="toggleOpWarn()" style="width:100%; padding:6px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:0.65px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11.5px; font-weight:700; text-align:center;">⚠ Важно ▾</button>
             <div id="opWarnHingeWrap" class="vault-hinge-wrap" style="margin-top:0;">
-              <div id="t_opReturnWarn" class="vault-hinge-panel" style="margin-top:6px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.38); color:#fbbf24; font-size:11px; line-height:1.45;">
+              <div id="t_opReturnWarn" class="vault-hinge-panel" style="margin-top:6px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.10); border:0.65px solid rgba(245,158,11,0.38); color:#fbbf24; font-size:11px; line-height:1.45;">
                 <b>НЕ отправляйте PKOIN</b> через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>.
               </div>
             </div>
@@ -243,7 +246,7 @@
       People's Bridge PKOIN22 &bull; <span style="color:#38bdf8; font-weight:600;">Web3 &amp; DAO</span> &bull; <span style="color:#94a3b8; font-weight:600;">v1.2.3-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
       <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
       <div style="margin-top:8px;">
-        <a id="t_dlOffline" href="./pkoin22-wallet-offline.zip" download style="color:#38bdf8; text-decoration:none; font-size:11px; border:1px solid #334155; padding:4px 10px; border-radius:999px; display:inline-block; background:#0f172a;">⬇ Скачать локальный кошелёк (ПК / Телефон)</a>
+        <a id="t_dlOffline" href="./pkoin22-wallet-offline.zip" download style="color:#38bdf8; text-decoration:none; font-size:11px; border:0.65px solid #334155; padding:4px 10px; border-radius:999px; display:inline-block; background:#0f172a;">⬇ Скачать локальный кошелёк (ПК / Телефон)</a>
       </div>
     </div>
   </div>
@@ -850,103 +853,209 @@
         navigator.geolocation.getCurrentPosition(p => { obsLat = p.coords.latitude; obsLon = p.coords.longitude; updateMoon(); }, () => {}, { maximumAge: 3600000, timeout: 4000 });
       }
       const CAT = [
-        {ra:11.06,dec:61.75,r:2.6,c:"#e0f2fe"},{ra:11.03,dec:56.38,r:2.3,c:"#fff"},{ra:11.90,dec:53.69,r:2.3,c:"#fff"},{ra:12.26,dec:57.03,r:2,c:"#e0f2fe"},{ra:12.90,dec:55.96,r:2.5,c:"#fff"},{ra:13.40,dec:54.93,r:2.4,c:"#bae6fd"},{ra:13.79,dec:49.31,r:2.6,c:"#bae6fd"},
-        {ra:2.53,dec:89.26,r:2.8,c:"#fef9c3"},{ra:17.54,dec:86.58,r:1.8,c:"#fff"},{ra:16.76,dec:82.04,r:1.9,c:"#e0f2fe"},{ra:15.73,dec:77.79,r:1.9,c:"#fff"},{ra:16.29,dec:75.75,r:1.8,c:"#fff"},{ra:15.35,dec:71.83,r:2.2,c:"#fde047"},{ra:14.85,dec:74.15,r:2.4,c:"#fed7aa"},
-        {ra:0.15,dec:59.15,r:2.4,c:"#e0f2fe"},{ra:0.68,dec:56.54,r:2.5,c:"#fde047"},{ra:0.95,dec:60.72,r:2.5,c:"#bae6fd"},{ra:1.43,dec:60.24,r:2.3,c:"#fff"},{ra:1.91,dec:63.67,r:2.2,c:"#e0f2fe"},
-        {ra:5.92,dec:7.41,r:2.9,c:"#fdba74"},{ra:5.42,dec:6.35,r:2.5,c:"#bae6fd"},{ra:5.68,dec:-1.94,r:2.3,c:"#e0f2fe"},{ra:5.60,dec:-1.20,r:2.4,c:"#fff"},{ra:5.53,dec:-0.30,r:2.3,c:"#e0f2fe"},{ra:5.80,dec:-9.67,r:2.3,c:"#bae6fd"},{ra:5.24,dec:-8.20,r:3,c:"#7dd3fc"},
-        {ra:20.69,dec:45.28,r:2.8,c:"#fff"},{ra:20.37,dec:40.26,r:2.3,c:"#fef08a"},{ra:19.51,dec:27.96,r:2.3,c:"#fde047"},{ra:19.75,dec:45.13,r:2.1,c:"#e0f2fe"},{ra:20.77,dec:33.97,r:2.2,c:"#fed7aa"},
-        {ra:6.75,dec:-16.72,r:3.2,c:"#e0f2fe"},{ra:18.62,dec:38.78,r:2.9,c:"#bae6fd"},{ra:5.28,dec:46,r:2.9,c:"#fef08a"},{ra:14.26,dec:19.18,r:2.9,c:"#fdba74"},{ra:4.60,dec:16.51,r:2.7,c:"#fb923c"}
+        // 0..6: Большая Медведица (Дубхе, Мерак, Фекда, Мегрец, Алиот, Мицар, Алькаид)
+        {ra:11.062,dec:61.751,r:1.69,c:"#fef08a"},{ra:11.031,dec:56.382,r:1.49,c:"#e0f2fe"},{ra:11.897,dec:53.695,r:1.49,c:"#e0f2fe"},{ra:12.257,dec:57.033,r:1.3,c:"#fff"},{ra:12.900,dec:55.960,r:1.62,c:"#fff"},{ra:13.399,dec:54.925,r:1.56,c:"#bae6fd"},{ra:13.792,dec:49.313,r:1.69,c:"#bae6fd"},
+        // 7..13: Малая Медведица (Полярная, Йильдун, Эпсилон, Дзета, Кохаб, Феркад, Эта)
+        {ra:2.530,dec:89.264,r:1.76,c:"#fef9c3"},{ra:17.537,dec:86.586,r:1.17,c:"#fff"},{ra:16.766,dec:82.037,r:1.23,c:"#e0f2fe"},{ra:15.734,dec:77.794,r:1.23,c:"#fff"},{ra:14.845,dec:74.156,r:1.56,c:"#fed7aa"},{ra:15.345,dec:71.834,r:1.43,c:"#e0f2fe"},{ra:16.292,dec:75.755,r:1.17,c:"#fff"},
+        // 14..18: Кассиопея (Каф, Шедар, Нави, Рукбах, Сегин)
+        {ra:0.153,dec:59.150,r:1.56,c:"#e0f2fe"},{ra:0.675,dec:56.537,r:1.62,c:"#fde047"},{ra:0.945,dec:60.717,r:1.62,c:"#bae6fd"},{ra:1.430,dec:60.235,r:1.49,c:"#fff"},{ra:1.907,dec:63.670,r:1.37,c:"#e0f2fe"},
+        // 19..25: Орион (Бетельгейзе, Беллатрикс, Альнитак, Альнилам, Минтака, Саиф, Ригель)
+        {ra:5.919,dec:7.407,r:1.89,c:"#fdba74"},{ra:5.419,dec:6.350,r:1.62,c:"#bae6fd"},{ra:5.679,dec:-1.943,r:1.56,c:"#bae6fd"},{ra:5.603,dec:-1.202,r:1.56,c:"#e0f2fe"},{ra:5.533,dec:-0.299,r:1.49,c:"#bae6fd"},{ra:5.796,dec:-9.670,r:1.49,c:"#bae6fd"},{ra:5.242,dec:-8.202,r:1.95,c:"#7dd3fc"},
+        // 26..33: Лебедь (Денеб, Садр, Эта, Альбирео + по 2 звезды в каждом крыле: Дженах, Дзета и Фаварис, Йота)
+        {ra:20.691,dec:45.280,r:1.82,c:"#fff"},{ra:20.370,dec:40.257,r:1.56,c:"#fef08a"},{ra:19.938,dec:35.083,r:1.3,c:"#fed7aa"},{ra:19.512,dec:27.960,r:1.49,c:"#fde047"},{ra:20.770,dec:33.970,r:1.49,c:"#fed7aa"},{ra:21.216,dec:30.227,r:1.37,c:"#fef08a"},{ra:19.750,dec:45.131,r:1.43,c:"#e0f2fe"},{ra:19.495,dec:51.730,r:1.3,c:"#e0f2fe"},
+        // 34..38: Цефей (Альдерамин, Альфирк, Эрраи, Дзета, Йота)
+        {ra:21.310,dec:62.586,r:1.49,c:"#fff"},{ra:21.478,dec:70.561,r:1.37,c:"#bae6fd"},{ra:23.656,dec:77.632,r:1.37,c:"#fed7aa"},{ra:22.181,dec:58.201,r:1.3,c:"#fdba74"},{ra:22.828,dec:66.200,r:1.3,c:"#fef08a"},
+        // 39..43: Яркие навигационные звёзды (Сириус, Вега, Капелла, Арктур, Альдебаран)
+        {ra:6.752,dec:-16.716,r:2.02,c:"#e0f2fe"},{ra:18.616,dec:38.784,r:1.82,c:"#bae6fd"},{ra:5.278,dec:45.998,r:1.82,c:"#fef08a"},{ra:14.261,dec:19.182,r:1.82,c:"#fdba74"},{ra:4.599,dec:16.509,r:1.69,c:"#fb923c"}
       ];
-      const LINES = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,10],[14,15],[15,16],[16,17],[17,18],[19,20],[19,21],[20,23],[21,22],[22,23],[21,24],[23,25],[24,25],[26,27],[27,28],[29,27],[27,30]];
+      const LINES = [
+        [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,0],
+        [7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,10],
+        [14,15],[15,16],[16,17],[17,18],
+        [19,20],[19,21],[20,23],[21,22],[22,23],[21,24],[23,25],[24,25],
+        [26,27],[27,28],[28,29],[27,30],[30,31],[27,32],[32,33],
+        [34,35],[35,36],[36,38],[38,37],[37,34],[35,38]
+      ];
       let bg = [];
+      let skyOnly = false, timeWarp = 1, simAnchorReal = Date.now(), simAnchorVirt = Date.now(), lastMoonStep = 0;
+      const getAstroNow = () => new Date(simAnchorVirt + (Date.now() - simAnchorReal) * timeWarp);
+      const setWarp = (w) => {
+        simAnchorVirt = getAstroNow().getTime();
+        simAnchorReal = Date.now();
+        timeWarp = w;
+        if (w === 1) { simAnchorVirt = simAnchorReal; }
+        const wb = document.getElementById("btnSkyWarp");
+        if (wb) wb.innerHTML = w === 1 ? "⏩ Демо: 1× (Реал)" : (w === 3600 ? "⏩ Демо: 3600× (1ч/с)" : "⏩ Демо: 86400× (1д/с)");
+        if (typeof updateMoon === "function") updateMoon();
+      };
+      const appRoot = document.querySelector(".wrap") || document.querySelector(".container");
+      if (appRoot) {
+        appRoot.style.transition = "opacity 0.35s ease, transform 0.35s ease";
+        const skyBar = document.createElement("div");
+        skyBar.id = "skyControlBar";
+        skyBar.style.cssText = "position:fixed; right:18px; bottom:18px; z-index:9999; display:flex; align-items:center; gap:8px; opacity:0; pointer-events:none; transition:opacity 0.3s ease;";
+        const btnStyle = "width:auto !important; min-width:0 !important; padding:8px 13px; border-radius:10px; background:rgba(15,23,42,0.82); border:1px solid rgba(148,163,184,0.38); color:#e2e8f0; font-size:12px; font-weight:600; cursor:pointer; backdrop-filter:blur(6px); display:inline-flex; align-items:center; gap:6px;";
+        const wb = document.createElement("button");
+        wb.id = "btnSkyWarp";
+        wb.innerHTML = "⏩ Демо: 1× (Реал)";
+        wb.style.cssText = btnStyle;
+        const rb = document.createElement("button");
+        rb.id = "btnRestoreUi";
+        rb.innerHTML = "🔭 Показать интерфейс <span style='opacity:0.75;font-size:11px;'>(Alt+H)</span>";
+        rb.style.cssText = btnStyle;
+        skyBar.appendChild(wb);
+        skyBar.appendChild(rb);
+        document.body.appendChild(skyBar);
+
+        const toggleSky = (st) => {
+          skyOnly = typeof st === "boolean" ? st : !skyOnly;
+          appRoot.style.opacity = skyOnly ? "0" : "1";
+          appRoot.style.transform = skyOnly ? "scale(0.97)" : "scale(1)";
+          appRoot.style.pointerEvents = skyOnly ? "none" : "auto";
+          skyBar.style.opacity = skyOnly ? "1" : "0";
+          skyBar.style.pointerEvents = skyOnly ? "auto" : "none";
+          if (!skyOnly && timeWarp !== 1) setWarp(1);
+        };
+        wb.addEventListener("click", () => setWarp(timeWarp === 1 ? 3600 : (timeWarp === 3600 ? 86400 : 1)));
+        rb.addEventListener("click", () => toggleSky(false));
+        document.addEventListener("keydown", (e) => {
+          if (e.altKey && e.code === "KeyH") { e.preventDefault(); toggleSky(); }
+          else if (e.key === "Escape" && skyOnly) toggleSky(false);
+        });
+        document.addEventListener("dblclick", (e) => {
+          if (e.target === document.body || e.target.classList.contains("space-backdrop") || e.target.id === "starfieldCanvas") toggleSky();
+        });
+      }
       function buildBg() {
         const w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
         const pal = ["#fff","#e0f2fe","#bae6fd","#fef08a","#ddd6fe","#fed7aa"];
         bg = Array.from({ length: Math.max(380, Math.floor((w*h)/3200)) }, () => ({ x:Math.random()*w, y:Math.random()*h, r:Math.random()<0.85?0.5+Math.random():1.4+Math.random()*1.1, a:0.3+Math.random()*0.65, sp:0.008+Math.random()*0.02, ph:Math.random()*6.28, c:pal[Math.floor(Math.random()*pal.length)] }));
       }
-      function getLST(d) {
-        const jd = d.getTime()/86400000 + 2440587.5;
-        return (((18.697374558 + 24.06570982441908*(jd - 2451545)) % 24 + obsLon/15) % 24 + 24) % 24;
-      }
+      function getLST(dt) { const jd = dt.getTime()/86400000 + 2440587.5; return (((18.697374558 + 24.06570982441908*(jd - 2451545.0)) + obsLon/15) % 24 + 24) % 24; }
       function proj(ra, decDeg, lst, w, h) {
         const ha = (lst - ra)*15*D2R, dec = decDeg*D2R, lat = obsLat*D2R;
         const alt = Math.asin(Math.max(-1, Math.min(1, Math.sin(dec)*Math.sin(lat) + Math.cos(dec)*Math.cos(lat)*Math.cos(ha))));
         let az = Math.acos(Math.max(-1, Math.min(1, (Math.sin(dec) - Math.sin(alt)*Math.sin(lat)) / (Math.cos(alt)*Math.cos(lat) + 1e-6))));
-        if (Math.sin(ha) > 0) az = 6.283185 - az;
-        const rad = Math.max(w, h) * 0.62 * ((1.570796 - alt) / 1.759);
-        return { x: w*0.5 + rad*Math.sin(az), y: h*0.52 - rad*Math.cos(az), vis: alt > -0.18 };
+        if (Math.sin(ha) > 0) az = 6.2831853 - az;
+        const rad = Math.min(w, h) * 0.48 * ((1.5707963 - alt) / 1.61);
+        return { x: w * 0.50 - rad * Math.sin(az), y: h * 0.50 - rad * Math.cos(az), vis: alt > -0.04 };
       }
       function render(ts) {
         const w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
         for (const st of bg) { ctx.globalAlpha = st.a*(0.6 + 0.4*Math.sin(ts*0.0014*(st.sp*60)+st.ph)); ctx.fillStyle = st.c; ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.283); ctx.fill(); }
-        const lst = getLST(new Date()), pts = CAT.map(s => ({ ...proj(s.ra, s.dec, lst, w, h), r: s.r, c: s.c }));
-        ctx.globalAlpha = 0.25; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1; ctx.beginPath();
+        const astroNow = getAstroNow(), lst = getLST(astroNow), pts = CAT.map(s => ({ ...proj(s.ra, s.dec, lst, w, h), r: s.r, c: s.c }));
+        ctx.globalAlpha = 0.13; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1; ctx.beginPath();
         for (const [a,b] of LINES) if (pts[a].vis && pts[b].vis) { ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); }
         ctx.stroke();
         for (const p of pts) if (p.vis) {
-          ctx.globalAlpha = 0.94; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
-          ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*2.5, 0, 6.283); ctx.fill();
+          ctx.globalAlpha = 0.82; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+          ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.5, 0, 6.283); ctx.fill();
         }
+        if (timeWarp > 1 && ts - lastMoonStep > 16) { lastMoonStep = ts; updateMoon(); }
         ctx.globalAlpha = 1; requestAnimationFrame(render);
       }
       function updateMoon() {
         if (!moonWrap) return;
-        const now = new Date(), d = (now.getTime()/86400000 + 2440587.5) - 2451545;
-        const L = (218.316 + 13.176396*d)*D2R, M = (134.963 + 13.064993*d)*D2R, F = (93.272 + 13.22935*d)*D2R;
-        const lon = L + 6.289*D2R*Math.sin(M), lat = 5.128*D2R*Math.sin(F), eps = 23.439*D2R;
-        const ra = Math.atan2(Math.sin(lon)*Math.cos(eps) - Math.tan(lat)*Math.sin(eps), Math.cos(lon)) / D2R / 15;
-        const ha = (getLST(now) - ((ra + 24)%24)) * 15 * D2R;
-        moonWrap.style.left = Math.max(8, Math.min(92, 50 + Math.sin(ha)*38)).toFixed(3) + "%";
-        moonWrap.style.top = Math.max(8, Math.min(34, 24 - Math.cos(ha)*12)).toFixed(3) + "%";
-                const phCan = document.getElementById("realMoonPhaseCanvas");
-        const moonImg = document.getElementById("realMoonImg");
+        const now = getAstroNow(), jd = now.getTime() / 86400000 + 2440587.5, d = jd - 2451545.0, T = d / 36525.0;
+        const L = (218.316 + 13.176396 * d) * D2R, M = (134.963 + 13.064993 * d) * D2R, F = (93.272 + 13.22935 * d) * D2R;
+        const lon = L + 6.289 * D2R * Math.sin(M), lat = 5.128 * D2R * Math.sin(F), eps = 23.439 * D2R;
+        const raM = Math.atan2(Math.sin(lon) * Math.cos(eps) - Math.tan(lat) * Math.sin(eps), Math.cos(lon));
+        const decM = Math.asin(Math.sin(lat) * Math.cos(eps) + Math.cos(lat) * Math.sin(eps) * Math.sin(lon));
+        const lst = getLST(now), w = window.innerWidth, h = window.innerHeight;
+
+        const mPt = proj((((raM / D2R) / 15) % 24 + 24) % 24, decM / D2R, lst, w, h);
+        moonWrap.style.transition = "none";
+        if (mPt.vis) {
+          moonWrap.style.left = mPt.x.toFixed(1) + "px";
+          moonWrap.style.top = mPt.y.toFixed(1) + "px";
+          moonWrap.style.opacity = "1";
+        } else {
+          moonWrap.style.opacity = "0";
+        }
+
+        const D0 = (297.8501921 + 445267.1114034 * T - 0.0018819 * T * T) * D2R;
+        const Ms = (357.5291092 + 35999.0502909 * T - 0.0001536 * T * T) * D2R;
+        const Mm = (134.9633964 + 477198.8675055 * T + 0.0087414 * T * T) * D2R;
+        const Dtrue = D0 + (6.288774 * Math.sin(Mm) + 1.274027 * Math.sin(2 * D0 - Mm) + 0.658314 * Math.sin(2 * D0) + 0.213618 * Math.sin(2 * Mm) - 1.851160 * Math.sin(Ms)) * D2R;
+        const k = Math.cos(Dtrue);
+
+        const lonS = ((280.46646 + 36000.76983 * T) * D2R) + (1.914602 * Math.sin(Ms) + 0.019993 * Math.sin(2 * Ms)) * D2R;
+        const raS = Math.atan2(Math.cos(eps) * Math.sin(lonS), Math.cos(lonS));
+        const decS = Math.asin(Math.sin(eps) * Math.sin(lonS));
+        const chi = Math.atan2(Math.cos(decS) * Math.sin(raS - raM), Math.sin(decS) * Math.cos(decM) - Math.cos(decS) * Math.sin(decM) * Math.cos(raS - raM));
+        const haM = (lst * 15 * D2R) - raM, latObs = obsLat * D2R;
+        const qPar = Math.atan2(Math.sin(haM), Math.tan(latObs) * Math.cos(decM) - Math.sin(decM) * Math.cos(haM));
+        const sunLimbRot = -Math.PI / 2 - (chi - qPar);
+
+        const phCan = document.getElementById("realMoonPhaseCanvas"), moonImg = document.getElementById("realMoonImg");
         if (phCan && moonImg) {
           const drawUnifiedMoon = () => {
             const pctx = phCan.getContext("2d"), W = phCan.width, H = phCan.height, R = W / 2 - 2.5;
-            const syn = 29.530588853 * 86400000;
-            const refNewMoon = Date.UTC(2024, 11, 1, 6, 21, 0);
-            const ph = (((now.getTime() - refNewMoon) % syn) + syn) % syn / syn;
-            const k = Math.cos(Math.PI * 2 * ph);
-            const wan = ph > 0.5;
-            pctx.clearRect(0, 0, W, H);
-            pctx.save();
-            // 1. Обрезаем по чистому кругу внутри Canvas (без CSS border-radius артефактов!)
+            pctx.clearRect(0, 0, W, H); pctx.save();
             pctx.beginPath(); pctx.arc(W/2, H/2, R, 0, Math.PI * 2); pctx.clip();
-            // 2. Рисуем фото Луны прямо в Canvas (с небольшим кропом краёв снимка)
             pctx.filter = "contrast(1.12) brightness(1.06)";
             pctx.drawImage(moonImg, -W * 0.08, -H * 0.08, W * 1.16, H * 1.16);
             pctx.filter = "none";
-            // 3. Мягкий естественный терминатор через offscreen-слой + чистая внешняя дуга без каймы
-            const off = document.createElement("canvas");
-            off.width = W; off.height = H;
+            const off = document.createElement("canvas"); off.width = W; off.height = H;
             const octx = off.getContext("2d");
-            octx.filter = "blur(6.5px)";
-            octx.fillStyle = "rgba(2, 5, 13, 0.85)";
-            octx.beginPath();
-            if (wan) {
-              octx.arc(W/2, H/2, R + 12, -Math.PI / 2, Math.PI / 2, false);
-              octx.ellipse(W/2, H/2, Math.abs(k) * R, R + 12, 0, Math.PI / 2, -Math.PI / 2, k < 0);
-            } else {
-              octx.arc(W/2, H/2, R + 12, Math.PI / 2, -Math.PI / 2, false);
-              octx.ellipse(W/2, H/2, Math.abs(k) * R, R + 12, 0, -Math.PI / 2, Math.PI / 2, k < 0);
+            octx.translate(W / 2, H / 2); octx.rotate(sunLimbRot); octx.translate(-W / 2, -H / 2);
+            octx.filter = "blur(6.5px)"; octx.fillStyle = "rgba(2, 5, 13, 0.85)";
+            octx.beginPath(); octx.arc(W/2, H/2, R + 12, Math.PI / 2, -Math.PI / 2, false);
+            octx.ellipse(W/2, H/2, Math.abs(k) * R, R + 12, 0, -Math.PI / 2, Math.PI / 2, k < 0);
+            octx.closePath(); octx.fill(); pctx.drawImage(off, 0, 0);
+            const dFull = Math.abs(((Dtrue / D2R) % 360) - 180), bMoonDeg = Math.abs(lat / D2R);
+            if (dFull < 1.5 && bMoonDeg < 1.0) {
+              const ex = (((Dtrue / D2R) % 360) - 180) * 24, ey = (lat / D2R) * 36;
+              pctx.save(); pctx.globalCompositeOperation = "source-atop";
+              const eg = pctx.createRadialGradient(W/2 + ex, H/2 + ey, R * 0.2, W/2 + ex, H/2 + ey, R * 1.45);
+              eg.addColorStop(0.0, "rgba(153, 27, 27, 0.82)"); eg.addColorStop(0.68, "rgba(127, 29, 29, 0.65)"); eg.addColorStop(1.0, "rgba(2, 5, 13, 0)");
+              pctx.fillStyle = eg; pctx.fillRect(0, 0, W, H); pctx.restore();
             }
-            octx.closePath();
-            octx.fill();
-            // Внешний край диска оставляем нетронутым
-
-            pctx.drawImage(off, 0, 0);
             pctx.restore();
           };
-          if (moonImg.complete) drawUnifiedMoon();
-          else moonImg.onload = drawUnifiedMoon;
-          moonWrap.style.boxShadow = "none";
-          moonWrap.style.filter = "none";
+          if (moonImg.complete) drawUnifiedMoon(); else moonImg.onload = drawUnifiedMoon;
+          moonWrap.style.boxShadow = "none"; moonWrap.style.filter = "none";
+        }
+
+        let sunWrap = document.getElementById("realSunWrap");
+        if (!sunWrap) {
+          sunWrap = document.createElement("div"); sunWrap.id = "realSunWrap";
+          sunWrap.style.cssText = "position:absolute; width:11vmin; height:11vmin; min-width:84px; min-height:84px; max-width:136px; max-height:136px; transform:translate(-50%,-50%); pointer-events:none;";
+          const sc = document.createElement("canvas"); sc.width = 160; sc.height = 160; sc.style.cssText = "width:100%; height:100%; display:block;";
+          sunWrap.appendChild(sc); moonWrap.parentNode.insertBefore(sunWrap, moonWrap);
+          window._sunTex = new Image(); window._sunTex.src = "";
+        }
+        const sc = sunWrap.firstChild, sctx = sc.getContext("2d"), sunImg = window._sunTex;
+        const drawSun = () => {
+          sctx.clearRect(0, 0, 160, 160);
+          const g = sctx.createRadialGradient(80, 80, 34, 80, 80, 79);
+          g.addColorStop(0.0, "rgba(255, 220, 130, 0.88)"); g.addColorStop(0.45, "rgba(251, 146, 60, 0.36)"); g.addColorStop(1.0, "rgba(245, 158, 11, 0)");
+          sctx.fillStyle = g; sctx.fillRect(0, 0, 160, 160);
+          sctx.save(); sctx.beginPath(); sctx.arc(80, 80, 44, 0, Math.PI * 2); sctx.clip();
+          if (sunImg && sunImg.complete && sunImg.naturalWidth) sctx.drawImage(sunImg, 32, 32, 96, 96);
+          else { sctx.fillStyle = "#fde047"; sctx.fillRect(32, 32, 96, 96); }
+          const dNew = Math.abs(((Dtrue / D2R + 180) % 360) - 180), bDeg = Math.abs(lat / D2R);
+          if (dNew < 1.5 && bDeg < 1.0) {
+            const shiftX = (((Dtrue / D2R + 180) % 360) - 180) * 28, shiftY = (lat / D2R) * 42;
+            sctx.fillStyle = "#02050d"; sctx.beginPath(); sctx.arc(80 + shiftX, 80 + shiftY, 43.5, 0, Math.PI * 2); sctx.fill();
+          }
+          sctx.restore();
+        };
+        if (sunImg && sunImg.complete) drawSun(); else if (sunImg) sunImg.onload = drawSun;
+
+        const sPt = proj((((raS / D2R) / 15) % 24 + 24) % 24, decS / D2R, lst, w, h);
+        sunWrap.style.transition = "none";
+        if (sPt.vis) {
+          sunWrap.style.display = "block";
+          sunWrap.style.left = sPt.x.toFixed(1) + "px";
+          sunWrap.style.top = sPt.y.toFixed(1) + "px";
+        } else {
+          sunWrap.style.display = "none";
         }
       }
       window.addEventListener("resize", buildBg);
       buildBg(); requestAnimationFrame(render); updateMoon(); setInterval(updateMoon, 15000);
     })();
   </script>
-
 </body>
 </html>

@@ -1,10 +1,10 @@
-## [1.1.0-testnet] - 2026-11-26
-
 ## [v1.2.3-testnet] - 2026-12-05
 ### Косметические и визуальные улучшения (UI & Астрономический фон)
 - **Астрономический космический планетарий (`frontend/index.html`, `oracle/dashboard.html`):** добавлен интерактивный планетарий реального времени (`LST` и координаты наблюдателя через Geolocation / часовой пояс ПК) с каталогом узнаваемых созвездий (`RA / Dec`) и встроенной фотографией золотой Суперлуны, движущейся по орбите с точной текущей фазой и мягким пепельным терминатором.
 - **Симметрия и тактильная 3D-полировка (`oracle/dashboard.html`, `frontend/index.html`):** выровнены габариты и высота верхней кнопки запуска Оракула (`168×32px`), соразмерные векторные иконки запуска/остановки, центрированный ряд кнопок управления, всплывающие подсказки `RU / EN` и зеркальный пружинный отскок карточек при открытии и сворачивании панелей.
 - **Офлайн-сборка (`frontend/pkoin22-wallet-offline.zip`):** версия всех модулей и автономного архива кошелька синхронизирована до `v1.2.3-testnet`.
+
+## [1.1.0-testnet] - 2026-11-26
 
 ## [v1.2.2-testnet] - 2026-12-03
 ### Улучшено (UI / UX и локализация)
@@ -49,3 +49,4 @@
 ## Planned for v1.0.0-mainnet (OP Mainnet Upgrade Checklist)
 - **Economic Security:** Increase operator stake (`STAKE_AMOUNT`) from `0.01 ETH` to `0.02–0.05 ETH`.
 - **7-Day Exit Cooldown (Challenge Period):** Lock operator stake for 7 days after `unregisterNode()` so the community and honest oracles can audit recent votes and execute slashing before withdrawal if malicious activity is detected.
+- **Дата создания первого файла и инициализации репозитория:** `2026-11-22 02:09:28 +0400` (коммит `0235b9e`).
