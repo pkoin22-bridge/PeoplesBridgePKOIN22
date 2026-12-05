@@ -130,11 +130,11 @@ def get_cached_rpc_info(cfg, node_addr):
 
 def get_git_update_info(fetch_remote=False):
     if not (BASE_DIR / ".git").exists():
-        return {"has_git": False, "current": "v1.2.2-testnet", "latest": "", "update_available": False, "has_remote": False}
+        return {"has_git": False, "current": "v1.2.3-testnet", "latest": "", "update_available": False, "has_remote": False}
     try:
         cur = subprocess.check_output(["git", "describe", "--tags", "--always"], cwd=str(BASE_DIR), stderr=subprocess.DEVNULL, timeout=3).decode().strip()
     except Exception:
-        cur = "v1.2.2-testnet"
+        cur = "v1.2.3-testnet"
     try:
         remotes = subprocess.check_output(["git", "remote"], cwd=str(BASE_DIR), stderr=subprocess.DEVNULL, timeout=3).decode().strip().splitlines()
         has_remote = len(remotes) > 0
