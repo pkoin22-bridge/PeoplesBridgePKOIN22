@@ -1,16 +1,6 @@
 .env
-.env.*
-!.env.example
-*.env
 *.log
-*.key
-*.pem
-*.enc
 venv/
-.venv/
 __pycache__/
-*.py[cod]
 cache/
-broadcast/
 out/
-node_modules/
