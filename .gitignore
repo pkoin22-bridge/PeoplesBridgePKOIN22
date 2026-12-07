@@ -16,4 +16,3 @@ cache/
 broadcast/
 out/
 node_modules/
-*.tar.gz
