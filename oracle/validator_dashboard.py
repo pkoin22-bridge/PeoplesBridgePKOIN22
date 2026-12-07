@@ -9,6 +9,7 @@ RUN_SCRIPT = ORACLE_DIR / "run_oracle.py"
 ENV_FILE = ORACLE_DIR / "config.env"
 LOG_FILE = ORACLE_DIR / "oracle.log"
 ICON_FILE = BASE_DIR / "frontend" / "b_icon.png"
+PLANETARIUM_FILE = BASE_DIR / "frontend" / "planetarium.js"
 DASH_FILE = ORACLE_DIR / "dashboard.html"
 
 SEL_ACTIVE = "0x62d2ded1"
@@ -130,11 +131,11 @@ def get_cached_rpc_info(cfg, node_addr):
 
 def get_git_update_info(fetch_remote=False):
     if not (BASE_DIR / ".git").exists():
-        return {"has_git": False, "current": "v1.2.3-testnet", "latest": "", "update_available": False, "has_remote": False}
+        return {"has_git": False, "current": "v1.2.4-testnet", "latest": "", "update_available": False, "has_remote": False}
     try:
         cur = subprocess.check_output(["git", "describe", "--tags", "--always"], cwd=str(BASE_DIR), stderr=subprocess.DEVNULL, timeout=3).decode().strip()
     except Exception:
-        cur = "v1.2.3-testnet"
+        cur = "v1.2.4-testnet"
     try:
         remotes = subprocess.check_output(["git", "remote"], cwd=str(BASE_DIR), stderr=subprocess.DEVNULL, timeout=3).decode().strip().splitlines()
         has_remote = len(remotes) > 0
@@ -166,6 +167,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/icon.png" and ICON_FILE.exists():
             self.send_response(200); self.send_header("Content-Type", "image/png"); self.end_headers(); self.wfile.write(ICON_FILE.read_bytes())
+        elif self.path.startswith("/planetarium.js") and PLANETARIUM_FILE.exists():
+            self.send_response(200); self.send_header("Content-Type", "application/javascript; charset=utf-8"); self.end_headers(); self.wfile.write(PLANETARIUM_FILE.read_bytes())
         elif self.path == "/api/status":
             cfg = read_env()
             n_addr = get_node_addr(cfg)

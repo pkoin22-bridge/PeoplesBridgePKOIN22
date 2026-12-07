@@ -32,9 +32,86 @@
     button:active, .tab:active, .lang-btn:active { transform: scale(0.97) translateY(1px); filter: brightness(0.92); box-shadow: none; }
     button.copied-ok { background: var(--ok) !important; color: #fff !important; }
 
-    .vault-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-bottom:0; transition:max-height 0.55s cubic-bezier(0.34,1.35,0.64,1), margin-bottom 0.45s ease; }
-    .vault-hinge-wrap.open { max-height:320px; margin-bottom:10px; overflow:hidden; }
-    .vault-hinge-panel { transform-origin:top center; opacity:0; transform:translateY(-100%) rotateX(-35deg); transition:transform 0.6s cubic-bezier(0.34,1.42,0.64,1), opacity 0.4s ease; }
+    .dir-3d-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    .dir-3d-btn {
+      position: relative;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      letter-spacing: 0.2px;
+      border: none !important;
+      background-clip: border-box !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+      transition: transform 0.14s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .dir-3d-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .dir-3d-btn:active {
+      transform: translateY(2px) scale(0.985) !important;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.72), 0 2px 5px rgba(0,0,0,0.4) !important;
+    }
+    .dir-3d-btn.dir-bastyon {
+      background: linear-gradient(180deg, #7cc4ff 0%, #1d75e8 34%, #0e52ad 68%, #0a3e87 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.34),
+        inset 0 1px 0 rgba(255,255,255,0.55),
+        inset 0 -5px 9px -1.5px rgba(0,18,54,0.52),
+        0 5px 12px rgba(0,0,0,0.48);
+    }
+    .dir-3d-btn.dir-optimism {
+      background: linear-gradient(180deg, #ff8594 0%, #e61730 34%, #b0091e 68%, #8a0616 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.34),
+        inset 0 1px 0 rgba(255,255,255,0.55),
+        inset 0 -5px 9px -1.5px rgba(45,0,6,0.52),
+        0 5px 12px rgba(0,0,0,0.48);
+    }
+    .dir-3d-btn.active {
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255,255,255,0.75),
+        inset 0 1px 0 rgba(255,255,255,0.65),
+        inset 0 -4px 8px -1.5px rgba(0,0,0,0.45),
+        0 6px 16px rgba(0,0,0,0.55) !important;
+    }
+    .dir-spring-wrap {
+      overflow: hidden;
+      max-height: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-top: 1px solid transparent;
+      transition:
+        max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        margin-top 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        margin-bottom 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        padding-bottom 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        border-top-color 0.2s ease 0.35s;
+    }
+    .dir-spring-wrap.open {
+      margin-top: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-top-color: #334155;
+    }
+    .dir-spring-inner {
+      padding-top: 8px;
+    }
+    .block-bounce { transition: none !important; animation: blockBounce 0.68s cubic-bezier(0.25,0.46,0.45,0.94); }
+    @keyframes blockBounce {
+      0% { transform: translateY(0) scaleY(1); }
+      22% { transform: translateY(14px) scaleY(1.022); }
+      46% { transform: translateY(-9.5px) scaleY(0.985); }
+      68% { transform: translateY(5.5px) scaleY(1.008); }
+      85% { transform: translateY(-2.5px) scaleY(0.996); }
+      100% { transform: translateY(0) scaleY(1); }
+    }
+    .vault-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-bottom:0; transition:max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), margin-bottom 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+    .vault-hinge-wrap.open { max-height:240px; margin-bottom:10px; overflow:hidden; transition:max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), margin-bottom 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+    .vault-hinge-panel { transform-origin:top center; opacity:1; transform:translateY(-100%) rotateX(-18deg); transition:transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
     .vault-hinge-wrap.open .vault-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); animation:vaultSpring 0.62s cubic-bezier(0.25,0.46,0.45,0.94); }
     @keyframes vaultSpring {
       0% { transform:translateY(-100%) rotateX(-35deg) scaleY(0.92); }
@@ -135,7 +212,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
           <b id="t_title"><img src="./b_wallet_icon.png" alt="PKOIN22" class="header-logo" style="width:34px; height:34px; border-radius:8px; vertical-align:middle; margin-right:5px; object-fit:cover; box-shadow:0 0 10px rgba(168,85,247,0.35);">Народный Мост PKOIN22</b>
-          <span id="walletVerBadge" class="badge" style="font-size:11px;padding:2px 8px;">v1.2.3-testnet</span>
+          <span id="walletVerBadge" class="badge" style="font-size:11px;padding:2px 8px;">v1.2.4-testnet</span>
           <button id="btnWalletCheckUpd" class="lang-btn" style="padding:2px 8px;font-size:11px;" onclick="checkWalletUpdate(true)">↻ Обновления</button>
           <a id="walletUpdPill" href="#" target="_blank" rel="noopener" class="badge" style="display:none;font-size:11px;padding:2px 8px;background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;text-decoration:none;">⬇ Обновить</a>
         </div>
@@ -184,12 +261,12 @@
         </div>
       </div>
 
-      <div class="tabs">
-        <div class="tab active" id="tabIn" onclick="switchTab('in')">Bastyon &rarr; Optimism</div>
-        <div class="tab" id="tabOut" onclick="switchTab('out')">Optimism &rarr; Bastyon</div>
+      <div class="dir-3d-row">
+        <div class="dir-3d-btn dir-bastyon" id="tabIn" onclick="switchTab('in')">Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 3px;"><path d="M12.5 2.8L15.8 6l-3.3 3.2M2.2 6h13.6"/></svg> Optimism ▾</div>
+        <div class="dir-3d-btn dir-optimism" id="tabOut" onclick="switchTab('out')">Optimism <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 3px;"><path d="M12.5 2.8L15.8 6l-3.3 3.2M2.2 6h13.6"/></svg> Bastyon ▾</div>
       </div>
 
-      <div id="panelIn">
+      <div id="panelIn" class="dir-spring-wrap"><div class="dir-spring-inner">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
           <span class="label" id="t_lblMultisig" style="margin-bottom:0;">1. Мультисиг-адреса моста в Bastyon:</span>
           <div style="display:flex; align-items:center; gap:6px;">
@@ -220,17 +297,17 @@
           <button id="t_btnBastyonSend" class="btn-relief-bastyon" onclick="sendViaBastyonSdk()">Конвертировать PKOIN в PKOIN22</button>
           <div style="margin-top:8px;">
             <button type="button" id="t_btnWarnToggle" onclick="toggleOpWarn()" style="width:100%; padding:6px 10px; border-radius:8px; background:rgba(245,158,11,0.12); border:0.65px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:11.5px; font-weight:700; text-align:center;">⚠ Важно ▾</button>
-            <div id="opWarnHingeWrap" class="vault-hinge-wrap" style="margin-top:0;">
-              <div id="t_opReturnWarn" class="vault-hinge-panel" style="margin-top:6px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.10); border:0.65px solid rgba(245,158,11,0.38); color:#fbbf24; font-size:11px; line-height:1.45;">
+            <div id="opWarnHingeWrap" class="vault-hinge-wrap" style="margin-top:6px;">
+              <div id="t_opReturnWarn" class="vault-hinge-panel" style="margin-top:0; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.10); border:0.65px solid rgba(245,158,11,0.38); color:#fbbf24; font-size:11px; line-height:1.45;">
                 <b>НЕ отправляйте PKOIN</b> через обычное окно перевода Bastyon (поле «Комментарий» не записывает OP_RETURN в блокчейн). Используйте кнопку выше внутри Bastyon Mini-App или параметр <code>data</code> в консоли ноды <code>pocketcoind</code>.
               </div>
             </div>
           </div>
         </div>
         </div>
-      </div>
+      </div></div>
 
-      <div id="panelOut" class="hidden">
+      <div id="panelOut" class="dir-spring-wrap"><div class="dir-spring-inner">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <div class="label" id="t_lblBal" style="margin-bottom:0;">Ваш баланс: <b id="wpkoinBalance">0.0000 PKOIN22</b></div>
           <button type="button" class="sec" id="t_btnWatch" onclick="addTokenToWallet()" style="width:auto; padding:5px 10px; font-size:11px;">+ В кошелёк</button>
@@ -239,11 +316,11 @@
         <input id="bastyonDest" placeholder="Ваш P-адрес в сети Bastyon" style="margin-bottom:12px;" />
         <button id="t_btnBurn" class="btn-relief-optimism" onclick="burnAndRelease()">Конвертировать PKOIN22 в PKOIN</button>
         <div id="txStatus" class="status"></div>
-      </div>
+      </div></div>
 
     </div>
     <div style="text-align:center; font-size:11px; color:#64748b; margin-top:14px; padding-top:10px; border-top:1px solid #1e293b;">
-      People's Bridge PKOIN22 &bull; <span style="color:#38bdf8; font-weight:600;">Web3 &amp; DAO</span> &bull; <span style="color:#94a3b8; font-weight:600;">v1.2.3-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
+      People's Bridge PKOIN22 &bull; <span style="color:#38bdf8; font-weight:600;">Web3 &amp; DAO</span> &bull; <span style="color:#94a3b8; font-weight:600;">v1.2.4-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
       <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
       <div style="margin-top:8px;">
         <a id="t_dlOffline" href="./pkoin22-wallet-offline.zip" download style="color:#38bdf8; text-decoration:none; font-size:11px; border:0.65px solid #334155; padding:4px 10px; border-radius:999px; display:inline-block; background:#0f172a;">⬇ Скачать локальный кошелёк (ПК / Телефон)</a>
@@ -376,7 +453,7 @@
         if (b < minBal) { minBal = b; best = v; }
       }
       if (minBal !== Infinity) return best;
-      const idx = Math.floor(Date.now() / 600000) % vaults.length;
+      const idx = Math.floor(Date.now() / 3600000) % vaults.length;
       return vaults[idx];
     }
     let userAddr, bridgeAddr = DEFAULT_BRIDGE_ADDR, currentLang = "ru";
@@ -514,11 +591,129 @@
       alert(t("alertSaved"));
     }
 
+    let activeDirTab = null;
+    let switchDirTimer = null;
+    function triggerDirBounce(el) {
+      if (!el) return;
+      el.classList.remove("block-bounce");
+      void el.offsetWidth;
+      el.classList.add("block-bounce");
+    }
+    function smoothScrollWallet(getTargetY, duration, onDone) {
+      const startY = window.scrollY || window.pageYOffset;
+      let startTime = null;
+      function step(ts) {
+        if (!startTime) startTime = ts;
+        const p = Math.min((ts - startTime) / duration, 1);
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const targetY = getTargetY();
+        window.scrollTo(0, startY + (targetY - startY) * ease);
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          window.scrollTo(0, getTargetY());
+          if (onDone) onDone();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+    let unlockHeightTimer = null;
+    function syncDirHeights() {
+      if (unlockHeightTimer) { clearTimeout(unlockHeightTimer); unlockHeightTimer = null; }
+      const pIn = document.getElementById("panelIn");
+      const pOut = document.getElementById("panelOut");
+      [pIn, pOut].forEach(el => {
+        if (!el) return;
+        const isOpen = el.classList.contains("open");
+        if (isOpen) {
+          el.style.maxHeight = (el.scrollHeight + 12) + "px";
+        } else {
+          if (el.style.maxHeight === "none") {
+            el.style.maxHeight = el.scrollHeight + "px";
+            void el.offsetHeight;
+          }
+          el.style.maxHeight = "0px";
+        }
+      });
+      unlockHeightTimer = setTimeout(() => {
+        [pIn, pOut].forEach(el => {
+          if (el && el.classList.contains("open")) el.style.maxHeight = "none";
+        });
+      }, 560);
+    }
+    function applyDirState(target, isSwitching) {
+      activeDirTab = target;
+      const inOpen = target === "in";
+      const outOpen = target === "out";
+      const tIn = document.getElementById("tabIn");
+      const tOut = document.getElementById("tabOut");
+      const pIn = document.getElementById("panelIn");
+      const pOut = document.getElementById("panelOut");
+      const dirRow = document.querySelector(".dir-3d-row");
+      const mainCard = document.querySelector(".card");
+
+      if (tIn) {
+        tIn.classList.toggle("active", inOpen);
+        tIn.innerHTML = 'Bastyon <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 3px;"><path d="M12.5 2.8L15.8 6l-3.3 3.2M2.2 6h13.6"/></svg> Optimism ' + (inOpen ? "▴" : "▾");
+      }
+      if (tOut) {
+        tOut.classList.toggle("active", outOpen);
+        tOut.innerHTML = 'Optimism <svg width="16" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:0 3px;"><path d="M12.5 2.8L15.8 6l-3.3 3.2M2.2 6h13.6"/></svg> Bastyon ' + (outOpen ? "▴" : "▾");
+      }
+      if (pIn) {
+        pIn.classList.remove("hidden");
+        pIn.classList.toggle("open", inOpen);
+      }
+      if (pOut) {
+        pOut.classList.remove("hidden");
+        pOut.classList.toggle("open", outOpen);
+      }
+      syncDirHeights();
+
+      if (target !== null) {
+        document.body.style.paddingBottom = Math.max(18, window.innerHeight - 160) + "px";
+        const activeInner = (target === "in" ? pIn : pOut)?.firstElementChild;
+        if (isSwitching) {
+          setTimeout(() => triggerDirBounce(activeInner), 500);
+        } else {
+          setTimeout(() => {
+            if (dirRow) {
+              smoothScrollWallet(
+                () => Math.max(0, Math.round(dirRow.getBoundingClientRect().top + window.scrollY - 10)),
+                520,
+                () => triggerDirBounce(activeInner)
+              );
+            } else {
+              triggerDirBounce(activeInner);
+            }
+          }, 520);
+        }
+      } else if (!isSwitching) {
+        // Фаза 1: сначала окно полностью сворачивается (550 мс)
+        setTimeout(() => {
+          // Фаза 2: затем шапка Кошелька плавно возвращается под верхнюю границу браузера
+          smoothScrollWallet(
+            () => 0,
+            520,
+            () => {
+              document.body.style.paddingBottom = "18px";
+              window.scrollTo(0, 0);
+              triggerDirBounce(document.querySelector(".wrap") || document.querySelector(".container") || mainCard);
+              }
+          );
+        }, 550);
+      }
+    }
     function switchTab(d) {
-      document.getElementById("tabIn").classList.toggle("active", d === "in");
-      document.getElementById("tabOut").classList.toggle("active", d === "out");
-      document.getElementById("panelIn").classList.toggle("hidden", d !== "in");
-      document.getElementById("panelOut").classList.toggle("hidden", d !== "out");
+      if (switchDirTimer) { clearTimeout(switchDirTimer); switchDirTimer = null; }
+      if (activeDirTab === d) {
+        applyDirState(null, false);
+      } else if (activeDirTab !== null) {
+        applyDirState(null, true);
+        switchDirTimer = setTimeout(() => { applyDirState(d, true); switchDirTimer = null; }, 540);
+      } else {
+        applyDirState(d, false);
+      }
     }
 
     async function applyAccount(acc) {
@@ -841,221 +1036,6 @@
   </script>
 
 
-  <script>
-    (function initRealPlanetarium() {
-      const canvas = document.getElementById("starfieldCanvas");
-      const moonWrap = document.getElementById("realMoonWrap");
-      const phaseSvg = document.getElementById("realMoonPhaseSvg");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d"), D2R = Math.PI / 180;
-      let obsLat = 55.75, obsLon = -(new Date().getTimezoneOffset() / 4);
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(p => { obsLat = p.coords.latitude; obsLon = p.coords.longitude; updateMoon(); }, () => {}, { maximumAge: 3600000, timeout: 4000 });
-      }
-      const CAT = [
-        // 0..6: Большая Медведица (Дубхе, Мерак, Фекда, Мегрец, Алиот, Мицар, Алькаид)
-        {ra:11.062,dec:61.751,r:1.69,c:"#fef08a"},{ra:11.031,dec:56.382,r:1.49,c:"#e0f2fe"},{ra:11.897,dec:53.695,r:1.49,c:"#e0f2fe"},{ra:12.257,dec:57.033,r:1.3,c:"#fff"},{ra:12.900,dec:55.960,r:1.62,c:"#fff"},{ra:13.399,dec:54.925,r:1.56,c:"#bae6fd"},{ra:13.792,dec:49.313,r:1.69,c:"#bae6fd"},
-        // 7..13: Малая Медведица (Полярная, Йильдун, Эпсилон, Дзета, Кохаб, Феркад, Эта)
-        {ra:2.530,dec:89.264,r:1.76,c:"#fef9c3"},{ra:17.537,dec:86.586,r:1.17,c:"#fff"},{ra:16.766,dec:82.037,r:1.23,c:"#e0f2fe"},{ra:15.734,dec:77.794,r:1.23,c:"#fff"},{ra:14.845,dec:74.156,r:1.56,c:"#fed7aa"},{ra:15.345,dec:71.834,r:1.43,c:"#e0f2fe"},{ra:16.292,dec:75.755,r:1.17,c:"#fff"},
-        // 14..18: Кассиопея (Каф, Шедар, Нави, Рукбах, Сегин)
-        {ra:0.153,dec:59.150,r:1.56,c:"#e0f2fe"},{ra:0.675,dec:56.537,r:1.62,c:"#fde047"},{ra:0.945,dec:60.717,r:1.62,c:"#bae6fd"},{ra:1.430,dec:60.235,r:1.49,c:"#fff"},{ra:1.907,dec:63.670,r:1.37,c:"#e0f2fe"},
-        // 19..25: Орион (Бетельгейзе, Беллатрикс, Альнитак, Альнилам, Минтака, Саиф, Ригель)
-        {ra:5.919,dec:7.407,r:1.89,c:"#fdba74"},{ra:5.419,dec:6.350,r:1.62,c:"#bae6fd"},{ra:5.679,dec:-1.943,r:1.56,c:"#bae6fd"},{ra:5.603,dec:-1.202,r:1.56,c:"#e0f2fe"},{ra:5.533,dec:-0.299,r:1.49,c:"#bae6fd"},{ra:5.796,dec:-9.670,r:1.49,c:"#bae6fd"},{ra:5.242,dec:-8.202,r:1.95,c:"#7dd3fc"},
-        // 26..33: Лебедь (Денеб, Садр, Эта, Альбирео + по 2 звезды в каждом крыле: Дженах, Дзета и Фаварис, Йота)
-        {ra:20.691,dec:45.280,r:1.82,c:"#fff"},{ra:20.370,dec:40.257,r:1.56,c:"#fef08a"},{ra:19.938,dec:35.083,r:1.3,c:"#fed7aa"},{ra:19.512,dec:27.960,r:1.49,c:"#fde047"},{ra:20.770,dec:33.970,r:1.49,c:"#fed7aa"},{ra:21.216,dec:30.227,r:1.37,c:"#fef08a"},{ra:19.750,dec:45.131,r:1.43,c:"#e0f2fe"},{ra:19.495,dec:51.730,r:1.3,c:"#e0f2fe"},
-        // 34..38: Цефей (Альдерамин, Альфирк, Эрраи, Дзета, Йота)
-        {ra:21.310,dec:62.586,r:1.49,c:"#fff"},{ra:21.478,dec:70.561,r:1.37,c:"#bae6fd"},{ra:23.656,dec:77.632,r:1.37,c:"#fed7aa"},{ra:22.181,dec:58.201,r:1.3,c:"#fdba74"},{ra:22.828,dec:66.200,r:1.3,c:"#fef08a"},
-        // 39..43: Яркие навигационные звёзды (Сириус, Вега, Капелла, Арктур, Альдебаран)
-        {ra:6.752,dec:-16.716,r:2.02,c:"#e0f2fe"},{ra:18.616,dec:38.784,r:1.82,c:"#bae6fd"},{ra:5.278,dec:45.998,r:1.82,c:"#fef08a"},{ra:14.261,dec:19.182,r:1.82,c:"#fdba74"},{ra:4.599,dec:16.509,r:1.69,c:"#fb923c"}
-      ];
-      const LINES = [
-        [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,0],
-        [7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,10],
-        [14,15],[15,16],[16,17],[17,18],
-        [19,20],[19,21],[20,23],[21,22],[22,23],[21,24],[23,25],[24,25],
-        [26,27],[27,28],[28,29],[27,30],[30,31],[27,32],[32,33],
-        [34,35],[35,36],[36,38],[38,37],[37,34],[35,38]
-      ];
-      let bg = [];
-      let skyOnly = false, timeWarp = 1, simAnchorReal = Date.now(), simAnchorVirt = Date.now(), lastMoonStep = 0;
-      const getAstroNow = () => new Date(simAnchorVirt + (Date.now() - simAnchorReal) * timeWarp);
-      const setWarp = (w) => {
-        simAnchorVirt = getAstroNow().getTime();
-        simAnchorReal = Date.now();
-        timeWarp = w;
-        if (w === 1) { simAnchorVirt = simAnchorReal; }
-        const wb = document.getElementById("btnSkyWarp");
-        if (wb) wb.innerHTML = w === 1 ? "⏩ Демо: 1× (Реал)" : (w === 3600 ? "⏩ Демо: 3600× (1ч/с)" : "⏩ Демо: 86400× (1д/с)");
-        if (typeof updateMoon === "function") updateMoon();
-      };
-      const appRoot = document.querySelector(".wrap") || document.querySelector(".container");
-      if (appRoot) {
-        appRoot.style.transition = "opacity 0.35s ease, transform 0.35s ease";
-        const skyBar = document.createElement("div");
-        skyBar.id = "skyControlBar";
-        skyBar.style.cssText = "position:fixed; right:18px; bottom:18px; z-index:9999; display:flex; align-items:center; gap:8px; opacity:0; pointer-events:none; transition:opacity 0.3s ease;";
-        const btnStyle = "width:auto !important; min-width:0 !important; padding:8px 13px; border-radius:10px; background:rgba(15,23,42,0.82); border:1px solid rgba(148,163,184,0.38); color:#e2e8f0; font-size:12px; font-weight:600; cursor:pointer; backdrop-filter:blur(6px); display:inline-flex; align-items:center; gap:6px;";
-        const wb = document.createElement("button");
-        wb.id = "btnSkyWarp";
-        wb.innerHTML = "⏩ Демо: 1× (Реал)";
-        wb.style.cssText = btnStyle;
-        const rb = document.createElement("button");
-        rb.id = "btnRestoreUi";
-        rb.innerHTML = "🔭 Показать интерфейс <span style='opacity:0.75;font-size:11px;'>(Alt+H)</span>";
-        rb.style.cssText = btnStyle;
-        skyBar.appendChild(wb);
-        skyBar.appendChild(rb);
-        document.body.appendChild(skyBar);
-
-        const toggleSky = (st) => {
-          skyOnly = typeof st === "boolean" ? st : !skyOnly;
-          appRoot.style.opacity = skyOnly ? "0" : "1";
-          appRoot.style.transform = skyOnly ? "scale(0.97)" : "scale(1)";
-          appRoot.style.pointerEvents = skyOnly ? "none" : "auto";
-          skyBar.style.opacity = skyOnly ? "1" : "0";
-          skyBar.style.pointerEvents = skyOnly ? "auto" : "none";
-          if (!skyOnly && timeWarp !== 1) setWarp(1);
-        };
-        wb.addEventListener("click", () => setWarp(timeWarp === 1 ? 3600 : (timeWarp === 3600 ? 86400 : 1)));
-        rb.addEventListener("click", () => toggleSky(false));
-        document.addEventListener("keydown", (e) => {
-          if (e.altKey && e.code === "KeyH") { e.preventDefault(); toggleSky(); }
-          else if (e.key === "Escape" && skyOnly) toggleSky(false);
-        });
-        document.addEventListener("dblclick", (e) => {
-          if (e.target === document.body || e.target.classList.contains("space-backdrop") || e.target.id === "starfieldCanvas") toggleSky();
-        });
-      }
-      function buildBg() {
-        const w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
-        const pal = ["#fff","#e0f2fe","#bae6fd","#fef08a","#ddd6fe","#fed7aa"];
-        bg = Array.from({ length: Math.max(380, Math.floor((w*h)/3200)) }, () => ({ x:Math.random()*w, y:Math.random()*h, r:Math.random()<0.85?0.5+Math.random():1.4+Math.random()*1.1, a:0.3+Math.random()*0.65, sp:0.008+Math.random()*0.02, ph:Math.random()*6.28, c:pal[Math.floor(Math.random()*pal.length)] }));
-      }
-      function getLST(dt) { const jd = dt.getTime()/86400000 + 2440587.5; return (((18.697374558 + 24.06570982441908*(jd - 2451545.0)) + obsLon/15) % 24 + 24) % 24; }
-      function proj(ra, decDeg, lst, w, h) {
-        const ha = (lst - ra)*15*D2R, dec = decDeg*D2R, lat = obsLat*D2R;
-        const alt = Math.asin(Math.max(-1, Math.min(1, Math.sin(dec)*Math.sin(lat) + Math.cos(dec)*Math.cos(lat)*Math.cos(ha))));
-        let az = Math.acos(Math.max(-1, Math.min(1, (Math.sin(dec) - Math.sin(alt)*Math.sin(lat)) / (Math.cos(alt)*Math.cos(lat) + 1e-6))));
-        if (Math.sin(ha) > 0) az = 6.2831853 - az;
-        const rad = Math.min(w, h) * 0.48 * ((1.5707963 - alt) / 1.61);
-        return { x: w * 0.50 - rad * Math.sin(az), y: h * 0.50 - rad * Math.cos(az), vis: alt > -0.04 };
-      }
-      function render(ts) {
-        const w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
-        for (const st of bg) { ctx.globalAlpha = st.a*(0.6 + 0.4*Math.sin(ts*0.0014*(st.sp*60)+st.ph)); ctx.fillStyle = st.c; ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.283); ctx.fill(); }
-        const astroNow = getAstroNow(), lst = getLST(astroNow), pts = CAT.map(s => ({ ...proj(s.ra, s.dec, lst, w, h), r: s.r, c: s.c }));
-        ctx.globalAlpha = 0.13; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1; ctx.beginPath();
-        for (const [a,b] of LINES) if (pts[a].vis && pts[b].vis) { ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); }
-        ctx.stroke();
-        for (const p of pts) if (p.vis) {
-          ctx.globalAlpha = 0.82; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
-          ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.5, 0, 6.283); ctx.fill();
-        }
-        if (timeWarp > 1 && ts - lastMoonStep > 16) { lastMoonStep = ts; updateMoon(); }
-        ctx.globalAlpha = 1; requestAnimationFrame(render);
-      }
-      function updateMoon() {
-        if (!moonWrap) return;
-        const now = getAstroNow(), jd = now.getTime() / 86400000 + 2440587.5, d = jd - 2451545.0, T = d / 36525.0;
-        const L = (218.316 + 13.176396 * d) * D2R, M = (134.963 + 13.064993 * d) * D2R, F = (93.272 + 13.22935 * d) * D2R;
-        const lon = L + 6.289 * D2R * Math.sin(M), lat = 5.128 * D2R * Math.sin(F), eps = 23.439 * D2R;
-        const raM = Math.atan2(Math.sin(lon) * Math.cos(eps) - Math.tan(lat) * Math.sin(eps), Math.cos(lon));
-        const decM = Math.asin(Math.sin(lat) * Math.cos(eps) + Math.cos(lat) * Math.sin(eps) * Math.sin(lon));
-        const lst = getLST(now), w = window.innerWidth, h = window.innerHeight;
-
-        const mPt = proj((((raM / D2R) / 15) % 24 + 24) % 24, decM / D2R, lst, w, h);
-        moonWrap.style.transition = "none";
-        if (mPt.vis) {
-          moonWrap.style.left = mPt.x.toFixed(1) + "px";
-          moonWrap.style.top = mPt.y.toFixed(1) + "px";
-          moonWrap.style.opacity = "1";
-        } else {
-          moonWrap.style.opacity = "0";
-        }
-
-        const D0 = (297.8501921 + 445267.1114034 * T - 0.0018819 * T * T) * D2R;
-        const Ms = (357.5291092 + 35999.0502909 * T - 0.0001536 * T * T) * D2R;
-        const Mm = (134.9633964 + 477198.8675055 * T + 0.0087414 * T * T) * D2R;
-        const Dtrue = D0 + (6.288774 * Math.sin(Mm) + 1.274027 * Math.sin(2 * D0 - Mm) + 0.658314 * Math.sin(2 * D0) + 0.213618 * Math.sin(2 * Mm) - 1.851160 * Math.sin(Ms)) * D2R;
-        const k = Math.cos(Dtrue);
-
-        const lonS = ((280.46646 + 36000.76983 * T) * D2R) + (1.914602 * Math.sin(Ms) + 0.019993 * Math.sin(2 * Ms)) * D2R;
-        const raS = Math.atan2(Math.cos(eps) * Math.sin(lonS), Math.cos(lonS));
-        const decS = Math.asin(Math.sin(eps) * Math.sin(lonS));
-        const chi = Math.atan2(Math.cos(decS) * Math.sin(raS - raM), Math.sin(decS) * Math.cos(decM) - Math.cos(decS) * Math.sin(decM) * Math.cos(raS - raM));
-        const haM = (lst * 15 * D2R) - raM, latObs = obsLat * D2R;
-        const qPar = Math.atan2(Math.sin(haM), Math.tan(latObs) * Math.cos(decM) - Math.sin(decM) * Math.cos(haM));
-        const sunLimbRot = -Math.PI / 2 - (chi - qPar);
-
-        const phCan = document.getElementById("realMoonPhaseCanvas"), moonImg = document.getElementById("realMoonImg");
-        if (phCan && moonImg) {
-          const drawUnifiedMoon = () => {
-            const pctx = phCan.getContext("2d"), W = phCan.width, H = phCan.height, R = W / 2 - 2.5;
-            pctx.clearRect(0, 0, W, H); pctx.save();
-            pctx.beginPath(); pctx.arc(W/2, H/2, R, 0, Math.PI * 2); pctx.clip();
-            pctx.filter = "contrast(1.12) brightness(1.06)";
-            pctx.drawImage(moonImg, -W * 0.08, -H * 0.08, W * 1.16, H * 1.16);
-            pctx.filter = "none";
-            const off = document.createElement("canvas"); off.width = W; off.height = H;
-            const octx = off.getContext("2d");
-            octx.translate(W / 2, H / 2); octx.rotate(sunLimbRot); octx.translate(-W / 2, -H / 2);
-            octx.filter = "blur(6.5px)"; octx.fillStyle = "rgba(2, 5, 13, 0.85)";
-            octx.beginPath(); octx.arc(W/2, H/2, R + 12, Math.PI / 2, -Math.PI / 2, false);
-            octx.ellipse(W/2, H/2, Math.abs(k) * R, R + 12, 0, -Math.PI / 2, Math.PI / 2, k < 0);
-            octx.closePath(); octx.fill(); pctx.drawImage(off, 0, 0);
-            const dFull = Math.abs(((Dtrue / D2R) % 360) - 180), bMoonDeg = Math.abs(lat / D2R);
-            if (dFull < 1.5 && bMoonDeg < 1.0) {
-              const ex = (((Dtrue / D2R) % 360) - 180) * 24, ey = (lat / D2R) * 36;
-              pctx.save(); pctx.globalCompositeOperation = "source-atop";
-              const eg = pctx.createRadialGradient(W/2 + ex, H/2 + ey, R * 0.2, W/2 + ex, H/2 + ey, R * 1.45);
-              eg.addColorStop(0.0, "rgba(153, 27, 27, 0.82)"); eg.addColorStop(0.68, "rgba(127, 29, 29, 0.65)"); eg.addColorStop(1.0, "rgba(2, 5, 13, 0)");
-              pctx.fillStyle = eg; pctx.fillRect(0, 0, W, H); pctx.restore();
-            }
-            pctx.restore();
-          };
-          if (moonImg.complete) drawUnifiedMoon(); else moonImg.onload = drawUnifiedMoon;
-          moonWrap.style.boxShadow = "none"; moonWrap.style.filter = "none";
-        }
-
-        let sunWrap = document.getElementById("realSunWrap");
-        if (!sunWrap) {
-          sunWrap = document.createElement("div"); sunWrap.id = "realSunWrap";
-          sunWrap.style.cssText = "position:absolute; width:11vmin; height:11vmin; min-width:84px; min-height:84px; max-width:136px; max-height:136px; transform:translate(-50%,-50%); pointer-events:none;";
-          const sc = document.createElement("canvas"); sc.width = 160; sc.height = 160; sc.style.cssText = "width:100%; height:100%; display:block;";
-          sunWrap.appendChild(sc); moonWrap.parentNode.insertBefore(sunWrap, moonWrap);
-          window._sunTex = new Image(); window._sunTex.src = "";
-        }
-        const sc = sunWrap.firstChild, sctx = sc.getContext("2d"), sunImg = window._sunTex;
-        const drawSun = () => {
-          sctx.clearRect(0, 0, 160, 160);
-          const g = sctx.createRadialGradient(80, 80, 34, 80, 80, 79);
-          g.addColorStop(0.0, "rgba(255, 220, 130, 0.88)"); g.addColorStop(0.45, "rgba(251, 146, 60, 0.36)"); g.addColorStop(1.0, "rgba(245, 158, 11, 0)");
-          sctx.fillStyle = g; sctx.fillRect(0, 0, 160, 160);
-          sctx.save(); sctx.beginPath(); sctx.arc(80, 80, 44, 0, Math.PI * 2); sctx.clip();
-          if (sunImg && sunImg.complete && sunImg.naturalWidth) sctx.drawImage(sunImg, 32, 32, 96, 96);
-          else { sctx.fillStyle = "#fde047"; sctx.fillRect(32, 32, 96, 96); }
-          const dNew = Math.abs(((Dtrue / D2R + 180) % 360) - 180), bDeg = Math.abs(lat / D2R);
-          if (dNew < 1.5 && bDeg < 1.0) {
-            const shiftX = (((Dtrue / D2R + 180) % 360) - 180) * 28, shiftY = (lat / D2R) * 42;
-            sctx.fillStyle = "#02050d"; sctx.beginPath(); sctx.arc(80 + shiftX, 80 + shiftY, 43.5, 0, Math.PI * 2); sctx.fill();
-          }
-          sctx.restore();
-        };
-        if (sunImg && sunImg.complete) drawSun(); else if (sunImg) sunImg.onload = drawSun;
-
-        const sPt = proj((((raS / D2R) / 15) % 24 + 24) % 24, decS / D2R, lst, w, h);
-        sunWrap.style.transition = "none";
-        if (sPt.vis) {
-          sunWrap.style.display = "block";
-          sunWrap.style.left = sPt.x.toFixed(1) + "px";
-          sunWrap.style.top = sPt.y.toFixed(1) + "px";
-        } else {
-          sunWrap.style.display = "none";
-        }
-      }
-      window.addEventListener("resize", buildBg);
-      buildBg(); requestAnimationFrame(render); updateMoon(); setInterval(updateMoon, 15000);
-    })();
-  </script>
+  <script src="./planetarium.js?v=65"></script>
 </body>
 </html>
