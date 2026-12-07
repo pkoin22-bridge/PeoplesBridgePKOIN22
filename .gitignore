@@ -6,8 +6,6 @@
 *.key
 *.pem
 *.enc
-*secret*
-*vault*
 venv/
 .venv/
 __pycache__/
