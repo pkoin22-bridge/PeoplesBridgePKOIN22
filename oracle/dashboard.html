@@ -574,7 +574,7 @@
         btnVote: "За", btnRevoke: "Отозвать голос", btnVeto: "Вето", btnExec: "Исполнить",
         alarmTitle: "🚨 АКТИВНА КОРАБЕЛЬНАЯ ТРЕВОГА МОСТА PKOIN22!", btnDismissAlarm: "🔕 ОТКЛЮЧИТЬ ТРЕВОГУ",
         btnTestAlarm: "🔊 Тест сигнала", btnStopAlarm: "🔕 Выключить тревогу",
-        alarmOn: "🔔 Звук тревоги: ВКЛ", alarmOff: "🔕 Звук тревоги: ВЫКЛ"
+        alarmOn: "🔔 Звук тревоги: ВКЛ", alarmOff: "🔕 Звук тревоги: ВЫКЛ", tipAlarmToggle: "Включить или отключить системный звуковой сигнал тревоги при экстренной паузе моста (работает даже при закрытом браузере).", tipTestAlarm: "Включить тестовый корабельный сигнал тревоги.", tipStopAlarm: "Немедленно выключить активный сигнал тревоги.", tipPauseStop: "Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (1 инициатива от ноды раз в 24 ч, обязательна причина).", tipPauseResume: "Возобновление работы моста (кворум 22% активных нод): применяется после устранения уязвимости, сверки резервов в Z-шлюзах Bastyon и подтверждения безопасности работы протокола (обязательна причина запуска)."
       },
       en: {
         daoBtnClosed: "⚖ DAO GOVERNANCE & BRIDGE CONTROL ▾",
@@ -603,7 +603,7 @@
         btnVote: "Vote For", btnRevoke: "Revoke Vote", btnVeto: "Veto", btnExec: "Execute",
         alarmTitle: "🚨 PKOIN22 BRIDGE GENERAL QUARTERS ALARM ACTIVE!", btnDismissAlarm: "🔕 DISMISS ALARM",
         btnTestAlarm: "🔊 Test Alarm", btnStopAlarm: "🔕 Stop Alarm",
-        alarmOn: "🔔 Alarm Sound: ON", alarmOff: "🔕 Alarm Sound: OFF"
+        alarmOn: "🔔 Alarm Sound: ON", alarmOff: "🔕 Alarm Sound: OFF", tipAlarmToggle: "Enable or disable the system General Quarters alarm on emergency bridge pause (works even when the browser is closed).", tipTestAlarm: "Trigger a test General Quarters alarm signal.", tipStopAlarm: "Immediately silence the active alarm signal.", tipPauseStop: "Emergency bridge halt (22% active nodes quorum): used upon detecting a critical vulnerability, oracle failure, Z-vault reserve mismatch, or attack. Blocks minting & withdrawals until resolved (1 proposal per node per 24h, reason required).", tipPauseResume: "Resume bridge operations (22% active nodes quorum): used after resolving the issue, auditing Bastyon Z-vault reserves, and confirming protocol safety (reason required)."
       }
     };
 
@@ -620,6 +620,12 @@
       st("t_btnDaoSubmit", d.btnDaoSubmit); sh("t_daoListHead", d.daoListHead);
       st("t_alarmTitle", d.alarmTitle); st("t_btnDismissAlarm", d.btnDismissAlarm);
       st("t_btnTestAlarm", d.btnTestAlarm); st("t_btnStopAlarm", d.btnStopAlarm);
+      const stip = (id, v) => { const e = document.getElementById(id); if (e && v) e.setAttribute("data-tip", v); };
+      stip("btnAlarmToggle", d.tipAlarmToggle);
+      stip("t_btnTestAlarm", d.tipTestAlarm);
+      stip("t_btnStopAlarm", d.tipStopAlarm);
+      stip("t_btnPauseStop", d.tipPauseStop);
+      stip("t_btnPauseResume", d.tipPauseResume);
       syncAlarmBtnFromCfg();
       const a = document.getElementById("daoNewAddr"); if (a) a.placeholder = d.daoAddrPh;
       const ds = document.getElementById("daoNewDesc"); if (ds) ds.placeholder = d.daoDescPh;
