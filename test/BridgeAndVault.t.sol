@@ -182,4 +182,109 @@ contract BridgeAndVaultTest is Test {
         vm.expectRevert("Bridge: Not ready or vetoed");
         bridge.executeDaoProposal(pArch);
     }
+
+    function test_DaoSplitRatioBoundsAndGeneralProposal() public {
+        address node1 = vm.addr(1001);
+
+        // Защита границ: комиссия > 500 bps (5%) и доля нод > 10000 bps (100%) отклоняются
+        vm.startPrank(node1);
+        vm.expectRevert("Bridge: Fee out of bounds (0.00%-5.00%)");
+        bridge.submitDaoProposal(1, 501, address(0), "Invalid fee > 5%");
+
+        vm.expectRevert("Bridge: Share out of bounds (0-10000 bps)");
+        bridge.submitDaoProposal(2, 10001, address(0), "Invalid split > 100%");
+
+        // Предложение Тип 2: изменить пропорцию 80/20 на 75% пулу / 25% нодам (2500 bps)
+        uint256 pSplit = bridge.submitDaoProposal(2, 2500, address(0), "Set pool/nodes split to 75/25");
+        // Общий вопрос Тип 0
+        uint256 pGen = bridge.submitDaoProposal(0, 0, address(0), "Ratify Bastyon community charter");
+        vm.stopPrank();
+
+        for (uint256 i = 2; i <= 14; i++) {
+            vm.startPrank(vm.addr(1000 + i));
+            bridge.voteDaoProposal(pSplit);
+            bridge.voteDaoProposal(pGen);
+            vm.stopPrank();
+        }
+
+        vm.warp(block.timestamp + 7 days + 1);
+        bridge.executeDaoProposal(pSplit);
+        bridge.executeDaoProposal(pGen);
+
+        assertEq(bridge.currentNodeRewardShareBps(), 2500);
+
+        // Повторное исполнение невозможно
+        vm.expectRevert("Bridge: Not ready or vetoed");
+        bridge.executeDaoProposal(pSplit);
+    }
+
+    function test_EmergencyPauseGradualCooldownAndReset() public {
+        address spammer = vm.addr(1001);
+        assertEq(bridge.getPauseCooldown(spammer), 24 hours);
+
+        // Ожидаемая плавная лестница после каждой холостой тревоги (не набравшей 22% кворума):
+        // 1-я: 3 дня, 2-я: 7 дней, 3-я: 14 дней, 4-я: 21 день, далее строго по +30 дней до 365 дней
+        uint256[16] memory expected = [
+            uint256(3 days),
+            7 days,
+            14 days,
+            21 days,
+            30 days,
+            60 days,
+            90 days,
+            120 days,
+            150 days,
+            180 days,
+            210 days,
+            240 days,
+            270 days,
+            300 days,
+            330 days,
+            365 days
+        ];
+
+        // Первая холостая тревога (базовый кулдаун 24ч)
+        vm.prank(spammer);
+        bridge.submitPauseProposal(true, "False alarm #0");
+        assertEq(bridge.getPauseCooldown(spammer), 3 days);
+
+        // Нельзя нажать повторно раньше истечения 3 суток
+        vm.warp(block.timestamp + 2 days);
+        vm.prank(spammer);
+        vm.expectRevert("Bridge: Pause proposal cooldown active");
+        bridge.submitPauseProposal(true, "Too early");
+
+        // Проходим всю лестницу шаг за шагом
+        for (uint256 step = 0; step < expected.length; step++) {
+            assertEq(bridge.getPauseCooldown(spammer), expected[step]);
+            vm.warp(block.timestamp + expected[step] + 1);
+            vm.prank(spammer);
+            bridge.submitPauseProposal(true, "Unconfirmed alarm step");
+        }
+        // Потолок закреплён на 365 днях (1 год)
+        assertEq(bridge.getPauseCooldown(spammer), 365 days);
+
+        // Теперь тревога обоснована и получает поддержку кворума 22% (22 из 25 нод) -> мост остановлен, счётчик сброшен
+        vm.warp(block.timestamp + 365 days + 1);
+        vm.prank(spammer);
+        uint256 realPauseId = bridge.submitPauseProposal(true, "Verified critical incident");
+
+        for (uint256 i = 2; i <= 22; i++) {
+            vm.prank(vm.addr(1000 + i));
+            bridge.approvePauseProposal(realPauseId);
+        }
+        assertTrue(bridge.mintFrozen());
+        assertEq(bridge.falseAlarmCount(spammer), 0);
+        assertEq(bridge.getPauseCooldown(spammer), 24 hours);
+
+        // Возобновление работы моста кворумом 22%
+        vm.warp(block.timestamp + 24 hours + 1);
+        vm.prank(vm.addr(1002));
+        uint256 resumeId = bridge.submitPauseProposal(false, "Incident resolved and audited");
+        for (uint256 i = 3; i <= 23; i++) {
+            vm.prank(vm.addr(1000 + i));
+            bridge.approvePauseProposal(resumeId);
+        }
+        assertFalse(bridge.mintFrozen());
+    }
 }
