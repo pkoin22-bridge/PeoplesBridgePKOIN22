@@ -1,3 +1,4 @@
+from alarm import is_alarm_sound_enabled, play_system_alarm
 import urllib.request, http.server, json, os, subprocess, time, base64, signal
 from pathlib import Path
 from auto_discover import find_bastyon_cookie
