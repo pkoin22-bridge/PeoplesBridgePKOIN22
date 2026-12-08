@@ -454,6 +454,14 @@
                   </button>
                 </div>
               </div>
+
+              <div id="daoPauseConfirmBox" style="display:none; margin-top:8px; padding:8px 10px; border-radius:6px; background:rgba(15,23,42,0.92); border:1px solid #f87171;">
+                <div id="daoPauseConfirmText" style="font-size:11.5px; color:#fecaca; margin-bottom:7px; line-height:1.4;"></div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                  <button type="button" id="btnPauseCancel" class="btn-sec" style="padding:4px 10px; font-size:11px;" onclick="cancelPauseConfirm()">Отмена</button>
+                  <button type="button" id="btnPauseExecConfirm" class="btn-stop" style="padding:4px 12px; font-size:11px; font-weight:700;" onclick="confirmPauseSend()">🚨 Подтвердить отправку</button>
+                </div>
+              </div>
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
@@ -1159,19 +1167,67 @@
       el.style.color = bytes > 256 ? "#f87171" : "#fca5a5";
     }
 
+    let _pendingPauseAction = null;
+
+    function cancelPauseConfirm() {
+      _pendingPauseAction = null;
+      const box = document.getElementById("daoPauseConfirmBox");
+      if (box) box.style.display = "none";
+    }
+
     function submitPauseWithReason(targetState) {
-      const reason = (document.getElementById("daoPauseReason").value || "").trim();
+      const box = document.getElementById("daoPauseConfirmBox");
+      const txtEl = document.getElementById("daoPauseConfirmText");
+      const cancelBtn = document.getElementById("btnPauseCancel");
+      const okBtn = document.getElementById("btnPauseExecConfirm");
+      const reasonEl = document.getElementById("daoPauseReason");
+      const reason = (reasonEl?.value || "").trim();
       const bytes = new TextEncoder().encode(reason).length;
+
       if (!reason) {
-        alert("Укажите обязательную причину остановки или запуска моста!");
+        if (reasonEl) reasonEl.focus();
+        if (box && txtEl) {
+          txtEl.innerHTML = lang === "en"
+            ? "<b>Reason required:</b> please enter the reason for halting or resuming the bridge above (1–256 bytes)."
+            : "<b>Требуется причина:</b> укажите обязательную причину остановки или запуска моста в поле выше (1–256 байт).";
+          if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Close" : "Понятно";
+          if (okBtn) okBtn.style.display = "none";
+          box.style.display = "block";
+        }
         return;
       }
       if (bytes > 256) {
-        alert(`Причина слишком длинная (${bytes} байт, максимум 256 байт).`);
+        if (box && txtEl) {
+          txtEl.innerHTML = lang === "en"
+            ? `<b>Reason too long:</b> ${bytes} bytes (max 256 bytes).`
+            : `<b>Причина слишком длинная:</b> ${bytes} байт (максимум 256 байт).`;
+          if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Close" : "Понятно";
+          if (okBtn) okBtn.style.display = "none";
+          box.style.display = "block";
+        }
         return;
       }
-      const label = targetState ? "ЭКСТРЕННУЮ ОСТАНОВКУ" : "ВОЗОБНОВЛЕНИЕ работы";
-      daoTx({action: "pause_submit", targetState, reason}, `Инициировать ${label} моста (кворум 22%)?\nПричина: ${reason}`);
+
+      _pendingPauseAction = { targetState, reason };
+      if (box && txtEl) {
+        txtEl.innerHTML = lang === "en"
+          ? `<b>Confirm ${targetState ? "EMERGENCY BRIDGE HALT" : "BRIDGE RESUME"} (22% quorum)?</b><br><span style="color:#fde68a;">Reason:</span> ${reason.replace(/</g, "&lt;")}<br><span style="color:#94a3b8; font-size:10.5px;">Note: unconfirmed false alarms increase your node's cooldown (24h → 3d → 1–3w → 1–12m).</span>`
+          : `<b>Подтвердить ${targetState ? "ЭКСТРЕННУЮ ОСТАНОВКУ МОСТА" : "ВОЗОБНОВЛЕНИЕ РАБОТЫ МОСТА"} (кворум 22%)?</b><br><span style="color:#fde68a;">Причина:</span> ${reason.replace(/</g, "&lt;")}<br><span style="color:#94a3b8; font-size:10.5px;">Напоминание: за неподтверждённую тревогу кулдаун вашей ноды вырастет (24 ч → 3 д → 1–3 нед → 1–12 мес).</span>`;
+        if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Cancel" : "Отмена";
+        if (okBtn) {
+          okBtn.style.display = "inline-block";
+          okBtn.className = targetState ? "btn-stop" : "btn-start";
+          okBtn.textContent = lang === "en" ? "🚨 Confirm & Send" : "🚨 Подтвердить отправку";
+        }
+        box.style.display = "block";
+      }
+    }
+
+    function confirmPauseSend() {
+      if (!_pendingPauseAction) return;
+      const payload = { action: "pause_submit", targetState: _pendingPauseAction.targetState, reason: _pendingPauseAction.reason };
+      cancelPauseConfirm();
+      daoTx(payload, "");
     }
 
     function submitNewDao() {
