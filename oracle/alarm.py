@@ -14,6 +14,7 @@ ORACLE_DIR = os.path.dirname(os.path.abspath(__file__))
 ALARM_FLAG_PATH = os.path.join(ORACLE_DIR, "alarm.active")
 _alarm_thread = None
 _alarm_lock = threading.Lock()
+_current_proc = None
 
 def is_alarm_sound_enabled() -> bool:
     env_val = os.environ.get("ALARM_SOUND_ENABLED", "").strip().lower()
@@ -47,16 +48,32 @@ def get_active_alarm() -> dict:
     return {"active": False}
 
 def stop_persistent_alarm():
+    global _current_proc
     try:
         if os.path.exists(ALARM_FLAG_PATH):
             os.remove(ALARM_FLAG_PATH)
     except Exception:
         pass
+    with _alarm_lock:
+        if _current_proc is not None:
+            try:
+                _current_proc.terminate()
+                _current_proc.kill()
+            except Exception:
+                pass
+            _current_proc = None
+    for cmd in ("paplay", "pw-play", "aplay", "afplay"):
+        try:
+            subprocess.run(["pkill", "-f", f"{cmd}.*pkoin22_alarm"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
 
 def _build_ship_horn_wav(is_emergency: bool = True) -> str:
     sample_rate = 22050
+    # Настоящий низкий корабельный ревун (тифон): основной бас ~138 Гц + обертоны 276/414/552 Гц
+    # 3 отрывистых мощных гудка через чёткую паузу
     tones = (
-        [(435.0, 0.25), (0.0, 0.16), (435.0, 0.25), (0.0, 0.16), (435.0, 0.25), (0.0, 0.16), (435.0, 0.32)]
+        [(138.0, 0.42), (0.0, 0.24), (138.0, 0.42), (0.0, 0.24), (138.0, 0.58)]
         if is_emergency
         else [(523.25, 0.16), (659.25, 0.16), (783.99, 0.24)]
     )
@@ -67,18 +84,29 @@ def _build_ship_horn_wav(is_emergency: bool = True) -> str:
             if freq <= 0.0:
                 val = 0
             else:
-                env = min(1.0, i / 260.0, (n_samples - i) / 260.0)
                 t = i / sample_rate
-                wave_mix = (
-                    0.72 * math.sin(2.0 * math.pi * freq * t)
-                    + 0.20 * math.sin(2.0 * math.pi * (freq * 2.0) * t)
-                    + 0.08 * math.sin(2.0 * math.pi * (freq * 3.0) * t)
-                )
-                val = int(24000 * env * wave_mix)
+                # Плавный подхват давления воздуха на атаке и спаде
+                attack = min(1.0, i / (sample_rate * 0.045))
+                release = min(1.0, (n_samples - i) / (sample_rate * 0.06))
+                env = attack * release
+                if is_emergency:
+                    # Лёгкий подъём высоты тона при наборе давления и богатый тембр медной мембраны
+                    f_inst = freq * (1.0 - 0.03 * math.exp(-t * 18.0))
+                    w = (
+                        0.50 * math.sin(2.0 * math.pi * f_inst * t)
+                        + 0.28 * math.sin(2.0 * math.pi * (f_inst * 2.0) * t)
+                        + 0.14 * math.sin(2.0 * math.pi * (f_inst * 3.0) * t)
+                        + 0.08 * math.sin(2.0 * math.pi * (f_inst * 4.0) * t)
+                    )
+                    # Мягкое насыщение (компрессия) для густого судового звука
+                    w = math.tanh(w * 1.6)
+                    val = int(28000 * env * w)
+                else:
+                    val = int(20000 * env * math.sin(2.0 * math.pi * freq * t))
             frames.extend(struct.pack("<h", val))
 
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
-        wav_path = tf.name
+    fd, wav_path = tempfile.mkstemp(prefix="pkoin22_alarm_", suffix=".wav")
+    os.close(fd)
     with wave.open(wav_path, "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
@@ -87,16 +115,19 @@ def _build_ship_horn_wav(is_emergency: bool = True) -> str:
     return wav_path
 
 def play_system_alarm(is_emergency: bool = True, force: bool = False):
+    global _current_proc
     if not force and not is_alarm_sound_enabled():
         return
     try:
         sys_name = platform.system().lower()
         if sys_name == "windows":
             import winsound
-            seq = [(435, 250), (435, 250), (435, 250), (435, 320)] if is_emergency else [(523, 160), (659, 160), (784, 240)]
+            seq = [(140, 420), (140, 420), (140, 580)] if is_emergency else [(523, 160), (659, 160), (784, 240)]
             for freq, dur in seq:
+                if is_emergency and not os.path.exists(ALARM_FLAG_PATH):
+                    return
                 winsound.Beep(freq, dur)
-                time.sleep(0.14)
+                time.sleep(0.22)
             return
 
         wav_path = _build_ship_horn_wav(is_emergency=is_emergency)
@@ -106,7 +137,22 @@ def play_system_alarm(is_emergency: bool = True, force: bool = False):
 
         for player in ("paplay", "pw-play", "aplay", "afplay"):
             if shutil.which(player):
-                subprocess.Popen([player, wav_path], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                proc = subprocess.Popen([player, wav_path], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                with _alarm_lock:
+                    _current_proc = proc
+                while proc.poll() is None:
+                    if is_emergency and not os.path.exists(ALARM_FLAG_PATH):
+                        try:
+                            proc.terminate()
+                            proc.kill()
+                        except Exception:
+                            pass
+                        break
+                    time.sleep(0.05)
+                try:
+                    os.remove(wav_path)
+                except Exception:
+                    pass
                 return
         print("\a", end="", flush=True)
     except Exception:
@@ -117,7 +163,7 @@ def _persistent_alarm_loop():
         info = get_active_alarm()
         force = bool(info.get("force", False))
         play_system_alarm(is_emergency=True, force=force)
-        for _ in range(32):
+        for _ in range(28):
             if not os.path.exists(ALARM_FLAG_PATH):
                 return
             time.sleep(0.1)
