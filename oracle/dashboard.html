@@ -474,7 +474,7 @@
     let lang = localStorage.getItem("pkoin22_val_lang") || "ru";
     let bridgeAddr = "0x456B0A1596874aE12e9a7DB93CF44BFE7403bf2b";
     let opRpc = "https://" + "optimism-sepolia-rpc" + "." + "publicnode" + "." + "com";
-    let lastRunning = false, valOpen = false;
+    let lastRunning = false, valOpen = false, daoExpanded = false, lastPauseId = null;
 
     const I18N = {
       ru: {
@@ -966,8 +966,6 @@
     pollStatus().then(() => loadTranches());
     setInterval(pollStatus, 1200);
   
-    let daoExpanded = false;
-    let lastPauseId = null;
 
     function toggleDaoPanel() {
       daoExpanded = !daoExpanded;
