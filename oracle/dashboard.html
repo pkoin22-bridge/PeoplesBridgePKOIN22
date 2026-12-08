@@ -351,9 +351,8 @@
             <textarea id="cfgText" rows="9"></textarea>
             <div class="row" style="margin-top:8px; margin-bottom:0; gap:6px; flex-wrap:wrap; align-items:center;">
               <button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button>
-              <button id="btnAlarmToggle" class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Включить или отключить системный звуковой сигнал тревоги при экстренной паузе моста (работает даже при закрытом браузере)." onclick="toggleAlarmSetting()">🔔 Звук тревоги: ВКЛ</button>
-              <button id="t_btnTestAlarm" class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Включить тестовый корабельный сигнал тревоги." onclick="testSystemAlarm(this)">🔊 Тест сигнала</button>
-              <button id="t_btnStopAlarm" class="btn-stop" style="padding:6px 10px; font-size:12px;" data-tip="Немедленно выключить активный сигнал тревоги." onclick="dismissActiveAlarm()">🔕 Выключить тревогу</button>
+              <button id="btnAlarmToggle" class="btn-sec" style="box-sizing:border-box; width:32px; height:32px; min-width:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Звук тревоги: ВКЛ (нажмите, чтобы отключить)." onclick="toggleAlarmSetting()" aria-label="Звук тревоги"></button>
+              <button id="t_btnTestAlarm" class="btn-sec" style="box-sizing:border-box; width:32px; height:32px; min-width:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Включить тестовый корабельный сигнал тревоги." onclick="toggleTestAlarm(this)" aria-label="Тест или отключение сигнала тревоги"></button>
             </div>
           </div>
         </div>
@@ -651,14 +650,11 @@
       st("t_daoOpt1", d.daoOpt1); st("t_daoOpt2", d.daoOpt2); st("t_daoOpt3", d.daoOpt3);
       st("t_btnDaoSubmit", d.btnDaoSubmit); sh("t_daoListHead", d.daoListHead);
       st("t_alarmTitle", d.alarmTitle); st("t_btnDismissAlarm", d.btnDismissAlarm);
-      st("t_btnTestAlarm", d.btnTestAlarm); st("t_btnStopAlarm", d.btnStopAlarm);
       const stip = (id, v) => { const e = document.getElementById(id); if (e && v) e.setAttribute("data-tip", v); };
-      stip("btnAlarmToggle", d.tipAlarmToggle);
-      stip("t_btnTestAlarm", d.tipTestAlarm);
-      stip("t_btnStopAlarm", d.tipStopAlarm);
       stip("t_btnPauseStop", d.tipPauseStop);
       stip("t_btnPauseResume", d.tipPauseResume);
       syncAlarmBtnFromCfg();
+      syncSpeakerBtn();
       const a = document.getElementById("daoNewAddr"); if (a) a.placeholder = d.daoAddrPh;
       const ds = document.getElementById("daoNewDesc"); if (ds) ds.placeholder = d.daoDescPh;
       const pr = document.getElementById("daoPauseReason"); if (pr) pr.placeholder = d.daoPausePh;
@@ -1249,15 +1245,43 @@
     }
 
   
+    let _alarmCurrentlyActive = false;
+
     function syncAlarmBtnFromCfg() {
       const txt = document.getElementById("cfgText")?.value || "";
       const btn = document.getElementById("btnAlarmToggle");
       if (!btn) return;
       const m = txt.match(/^ALARM_SOUND_ENABLED=(.*)$/m);
       const off = m && ["0", "false", "no", "off"].includes(m[1].trim().toLowerCase());
-      const dA = DAO_I18N[lang] || DAO_I18N.ru; btn.textContent = off ? dA.alarmOff : dA.alarmOn;
       btn.style.borderColor = off ? "#475569" : "#f59e0b";
       btn.style.color = off ? "#94a3b8" : "#fde68a";
+      btn.setAttribute("data-tip", off
+        ? (lang === "en" ? "Alarm Sound: OFF (click to enable)" : "Звук тревоги: ВЫКЛ (нажмите, чтобы включить)")
+        : (lang === "en" ? "Alarm Sound: ON (click to disable)" : "Звук тревоги: ВКЛ (нажмите, чтобы отключить)")
+      );
+      btn.innerHTML = off
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+    }
+
+    function syncSpeakerBtn() {
+      const btn = document.getElementById("t_btnTestAlarm");
+      if (!btn) return;
+      btn.className = _alarmCurrentlyActive ? "btn-stop" : "btn-sec";
+      btn.style.width = "32px";
+      btn.style.height = "32px";
+      btn.style.minWidth = "32px";
+      btn.style.padding = "0";
+      btn.style.display = "inline-flex";
+      btn.style.alignItems = "center";
+      btn.style.justifyContent = "center";
+      btn.setAttribute("data-tip", _alarmCurrentlyActive
+        ? (lang === "en" ? "Stop active alarm signal" : "Остановить сигнал тревоги")
+        : (lang === "en" ? "Trigger test General Quarters alarm signal" : "Включить тестовый корабельный сигнал тревоги")
+      );
+      btn.innerHTML = _alarmCurrentlyActive
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     }
 
     async function toggleAlarmSetting() {
@@ -1277,16 +1301,21 @@
       await saveCfg();
     }
 
-    async function testSystemAlarm(btn) {
+    async function toggleTestAlarm(btn) {
+      if (_alarmCurrentlyActive) {
+        await dismissActiveAlarm();
+        return;
+      }
       if (btn) btn.disabled = true;
       try {
         await fetch("/api/test_alarm", {method: "POST"});
+        _alarmCurrentlyActive = true;
+        syncSpeakerBtn();
         setTimeout(pollAlarmBanner, 200);
       } catch (e) {}
-      setTimeout(() => { if (btn) btn.disabled = false; }, 1200);
+      setTimeout(() => { if (btn) btn.disabled = false; }, 500);
     }
 
-  
     async function pollAlarmBanner() {
       try {
         const r = await fetch("/api/alarm_status");
@@ -1294,10 +1323,15 @@
         const b = document.getElementById("alarmBanner");
         const t = document.getElementById("alarmBannerText");
         if (!b || !t) return;
-        if (d && d.active) {
+        const active = !!(d && d.active);
+        if (_alarmCurrentlyActive !== active) {
+          _alarmCurrentlyActive = active;
+          syncSpeakerBtn();
+        }
+        if (active) {
           b.style.display = "flex";
-          const prefix = d.isTest ? "[ТЕСТ] " : (d.propId ? `Голосование #${d.propId}: ` : "");
-          t.textContent = prefix + (d.reason || "Экстренная остановка моста");
+          const prefix = d.isTest ? (lang === "en" ? "[TEST] " : "[ТЕСТ] ") : (d.propId ? (lang === "en" ? `Proposal #${d.propId}: ` : `Голосование #${d.propId}: `) : "");
+          t.textContent = prefix + (d.reason || (lang === "en" ? "Emergency bridge halt" : "Экстренная остановка моста"));
         } else {
           b.style.display = "none";
         }
@@ -1307,6 +1341,8 @@
     async function dismissActiveAlarm() {
       try {
         await fetch("/api/stop_alarm", {method: "POST"});
+        _alarmCurrentlyActive = false;
+        syncSpeakerBtn();
         const b = document.getElementById("alarmBanner");
         if (b) b.style.display = "none";
       } catch (e) {}
