@@ -546,10 +546,37 @@
       b.innerHTML = '<svg width="22" height="24" viewBox="0 0 24 26" style="flex-shrink:0; margin:-2px 0; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.8));"><defs><linearGradient id="bastClassic" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#082f49"/></linearGradient><linearGradient id="opClassic" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#FF0420"/><stop offset="100%" stop-color="#500724"/></linearGradient><linearGradient id="shieldRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.65"/></linearGradient><linearGradient id="shieldGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M12 1.5C9.2 3.6 6.2 4.6 3.2 4.8V11.6C3.2 17.6 8.2 22.1 12 25.0V1.5Z" fill="url(#bastClassic)"/><path d="M12 1.5C14.8 3.6 17.8 4.6 20.8 4.8V11.6C20.8 17.6 15.8 22.1 12 25.0V1.5Z" fill="url(#opClassic)"/><path d="M12 2.3C9.5 4.1 6.8 5.0 4.0 5.2V10.8C8.1 12.2 15.9 12.2 20.0 10.8V5.2C17.2 5.0 14.5 4.1 12 2.3Z" fill="url(#shieldGloss)"/><line x1="12" y1="1.8" x2="12" y2="24.5" stroke="rgba(255,255,255,0.4)" stroke-width="0.9"/><path d="M12 1.5C9.2 3.6 6.2 4.6 3.2 4.8V11.6C3.2 17.6 8.2 22.1 12 25.0C15.8 22.1 20.8 17.6 20.8 11.6V4.8C17.8 4.6 14.8 3.6 12 1.5Z" fill="none" stroke="url(#shieldRim)" stroke-width="1.5" stroke-linejoin="round"/></svg><span>' + lbl + '</span>';
     }
 
+
+    function syncDaoBtn() {
+      const b = document.getElementById("btnDaoToggle");
+      if (!b) return;
+      const d = (typeof DAO_I18N !== "undefined" && DAO_I18N[lang]) ? DAO_I18N[lang] : {
+        daoBtnClosed: "DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾",
+        daoBtnOpen: "DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴"
+      };
+      const lbl = daoExpanded ? d.daoBtnOpen : d.daoBtnClosed;
+      const svg = '<svg width="24" height="24" viewBox="0 0 26 26" style="flex-shrink:0; margin:-2px 0; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.85));">'
+        + '<defs>'
+        + '<linearGradient id="daoScaleMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>'
+        + '<linearGradient id="daoPanBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="48%" stop-color="#0284c7"/><stop offset="100%" stop-color="#082f49"/></linearGradient>'
+        + '<linearGradient id="daoPanRed" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="48%" stop-color="#FF0420"/><stop offset="100%" stop-color="#500724"/></linearGradient>'
+        + '</defs>'
+        + '<rect x="8.2" y="21.5" width="9.6" height="2.3" rx="1.1" fill="url(#daoScaleMetal)" stroke="#475569" stroke-width="0.6"/>'
+        + '<rect x="12.0" y="5.0" width="2.0" height="16.8" rx="1.0" fill="url(#daoScaleMetal)"/>'
+        + '<circle cx="13.0" cy="4.2" r="1.7" fill="url(#daoScaleMetal)" stroke="#475569" stroke-width="0.6"/>'
+        + '<path d="M4.2 7.2H21.8" stroke="url(#daoScaleMetal)" stroke-width="1.9" stroke-linecap="round"/>'
+        + '<path d="M5.4 7.4L2.6 13.8M5.4 7.4L8.2 13.8" stroke="#cbd5e1" stroke-width="1.0" stroke-linecap="round"/>'
+        + '<path d="M2.1 13.8H8.7C8.7 16.4 7.2 18.0 5.4 18.0C3.6 18.0 2.1 16.4 2.1 13.8Z" fill="url(#daoPanBlue)" stroke="#bae6fd" stroke-width="0.85" stroke-linejoin="round"/>'
+        + '<path d="M20.6 7.4L17.8 13.8M20.6 7.4L23.4 13.8" stroke="#cbd5e1" stroke-width="1.0" stroke-linecap="round"/>'
+        + '<path d="M17.3 13.8H23.9C23.9 16.4 22.4 18.0 20.6 18.0C18.8 18.0 17.3 16.4 17.3 13.8Z" fill="url(#daoPanRed)" stroke="#fecdd3" stroke-width="0.85" stroke-linejoin="round"/>'
+        + '</svg>';
+      b.innerHTML = svg + "<span>" + lbl + "</span>";
+    }
+
     const DAO_I18N = {
       ru: {
-        daoBtnClosed: "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾",
-        daoBtnOpen: "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴",
+        daoBtnClosed: "DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾",
+        daoBtnOpen: "DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴",
         daoSecTitle: "Конституционное DAO-управление (Кворум 55% / Вето 22%)",
         btnDaoRefresh: "↻ Обновить", daoFeeLbl: "Комиссия (OP)", daoSplitLbl: "Пропорция",
         daoReqLbl: "Кворум / Вето", daoPauseLbl: "Статус моста", daoNewHead: "Новая инициатива DAO:",
@@ -577,8 +604,8 @@
         alarmOn: "🔔 Звук тревоги: ВКЛ", alarmOff: "🔕 Звук тревоги: ВЫКЛ", tipAlarmToggle: "Включить или отключить системный звуковой сигнал тревоги при экстренной паузе моста (работает даже при закрытом браузере).", tipTestAlarm: "Включить тестовый корабельный сигнал тревоги.", tipStopAlarm: "Немедленно выключить активный сигнал тревоги.", tipPauseStop: "Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (1 инициатива от ноды раз в 24 ч, обязательна причина).", tipPauseResume: "Возобновление работы моста (кворум 22% активных нод): применяется после устранения уязвимости, сверки резервов в Z-шлюзах Bastyon и подтверждения безопасности работы протокола (обязательна причина запуска)."
       },
       en: {
-        daoBtnClosed: "⚖ DAO GOVERNANCE & BRIDGE CONTROL ▾",
-        daoBtnOpen: "⚖ DAO GOVERNANCE & BRIDGE CONTROL ▴",
+        daoBtnClosed: "DAO GOVERNANCE & BRIDGE CONTROL ▾",
+        daoBtnOpen: "DAO GOVERNANCE & BRIDGE CONTROL ▴",
         daoSecTitle: "Constitutional DAO Governance (Quorum 55% / Veto 22%)",
         btnDaoRefresh: "↻ Refresh", daoFeeLbl: "Fee (OP)", daoSplitLbl: "Split Ratio",
         daoReqLbl: "Quorum / Veto", daoPauseLbl: "Bridge Status", daoNewHead: "New DAO Proposal:",
@@ -611,7 +638,7 @@
       const d = DAO_I18N[lang] || DAO_I18N.ru;
       const st = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
       const sh = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
-      st("btnDaoToggle", daoExpanded ? d.daoBtnOpen : d.daoBtnClosed);
+      syncDaoBtn();
       st("t_daoSecTitle", d.daoSecTitle); st("t_btnDaoRefresh", d.btnDaoRefresh);
       st("t_daoFeeLbl", d.daoFeeLbl); st("t_daoSplitLbl", d.daoSplitLbl);
       st("t_daoReqLbl", d.daoReqLbl); st("t_daoPauseLbl", d.daoPauseLbl);
@@ -720,7 +747,7 @@
           const dWrap = document.getElementById("daoWrap");
           const dBtn = document.getElementById("btnDaoToggle");
           if (dWrap) dWrap.classList.remove("open");
-          if (dBtn) dBtn.textContent = (DAO_I18N[lang] || DAO_I18N.ru).daoBtnClosed;
+          syncDaoBtn();
         }
         if (panel) panel.classList.remove("block-bounce");
         // Фаза 1: ждём полного сворачивания панели (620 мс), кнопка остаётся наверху
@@ -980,7 +1007,7 @@
       const top = document.getElementById("topOracleBlock");
       const btn = document.getElementById("btnDaoToggle");
       wrap.classList.toggle("open", daoExpanded);
-      const dL = DAO_I18N[lang] || DAO_I18N.ru; btn.textContent = daoExpanded ? dL.daoBtnOpen : dL.daoBtnClosed;
+      syncDaoBtn();
       if (daoExpanded) {
         if (top) top.classList.remove("block-bounce");
         if (panel) panel.classList.remove("block-bounce");
