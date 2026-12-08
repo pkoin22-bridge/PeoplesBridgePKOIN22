@@ -1211,8 +1211,8 @@
       _pendingPauseAction = { targetState, reason };
       if (box && txtEl) {
         txtEl.innerHTML = lang === "en"
-          ? `<b>Confirm ${targetState ? "EMERGENCY BRIDGE HALT" : "BRIDGE RESUME"} (22% quorum)?</b><br><span style="color:#fde68a;">Reason:</span> ${reason.replace(/</g, "&lt;")}<br><span style="color:#94a3b8; font-size:10.5px;">Note: unconfirmed false alarms increase your node's cooldown (24h → 3d → 1–3w → 1–12m).</span>`
-          : `<b>Подтвердить ${targetState ? "ЭКСТРЕННУЮ ОСТАНОВКУ МОСТА" : "ВОЗОБНОВЛЕНИЕ РАБОТЫ МОСТА"} (кворум 22%)?</b><br><span style="color:#fde68a;">Причина:</span> ${reason.replace(/</g, "&lt;")}<br><span style="color:#94a3b8; font-size:10.5px;">Напоминание: за неподтверждённую тревогу кулдаун вашей ноды вырастет (24 ч → 3 д → 1–3 нед → 1–12 мес).</span>`;
+          ? `<b>Confirm ${targetState ? "EMERGENCY BRIDGE HALT" : "BRIDGE RESUME"} (22% quorum)?</b><br><span style="color:#fde68a;">Reason:</span> ${reason.replace(/</g, "&lt;")}<br><span style="color:#f87171; font-weight:700; font-size:11px;">Note: unconfirmed false alarms increase your node's cooldown (24h → 3d → 1–3w → 1–12m).</span>`
+          : `<b>Подтвердить ${targetState ? "ЭКСТРЕННУЮ ОСТАНОВКУ МОСТА" : "ВОЗОБНОВЛЕНИЕ РАБОТЫ МОСТА"} (кворум 22%)?</b><br><span style="color:#fde68a;">Причина:</span> ${reason.replace(/</g, "&lt;")}<br><span style="color:#f87171; font-weight:700; font-size:11px;">Напоминание: за неподтверждённую тревогу кулдаун вашей ноды вырастет (24 ч → 3 д → 1–3 нед → 1–12 мес).</span>`;
         if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Cancel" : "Отмена";
         if (okBtn) {
           okBtn.style.display = "inline-block";
