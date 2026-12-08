@@ -396,72 +396,72 @@
           <button id="t_btnRefreshTr" class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadTranches(this)">↻ Обновить транши</button>
         </div>
         <div id="trancheBox" class="tranchebox">Инициализация журнала траншей...</div>
-      </div>
-    </div>
 
-    <div style="text-align:center; margin-top:10px;">
-      <button class="btn-val-3d" id="btnDaoToggle" onclick="toggleDaoPanel()">⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾</button>
-    </div>
-
-    <div id="daoWrap" class="val-hinge-wrap">
-      <div id="daoPanel" class="card val-hinge-panel" style="margin-bottom:0;">
-        <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>Конституционное DAO-управление (Кворум 55% / Вето 22%)</span>
-          <button class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadDaoState(this)">↻ Обновить</button>
-        </div>
-        <div class="grid3" style="grid-template-columns:repeat(4,1fr); margin-bottom:10px;">
-          <div class="stat"><div class="stat-lbl">Комиссия (OP)</div><div id="daoFeeVal" class="stat-val">—</div></div>
-          <div class="stat"><div class="stat-lbl">Пропорция</div><div id="daoSplitVal" class="stat-val">—</div></div>
-          <div class="stat"><div class="stat-lbl">Кворум / Вето</div><div id="daoReqVal" class="stat-val">—</div></div>
-          <div class="stat"><div class="stat-lbl">Статус моста</div><div id="daoPauseVal" class="stat-val">—</div></div>
+        <div style="text-align:center; margin-top:10px;">
+          <button class="btn-val-3d" id="btnDaoToggle" onclick="toggleDaoPanel()">⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾</button>
         </div>
 
-        <div style="background:rgba(15,23,42,0.55); border:1px solid #1e293b; border-radius:8px; padding:10px; margin-bottom:10px;">
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px; color:#e2e8f0;">Новая инициатива DAO:</div>
-          <div class="row" style="gap:6px; margin-bottom:6px;">
-            <select id="daoNewType" onchange="updateDaoInputHint()" style="flex:1; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:12px;">
-              <option value="0">0 — Общий вопрос DAO</option>
-              <option value="1">1 — Комиссия моста в Optimism (0–500 bps)</option>
-              <option value="2">2 — Пропорция пул/ноды (0–10000 bps нодам)</option>
-              <option value="3">3 — Обновление архитектуры моста</option>
-            </select>
-            <input id="daoNewVal" type="number" placeholder="Числовой параметр (0 если не нужен)" style="flex:1;" />
-          </div>
-          <div class="row" style="gap:6px; margin-bottom:6px;">
-            <input id="daoNewAddr" placeholder="Адрес нового модуля 0x... (только для архитектуры, иначе пусто)" style="flex:1;" />
-          </div>
-          <div style="margin-bottom:6px;">
-            <textarea id="daoNewDesc" rows="3" oninput="updateDaoDescBytes()" placeholder="Подробное описание инициативы и ссылка на обсуждение в Bastyon (до 256 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span id="daoDescCounter" style="font-size:11px; color:#94a3b8;">0 / 256 байт</span>
-            <button class="btn-start" onclick="submitNewDao()">Вынести на голосование</button>
-          </div>
-        </div>
-
-        <div style="background:rgba(127,29,29,0.2); border:1px solid rgba(220,38,38,0.4); border-radius:8px; padding:9px 10px; margin-bottom:10px;">
-          <div id="daoPauseInfo" style="font-size:11.5px; color:#fca5a5; margin-bottom:6px;">Открытых голосований за экстренную паузу нет (окно 24 ч, защита от спама активна).</div>
-          <div style="margin-bottom:6px;">
-            <textarea id="daoPauseReason" rows="3" oninput="updatePauseReasonBytes()" placeholder="Обязательная причина остановки / возобновления моста и ссылка на разбор (до 256 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span id="daoPauseCounter" style="font-size:11px; color:#fca5a5;">0 / 256 байт</span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
-              <button class="btn-stop" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (1 инициатива от ноды раз в 24 ч, обязательна причина)." onclick="submitPauseWithReason(true)" aria-label="Экстренная остановка моста">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              </button>
-              <button class="btn-start" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Возобновление работы моста (кворум 22% активных нод): применяется после устранения уязвимости, сверки резервов в Z-шлюзах Bastyon и подтверждения безопасности работы протокола (обязательна причина запуска)." onclick="submitPauseWithReason(false)" aria-label="Возобновление работы моста">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              </button>
+        <div id="daoWrap" class="val-hinge-wrap">
+          <div id="daoPanel" class="card val-hinge-panel" style="margin-bottom:0;">
+            <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Конституционное DAO-управление (Кворум 55% / Вето 22%)</span>
+              <button class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadDaoState(this)">↻ Обновить</button>
             </div>
+            <div class="grid3" style="grid-template-columns:repeat(4,1fr); margin-bottom:10px;">
+              <div class="stat"><div class="stat-lbl">Комиссия (OP)</div><div id="daoFeeVal" class="stat-val">—</div></div>
+              <div class="stat"><div class="stat-lbl">Пропорция</div><div id="daoSplitVal" class="stat-val">—</div></div>
+              <div class="stat"><div class="stat-lbl">Кворум / Вето</div><div id="daoReqVal" class="stat-val">—</div></div>
+              <div class="stat"><div class="stat-lbl">Статус моста</div><div id="daoPauseVal" class="stat-val">—</div></div>
+            </div>
+
+            <div style="background:rgba(15,23,42,0.55); border:1px solid #1e293b; border-radius:8px; padding:10px; margin-bottom:10px;">
+              <div style="font-size:12px; font-weight:700; margin-bottom:6px; color:#e2e8f0;">Новая инициатива DAO:</div>
+              <div class="row" style="gap:6px; margin-bottom:6px;">
+                <select id="daoNewType" onchange="updateDaoInputHint()" style="flex:1; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:12px;">
+                  <option value="0">0 — Общий вопрос DAO</option>
+                  <option value="1">1 — Комиссия моста в Optimism (0–500 bps)</option>
+                  <option value="2">2 — Пропорция пул/ноды (0–10000 bps нодам)</option>
+                  <option value="3">3 — Обновление архитектуры моста</option>
+                </select>
+                <input id="daoNewVal" type="number" placeholder="Числовой параметр (0 если не нужен)" style="flex:1;" />
+              </div>
+              <div class="row" style="gap:6px; margin-bottom:6px;">
+                <input id="daoNewAddr" placeholder="Адрес нового модуля 0x... (только для архитектуры, иначе пусто)" style="flex:1;" />
+              </div>
+              <div style="margin-bottom:6px;">
+                <textarea id="daoNewDesc" rows="3" oninput="updateDaoDescBytes()" placeholder="Подробное описание инициативы и ссылка на обсуждение в Bastyon (до 256 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span id="daoDescCounter" style="font-size:11px; color:#94a3b8;">0 / 256 байт</span>
+                <button class="btn-start" onclick="submitNewDao()">Вынести на голосование</button>
+              </div>
+            </div>
+
+            <div style="background:rgba(127,29,29,0.2); border:1px solid rgba(220,38,38,0.4); border-radius:8px; padding:9px 10px; margin-bottom:10px;">
+              <div id="daoPauseInfo" style="font-size:11.5px; color:#fca5a5; margin-bottom:6px;">Открытых голосований за экстренную паузу нет (окно 24 ч, защита от спама активна).</div>
+              <div style="margin-bottom:6px;">
+                <textarea id="daoPauseReason" rows="3" oninput="updatePauseReasonBytes()" placeholder="Обязательная причина остановки / возобновления моста и ссылка на разбор (до 256 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="daoPauseCounter" style="font-size:11px; color:#fca5a5;">0 / 256 байт</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
+                  <button class="btn-stop" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (1 инициатива от ноды раз в 24 ч, обязательна причина)." onclick="submitPauseWithReason(true)" aria-label="Экстренная остановка моста">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </button>
+                  <button class="btn-start" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Возобновление работы моста (кворум 22% активных нод): применяется после устранения уязвимости, сверки резервов в Z-шлюзах Bastyon и подтверждения безопасности работы протокола (обязательна причина запуска)." onclick="submitPauseWithReason(false)" aria-label="Возобновление работы моста">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+              <span style="font-size:12px; color:var(--muted);">Голосования DAO (кнопки <b>За</b> / <b>Отозвать</b> / <b>Вето</b> / <b>Исполнить</b> справа от каждого вопроса):</span>
+            </div>
+            <div id="daoListBox" class="tranchebox" style="max-height:240px;">Нажмите «↻ Обновить» для загрузки предложений из блокчейна...</div>
           </div>
         </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
-          <span style="font-size:12px; color:var(--muted);">Голосования DAO (кнопки <b>За</b> / <b>Отозвать</b> / <b>Вето</b> / <b>Исполнить</b> справа от каждого вопроса):</span>
-        </div>
-        <div id="daoListBox" class="tranchebox" style="max-height:240px;">Нажмите «↻ Обновить» для загрузки предложений из блокчейна...</div>
       </div>
     </div>
 
