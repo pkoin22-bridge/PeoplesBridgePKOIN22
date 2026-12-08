@@ -65,9 +65,9 @@
     }
     .tranchebox { background:#0b1120; border:0.65px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:150px; max-height:230px; overflow-y:auto; line-height:1.55; }
     .logbox { background:#050811; border:0.65px solid var(--border); border-radius:8px; padding:10px 12px; font-family:monospace; font-size:11.5px; color:#4ade80; height:125px; overflow-y:auto; white-space:pre-wrap; line-height:1.4; }
-    .val-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-top:0; padding-bottom:0; transition:max-height 0.62s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.62s cubic-bezier(0.4, 0, 0.2, 1), padding-bottom 0.62s cubic-bezier(0.4, 0, 0.2, 1); }
-    .val-hinge-wrap.open { max-height:1600px; margin-top:12px; padding-bottom:4px; overflow:hidden; transition:max-height 0.62s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.62s cubic-bezier(0.4, 0, 0.2, 1), padding-bottom 0.62s cubic-bezier(0.4, 0, 0.2, 1); }
-    .val-hinge-panel { transform-origin:top center; opacity:1; transform:translateY(-100%) rotateX(-18deg); transition:transform 0.62s cubic-bezier(0.4, 0, 0.2, 1); }
+    .val-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-top:0; padding-bottom:0; transition:max-height 0.54s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.54s cubic-bezier(0.4, 0, 0.2, 1), padding-bottom 0.54s cubic-bezier(0.4, 0, 0.2, 1); }
+    .val-hinge-wrap.open { max-height:1150px; margin-top:12px; padding-bottom:4px; overflow:hidden; transition:max-height 0.54s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.54s cubic-bezier(0.4, 0, 0.2, 1), padding-bottom 0.54s cubic-bezier(0.4, 0, 0.2, 1); }
+    .val-hinge-panel { transform-origin:top center; opacity:1; transform:translateY(-100%) rotateX(-18deg); transition:transform 0.54s cubic-bezier(0.4, 0, 0.2, 1); }
     .val-hinge-wrap.open .val-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); }
     .block-bounce { animation:blockBounce 0.68s cubic-bezier(0.25,0.46,0.45,0.94); }
     @keyframes blockBounce {
@@ -747,19 +747,15 @@
           syncDaoBtn();
         }
         if (panel) panel.classList.remove("block-bounce");
-        // Фаза 1: ждём полного сворачивания панели (620 мс), кнопка остаётся наверху
-        setTimeout(() => {
-          // Фаза 2: плавно возвращаем шапку Оракула под верхнюю границу браузера, а кнопку вниз
-          smoothScrollDynamic(
-            () => 0,
-            620,
-            () => {
-              document.body.style.paddingBottom = "18px";
-              window.scrollTo(0, 0);
-              triggerBounce(top);
-            }
-          );
-        }, 620);
+        smoothScrollDynamic(
+          () => 0,
+          540,
+          () => {
+            document.body.style.paddingBottom = "18px";
+            window.scrollTo(0, 0);
+            triggerBounce(top);
+          }
+        );
       }
       syncValBtn();
     }
@@ -1021,18 +1017,16 @@
         if (panel) panel.classList.remove("block-bounce");
         const valBtn = document.getElementById("btnValToggle");
         const valPanel = document.getElementById("valPanel");
-        setTimeout(() => {
-          smoothScrollDynamic(
-            () => (valOpen && valBtn) ? Math.max(0, Math.round(valBtn.getBoundingClientRect().top + window.scrollY - 8)) : 0,
-            620,
-            () => {
-              if (!valOpen && !daoExpanded) {
-                document.body.style.paddingBottom = "18px";
-              }
-              triggerBounce(valOpen ? valPanel : top);
+        smoothScrollDynamic(
+          () => (valOpen && valBtn) ? Math.max(0, Math.round(valBtn.getBoundingClientRect().top + window.scrollY - 8)) : 0,
+          540,
+          () => {
+            if (!valOpen && !daoExpanded) {
+              document.body.style.paddingBottom = "18px";
             }
-          );
-        }, 620);
+            triggerBounce(valOpen ? valPanel : top);
+          }
+        );
       }
     }
 
