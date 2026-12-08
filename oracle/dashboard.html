@@ -342,7 +342,11 @@
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
             <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
             <textarea id="cfgText" rows="9"></textarea>
-            <div class="row" style="margin-top:8px; margin-bottom:0;"><button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button></div>
+            <div class="row" style="margin-top:8px; margin-bottom:0; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button>
+              <button id="btnAlarmToggle" class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Включить или отключить системный звуковой сигнал тревоги при экстренной паузе моста (работает даже при закрытом браузере)." onclick="toggleAlarmSetting()">🔔 Звук тревоги: ВКЛ</button>
+              <button class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Проверить громкость и работу системного сигнала тревоги через динамики компьютера." onclick="testSystemAlarm(this)">🔊 Тест сигнала</button>
+            </div>
           </div>
         </div>
         <div id="logWrap" class="val-hinge-wrap log-hinge-wrap">
@@ -789,14 +793,14 @@
       }
     }
     let cfgOpen = false;
-    async function toggleCfg() {
+    async function toggleCfg() { setTimeout(syncAlarmBtnFromCfg, 150);
       cfgOpen = !cfgOpen;
       const wrap = document.getElementById("cfgWrap"), box = document.getElementById("cfgBox"), lb = document.getElementById("logBox");
       if (wrap) wrap.classList.toggle("open", cfgOpen);
       if (cfgOpen) {
         try {
           const r = await fetch("/api/config");
-          window._rawCfg = await r.text(); document.getElementById("cfgText").value = trText(window._rawCfg, CFG_PAIRS);
+          window._rawCfg = await r.text(); syncAlarmBtnFromCfg(); document.getElementById("cfgText").value = trText(window._rawCfg, CFG_PAIRS);
         } catch (e) {}
         setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
       } else {
@@ -1064,6 +1068,44 @@
       if (lastPauseId) {
         daoTx({action: "pause_approve", propId: lastPauseId}, `Подтвердить экстренное голосование #${lastPauseId}?`);
       }
+    }
+
+  
+    function syncAlarmBtnFromCfg() {
+      const txt = document.getElementById("cfgText")?.value || "";
+      const btn = document.getElementById("btnAlarmToggle");
+      if (!btn) return;
+      const m = txt.match(/^ALARM_SOUND_ENABLED=(.*)$/m);
+      const off = m && ["0", "false", "no", "off"].includes(m[1].trim().toLowerCase());
+      btn.textContent = off ? "🔕 Звук тревоги: ВЫКЛ" : "🔔 Звук тревоги: ВКЛ";
+      btn.style.borderColor = off ? "#475569" : "#f59e0b";
+      btn.style.color = off ? "#94a3b8" : "#fde68a";
+    }
+
+    async function toggleAlarmSetting() {
+      const ta = document.getElementById("cfgText");
+      if (!ta) return;
+      let txt = ta.value || "";
+      const m = txt.match(/^ALARM_SOUND_ENABLED=(.*)$/m);
+      const currentlyOff = m && ["0", "false", "no", "off"].includes(m[1].trim().toLowerCase());
+      const nextVal = currentlyOff ? "true" : "false";
+      if (m) {
+        txt = txt.replace(/^ALARM_SOUND_ENABLED=.*$/m, `ALARM_SOUND_ENABLED=${nextVal}`);
+      } else {
+        txt = txt.replace(/\s*$/, `\nALARM_SOUND_ENABLED=${nextVal}\n`);
+      }
+      ta.value = txt;
+      syncAlarmBtnFromCfg();
+      await saveCfg();
+    }
+
+    async function testSystemAlarm(btn) {
+      if (btn) btn.disabled = true;
+      try {
+        await fetch("/api/test_alarm", {method: "POST"});
+        playBridgeTone(true);
+      } catch (e) {}
+      setTimeout(() => { if (btn) btn.disabled = false; }, 1200);
     }
 
   </script>

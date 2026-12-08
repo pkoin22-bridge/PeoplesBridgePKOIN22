@@ -364,6 +364,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _addr_cache = ("", "")
             _rpc_cache["ts"] = 0.0
             self.send_response(200); self.end_headers()
+                elif self.path == "/api/test_alarm":
+            py_bin = str(VENV_PY) if VENV_PY.exists() else "python3"
+            subprocess.Popen(
+                [py_bin, "-c", "import sys; sys.path.insert(0, 'oracle'); import run_oracle; run_oracle.play_system_alarm(True)"],
+                cwd=str(ROOT_DIR), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
+            payload = json.dumps({"ok": True}).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/dao_tx":
             body = self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode("utf-8")
             cfg = read_env()
