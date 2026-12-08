@@ -1287,7 +1287,22 @@
     async function toggleAlarmSetting() {
       const ta = document.getElementById("cfgText");
       if (!ta) return;
-      let txt = ta.value || "";
+      let txt = (ta.value || "").trim();
+      if (!txt || txt.split("\n").length < 4) {
+        try {
+          const r = await fetch("/api/config");
+          const d = await r.json();
+          if (d && d.text && d.text.trim().split("\n").length >= 4) {
+            txt = d.text;
+            window._rawCfg = txt;
+          } else {
+            alert(lang === "en" ? "Open Settings first to load config.env." : "Сначала откройте настройки, чтобы загрузить config.env.");
+            return;
+          }
+        } catch (e) {
+          return;
+        }
+      }
       const m = txt.match(/^ALARM_SOUND_ENABLED=(.*)$/m);
       const currentlyOff = m && ["0", "false", "no", "off"].includes(m[1].trim().toLowerCase());
       const nextVal = currentlyOff ? "true" : "false";
