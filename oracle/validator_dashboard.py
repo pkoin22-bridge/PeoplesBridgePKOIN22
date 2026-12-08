@@ -364,7 +364,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _addr_cache = ("", "")
             _rpc_cache["ts"] = 0.0
             self.send_response(200); self.end_headers()
-                elif self.path == "/api/test_alarm":
+        elif self.path == "/api/test_alarm":
             py_bin = str(VENV_PY) if VENV_PY.exists() else "python3"
             subprocess.Popen(
                 [py_bin, "-c", "import sys; sys.path.insert(0, 'oracle'); import run_oracle; run_oracle.play_system_alarm(True)"],
