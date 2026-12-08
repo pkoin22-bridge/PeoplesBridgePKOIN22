@@ -70,11 +70,14 @@ abstract contract BridgeStorageAndEvents {
         uint256 votesCount;
         bool isExecuted;
         string reason;
+        address proposer;
     }
     uint256 public pauseProposalNonce;
     mapping(uint256 => PauseProposal) public pauseProposals;
     mapping(uint256 => mapping(address => bool)) public hasVotedPause;
     mapping(address => uint256) public lastPauseProposalAt;
+    mapping(address => uint256) public lastPauseProposalId;
+    mapping(address => uint256) public falseAlarmCount;
 
     enum DaoProposalType { GeneralGovernance, CommissionRate, RewardShareSplit, ArchitectureUpgrade }
 
