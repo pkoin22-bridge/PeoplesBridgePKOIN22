@@ -19,6 +19,8 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
         feeCollector = _feeCollector;
         BASTYON_NETWORK_ID = keccak256(abi.encodePacked(_bastyonGenesisHash));
         DEPLOY_TIMESTAMP = block.timestamp;
+        currentCommissionBps = BASE_COMMISSION_BPS;
+        currentNodeRewardShareBps = NODE_REWARD_SHARE_BPS;
     }
 
     function processBridgeTransfer(
@@ -94,8 +96,8 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
             mintedInWindow += _amount;
         }
 
-        if (!pioneerFree) {
-            commission = (_amount * BASE_COMMISSION_BPS) / 10_000;
+        if (!pioneerFree && currentCommissionBps > 0) {
+            commission = (_amount * currentCommissionBps) / 10_000;
             if (commission < MIN_COMMISSION) commission = MIN_COMMISSION;
             if (commission > MAX_COMMISSION) commission = MAX_COMMISSION;
             if (commission > _amount) commission = _amount;
@@ -107,7 +109,7 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
         if (commission > 0) {
             address[] storage signers = transferSigners[_voteKey];
             uint256 count = signers.length;
-            uint256 nodesPool = (commission * NODE_REWARD_SHARE_BPS) / 10_000;
+            uint256 nodesPool = (commission * currentNodeRewardShareBps) / 10_000;
             uint256 perNode = count > 0 ? nodesPool / count : 0;
             uint256 distributed = perNode * count;
 
@@ -177,6 +179,135 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
             mintFrozen = prop.pauseAction;
             emit CircuitBreakerUpdated(mintFrozen);
         }
+    }
+
+
+    function submitDaoProposal(
+        uint8 _pType,
+        uint256 _newValue,
+        address _targetAddress,
+        string calldata _description
+    ) external onlyActiveNode returns (uint256) {
+        require(_pType <= uint8(DaoProposalType.ArchitectureUpgrade), "Bridge: Invalid proposal type");
+        require(bytes(_description).length > 0 && bytes(_description).length <= 256, "Bridge: Invalid description");
+
+        DaoProposalType pType = DaoProposalType(_pType);
+        if (pType == DaoProposalType.CommissionRate) {
+            require(_newValue >= MIN_COMMISSION_BPS && _newValue <= MAX_COMMISSION_BPS, "Bridge: Fee out of bounds (0.00%-5.00%)");
+        } else if (pType == DaoProposalType.RewardShareSplit) {
+            require(_newValue <= 10_000, "Bridge: Share out of bounds (0-10000 bps)");
+        }
+
+        uint256 propId = ++daoProposalNonce;
+        daoProposals[propId] = DaoProposal({
+            pType: pType,
+            newValue: _newValue,
+            targetAddress: _targetAddress,
+            description: _description,
+            proposer: msg.sender,
+            votesCount: 1,
+            vetoCount: 0,
+            quorumReachedAt: 0,
+            approved: false,
+            vetoed: false,
+            executed: false
+        });
+        hasVotedDao[propId][msg.sender] = true;
+
+        uint256 req = _daoQuorumVotes();
+        emit DaoProposalSubmitted(propId, _pType, _newValue, _targetAddress, msg.sender, _description);
+        emit DaoProposalVoted(propId, msg.sender, 1, req);
+
+        if (1 >= req) {
+            daoProposals[propId].approved = true;
+            daoProposals[propId].quorumReachedAt = block.timestamp;
+            emit DaoQuorumReached(propId, 1, block.timestamp + DAO_TIMELOCK);
+        }
+        return propId;
+    }
+
+    function voteDaoProposal(uint256 _propId) external onlyActiveNode {
+        DaoProposal storage prop = daoProposals[_propId];
+        require(prop.proposer != address(0), "Bridge: Unknown proposal");
+        require(!prop.approved && !prop.vetoed && !prop.executed, "Bridge: Quorum already reached");
+        require(!hasVotedDao[_propId][msg.sender], "Bridge: Already voted");
+
+        hasVotedDao[_propId][msg.sender] = true;
+        prop.votesCount += 1;
+
+        uint256 req = _daoQuorumVotes();
+        emit DaoProposalVoted(_propId, msg.sender, prop.votesCount, req);
+
+        if (prop.votesCount >= req) {
+            prop.approved = true;
+            prop.quorumReachedAt = block.timestamp;
+            emit DaoQuorumReached(_propId, prop.votesCount, block.timestamp + DAO_TIMELOCK);
+        }
+    }
+
+    function revokeDaoVote(uint256 _propId) external onlyActiveNode {
+        DaoProposal storage prop = daoProposals[_propId];
+        require(prop.proposer != address(0), "Bridge: Unknown proposal");
+        require(!prop.approved && !prop.vetoed && !prop.executed, "Bridge: Voting already closed");
+        require(hasVotedDao[_propId][msg.sender], "Bridge: Not voted yet");
+
+        hasVotedDao[_propId][msg.sender] = false;
+        prop.votesCount -= 1;
+        emit DaoVoteRevoked(_propId, msg.sender, prop.votesCount);
+    }
+
+    function vetoDaoProposal(uint256 _propId) external onlyActiveNode {
+        DaoProposal storage prop = daoProposals[_propId];
+        require(prop.proposer != address(0), "Bridge: Unknown proposal");
+        require(prop.approved && !prop.vetoed && !prop.executed, "Bridge: Not in veto timelock window");
+        require(block.timestamp < prop.quorumReachedAt + DAO_TIMELOCK, "Bridge: 7-day veto window expired");
+        require(!hasVetoedDao[_propId][msg.sender], "Bridge: Already vetoed");
+
+        hasVetoedDao[_propId][msg.sender] = true;
+        prop.vetoCount += 1;
+
+        uint256 reqVeto = _daoVetoVotes();
+        if (prop.vetoCount >= reqVeto) {
+            prop.vetoed = true;
+        }
+        emit DaoProposalVetoed(_propId, msg.sender, prop.vetoCount, reqVeto, prop.vetoed);
+    }
+
+    function revokeDaoVeto(uint256 _propId) external onlyActiveNode {
+        DaoProposal storage prop = daoProposals[_propId];
+        require(prop.proposer != address(0), "Bridge: Unknown proposal");
+        require(prop.approved && !prop.vetoed && !prop.executed, "Bridge: Veto window closed");
+        require(hasVetoedDao[_propId][msg.sender], "Bridge: Not vetoed yet");
+
+        hasVetoedDao[_propId][msg.sender] = false;
+        prop.vetoCount -= 1;
+        emit DaoVetoRevoked(_propId, msg.sender, prop.vetoCount);
+    }
+
+    function executeDaoProposal(uint256 _propId) external {
+        DaoProposal storage prop = daoProposals[_propId];
+        require(prop.proposer != address(0), "Bridge: Unknown proposal");
+        require(prop.approved && !prop.vetoed && !prop.executed, "Bridge: Not ready or vetoed");
+        require(block.timestamp >= prop.quorumReachedAt + DAO_TIMELOCK, "Bridge: 7-day timelock active");
+
+        if (prop.pType == DaoProposalType.CommissionRate) {
+            currentCommissionBps = prop.newValue;
+        } else if (prop.pType == DaoProposalType.RewardShareSplit) {
+            currentNodeRewardShareBps = prop.newValue;
+        }
+
+        prop.executed = true;
+        emit DaoProposalExecuted(_propId, uint8(prop.pType), prop.newValue, prop.targetAddress);
+    }
+
+    function _daoQuorumVotes() internal view returns (uint256) {
+        uint256 req = (currentActiveCount * DAO_QUORUM_BPS + 9999) / 10_000;
+        return req < 1 ? 1 : req;
+    }
+
+    function _daoVetoVotes() internal view returns (uint256) {
+        uint256 req = (currentActiveCount * DAO_VETO_BPS + 9999) / 10_000;
+        return req < 1 ? 1 : req;
     }
 
     function sweepPendingMints(bytes32[] calldata _voteKeys) external nonReentrant {

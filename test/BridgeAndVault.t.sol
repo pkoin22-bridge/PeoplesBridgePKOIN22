@@ -126,4 +126,60 @@ contract BridgeAndVaultTest is Test {
         assertEq(fee0, 1500 * 10**18);
         assertEq(fee1, 2 ether);
     }
+
+    function test_DaoGovernance55Quorum22VetoAndVoteRevoke() public {
+        // 1. Предложение снизить комиссию моста в Optimism до 0.00%
+        vm.prank(vm.addr(1001));
+        uint256 pFee = bridge.submitDaoProposal(1, 0, address(0), "Set Optimism bridge fee to 0.00%");
+
+        // Нода #2 голосует и отзывает случайный голос
+        vm.prank(vm.addr(1002));
+        bridge.voteDaoProposal(pFee);
+        vm.prank(vm.addr(1002));
+        bridge.revokeDaoVote(pFee);
+
+        // Набираем 55% от 25 нод = 14 голосов (нода #1 уже проголосовала при создании, добавляем #2..#14)
+        for (uint256 i = 2; i <= 14; i++) {
+            vm.prank(vm.addr(1000 + i));
+            bridge.voteDaoProposal(pFee);
+        }
+
+        // 15-я нода получает отказ: кворум уже набран
+        vm.prank(vm.addr(1015));
+        vm.expectRevert("Bridge: Quorum already reached");
+        bridge.voteDaoProposal(pFee);
+
+        // До истечения 7 дней активация заблокирована
+        vm.expectRevert("Bridge: 7-day timelock active");
+        bridge.executeDaoProposal(pFee);
+
+        vm.warp(block.timestamp + 7 days + 1);
+        bridge.executeDaoProposal(pFee);
+        assertEq(bridge.currentCommissionBps(), 0);
+
+        // 2. Архитектурное предложение + блокирующее вето 22% (6 голосов из 25 нод) + отзыв случайного вето
+        address nextModule = makeAddr("v2ArchitectureModule");
+        vm.prank(vm.addr(1001));
+        uint256 pArch = bridge.submitDaoProposal(3, 2, nextModule, "Upgrade bridge cross-chain module");
+
+        for (uint256 i = 2; i <= 14; i++) {
+            vm.prank(vm.addr(1000 + i));
+            bridge.voteDaoProposal(pArch);
+        }
+
+        // Нода #15 накладывает вето и отзывает случайное нажатие, затем #15..#20 (6 нод = 22%) накладывают вето
+        vm.prank(vm.addr(1015));
+        bridge.vetoDaoProposal(pArch);
+        vm.prank(vm.addr(1015));
+        bridge.revokeDaoVeto(pArch);
+
+        for (uint256 i = 15; i <= 20; i++) {
+            vm.prank(vm.addr(1000 + i));
+            bridge.vetoDaoProposal(pArch);
+        }
+
+        vm.warp(block.timestamp + 7 days + 1);
+        vm.expectRevert("Bridge: Not ready or vetoed");
+        bridge.executeDaoProposal(pArch);
+    }
 }
