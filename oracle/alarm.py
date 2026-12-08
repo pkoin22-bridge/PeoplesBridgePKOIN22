@@ -12,6 +12,7 @@ import wave
 
 ORACLE_DIR = os.path.dirname(os.path.abspath(__file__))
 ALARM_FLAG_PATH = os.path.join(ORACLE_DIR, "alarm.active")
+GENERAL_QUARTERS_WAV = os.path.join(ORACLE_DIR, "general_quarters_alarm.wav")
 _alarm_thread = None
 _alarm_lock = threading.Lock()
 _current_proc = None
@@ -61,62 +62,28 @@ def stop_persistent_alarm():
             except Exception:
                 pass
             _current_proc = None
-    for cmd in ("paplay", "pw-play", "aplay", "afplay"):
+    for pat in ("general_quarters_alarm.wav", "pkoin22_alarm"):
         try:
-            subprocess.run(["pkill", "-9", "-f", f"{cmd}.*pkoin22_alarm"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["pkill", "-9", "-f", pat], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception:
             pass
 
-def _build_red_alert_wav(is_emergency: bool = True) -> str:
-    sample_rate = 22050
-    frames = bytearray()
-    if not is_emergency:
-        for freq, dur in [(523.25, 0.14), (659.25, 0.14), (783.99, 0.22)]:
-            n = int(sample_rate * dur)
-            for i in range(n):
-                env = min(1.0, i / 200.0, (n - i) / 200.0)
-                val = int(18000 * env * math.sin(2.0 * math.pi * freq * (i / sample_rate)))
-                frames.extend(struct.pack("<h", val))
-    else:
-        # Классический флотский / бункерный клаксон погружения "AHOOGA" (подлодки, суда, бункеры):
-        # Хриплая электромеханическая мембрана (~215 Гц с резкими гармониками) + характерный подъём и сброс "А-УУУ-га!"
-        for pulse in range(2):
-            dur = 0.54
-            n = int(sample_rate * dur)
-            phase = 0.0
-            for i in range(n):
-                p = i / float(n)
-                env = min(1.0, i / (sample_rate * 0.015)) * min(1.0, (n - i) / (sample_rate * 0.03))
-                # Контур высоты тона "А-УУУ-га": быстрый разгон мотора вверх (0..18%), плато (18..78%), резкий спад (78..100%)
-                if p < 0.18:
-                    freq = 165.0 + 65.0 * (p / 0.18)
-                elif p < 0.78:
-                    freq = 230.0 - 8.0 * ((p - 0.18) / 0.60)
-                else:
-                    freq = 222.0 - 72.0 * (((p - 0.78) / 0.22) ** 1.3)
-
-                phase += 2.0 * math.pi * freq / sample_rate
-                # Жёсткий хриплый тембр мембраны клаксона (нечётные и чётные гармоники + жёсткое насыщение)
-                horn = (
-                    1.00 * math.sin(phase)
-                    + 0.75 * math.sin(2.0 * phase)
-                    + 0.65 * math.sin(3.0 * phase)
-                    + 0.50 * math.sin(4.0 * phase)
-                    + 0.35 * math.sin(5.0 * phase)
-                    + 0.25 * math.sin(6.0 * phase)
-                )
-                clipped = math.tanh(horn * 1.9)
-                val = int(26000 * env * clipped)
-                frames.extend(struct.pack("<h", val))
-            if pulse == 0:
-                frames.extend(b"\x00\x00" * int(sample_rate * 0.20))
-
+def _build_fallback_wav() -> str:
+    sr = 48000
+    frames = bytearray(b"\x00\x00" * int(sr * 0.65))
+    for p in range(3):
+        n = int(sr * 0.30)
+        for i in range(n):
+            t = i / sr
+            env = min(1.0, i / 400.0, (n - i) / 400.0)
+            raw = math.tanh(2.2 * sum((1.0 / k) * math.sin(2 * math.pi * 340.0 * k * t) for k in range(1, 7)))
+            frames.extend(struct.pack("<h", int(26000 * env * raw)))
+        if p < 2:
+            frames.extend(b"\x00\x00" * int(sr * 0.22))
     fd, wav_path = tempfile.mkstemp(prefix="pkoin22_alarm_", suffix=".wav")
     os.close(fd)
     with wave.open(wav_path, "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sample_rate)
+        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr)
         wf.writeframes(bytes(frames))
     return wav_path
 
@@ -127,15 +94,20 @@ def play_system_alarm(is_emergency: bool = True, force: bool = False):
     try:
         if platform.system().lower() == "windows":
             import winsound
-            for f in (800, 680, 560, 440, 360):
-                if is_emergency and not os.path.exists(ALARM_FLAG_PATH):
-                    return
-                winsound.Beep(f, 90)
+            if os.path.exists(GENERAL_QUARTERS_WAV):
+                winsound.PlaySound(GENERAL_QUARTERS_WAV, winsound.SND_FILENAME)
+            else:
+                for _ in range(3):
+                    winsound.Beep(340, 300)
+                    time.sleep(0.22)
             return
 
-        wav_path = _build_red_alert_wav(is_emergency=is_emergency)
+        use_custom = os.path.exists(GENERAL_QUARTERS_WAV) and os.path.getsize(GENERAL_QUARTERS_WAV) > 1000
+        wav_path = GENERAL_QUARTERS_WAV if use_custom else _build_fallback_wav()
+
         env = dict(os.environ)
-        env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+        if hasattr(os, "getuid"):
+            env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
         env.setdefault("DISPLAY", ":0")
 
         for player in ("paplay", "pw-play", "aplay", "afplay"):
@@ -150,11 +122,12 @@ def play_system_alarm(is_emergency: bool = True, force: bool = False):
                         except Exception:
                             pass
                         break
-                    time.sleep(0.03)
-                try:
-                    os.remove(wav_path)
-                except Exception:
-                    pass
+                    time.sleep(0.04)
+                if not use_custom:
+                    try:
+                        os.remove(wav_path)
+                    except Exception:
+                        pass
                 return
         print("\a", end="", flush=True)
     except Exception:
@@ -165,7 +138,7 @@ def _persistent_alarm_loop():
         info = get_active_alarm()
         force = bool(info.get("force", False))
         play_system_alarm(is_emergency=True, force=force)
-        for _ in range(12):
+        for _ in range(14):
             if not os.path.exists(ALARM_FLAG_PATH):
                 return
             time.sleep(0.1)
@@ -176,6 +149,20 @@ def start_persistent_alarm(reason: str = "Экстренная тревога м
     try:
         with open(ALARM_FLAG_PATH, "w", encoding="utf-8") as f:
             json.dump({"reason": reason, "propId": prop_id, "force": force, "startedAt": int(time.time())}, f)
+    except Exception:
+        pass
+
+    try:
+        if shutil.which("notify-send"):
+            env = dict(os.environ)
+            if hasattr(os, "getuid"):
+                env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+            env.setdefault("DISPLAY", ":0")
+            subprocess.Popen([
+                "notify-send", "-u", "critical",
+                "🚨 PKOIN22 BRIDGE — ТРЕВОГА ОРАКУЛОВ",
+                f"{reason}\nОткройте Пульт Оракула (http://localhost:8096), чтобы отключить сигнал."
+            ], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception:
         pass
 
