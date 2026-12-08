@@ -305,10 +305,10 @@
   <div class="wrap">
         <div id="alarmBanner" style="display:none; background:linear-gradient(90deg,#7f1d1d,#991b1b); border:1px solid #ef4444; border-radius:10px; padding:10px 14px; margin-bottom:10px; box-shadow:0 0 18px rgba(239,68,68,0.45); align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
       <div>
-        <div style="font-size:12.5px; font-weight:800; color:#fef2f2; letter-spacing:0.3px;">🚨 АКТИВНА КОРАБЕЛЬНАЯ ТРЕВОГА МОСТА PKOIN22!</div>
+        <div id="t_alarmTitle" style="font-size:12.5px; font-weight:800; color:#fef2f2; letter-spacing:0.3px;">🚨 АКТИВНА КОРАБЕЛЬНАЯ ТРЕВОГА МОСТА PKOIN22!</div>
         <div id="alarmBannerText" style="font-size:11.5px; color:#fecaca; margin-top:2px;">Ожидание подтверждения оператора...</div>
       </div>
-      <button class="btn-stop" style="padding:7px 13px; font-size:12px; font-weight:700; border:1px solid #fecaca;" onclick="dismissActiveAlarm()">🔕 ОТКЛЮЧИТЬ ТРЕВОГУ</button>
+      <button id="t_btnDismissAlarm" class="btn-stop" style="padding:7px 13px; font-size:12px; font-weight:700; border:1px solid #fecaca;" onclick="dismissActiveAlarm()">🔕 ОТКЛЮЧИТЬ ТРЕВОГУ</button>
     </div>
     <div id="topOracleBlock" style="position:relative; z-index:50;">
       <div class="head">
@@ -352,8 +352,8 @@
             <div class="row" style="margin-top:8px; margin-bottom:0; gap:6px; flex-wrap:wrap; align-items:center;">
               <button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button>
               <button id="btnAlarmToggle" class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Включить или отключить системный звуковой сигнал тревоги при экстренной паузе моста (работает даже при закрытом браузере)." onclick="toggleAlarmSetting()">🔔 Звук тревоги: ВКЛ</button>
-              <button class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Включить тестовый корабельный сигнал тревоги." onclick="testSystemAlarm(this)">🔊 Тест сигнала</button>
-              <button class="btn-stop" style="padding:6px 10px; font-size:12px;" data-tip="Немедленно выключить активный сигнал тревоги." onclick="dismissActiveAlarm()">🔕 Выключить тревогу</button>
+              <button id="t_btnTestAlarm" class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Включить тестовый корабельный сигнал тревоги." onclick="testSystemAlarm(this)">🔊 Тест сигнала</button>
+              <button id="t_btnStopAlarm" class="btn-stop" style="padding:6px 10px; font-size:12px;" data-tip="Немедленно выключить активный сигнал тревоги." onclick="dismissActiveAlarm()">🔕 Выключить тревогу</button>
             </div>
           </div>
         </div>
@@ -404,24 +404,24 @@
         <div id="daoWrap" class="val-hinge-wrap">
           <div id="daoPanel" class="val-hinge-panel" style="margin-bottom:0; padding-top:12px; border-top:1px solid #1e293b;">
             <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
-              <span>Конституционное DAO-управление (Кворум 55% / Вето 22%)</span>
-              <button class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadDaoState(this)">↻ Обновить</button>
+              <span id="t_daoSecTitle">Конституционное DAO-управление (Кворум 55% / Вето 22%)</span>
+              <button id="t_btnDaoRefresh" class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadDaoState(this)">↻ Обновить</button>
             </div>
             <div class="grid3" style="grid-template-columns:repeat(4,1fr); margin-bottom:10px;">
-              <div class="stat"><div class="stat-lbl">Комиссия (OP)</div><div id="daoFeeVal" class="stat-val">—</div></div>
-              <div class="stat"><div class="stat-lbl">Пропорция</div><div id="daoSplitVal" class="stat-val">—</div></div>
-              <div class="stat"><div class="stat-lbl">Кворум / Вето</div><div id="daoReqVal" class="stat-val">—</div></div>
-              <div class="stat"><div class="stat-lbl">Статус моста</div><div id="daoPauseVal" class="stat-val">—</div></div>
+              <div class="stat"><div class="stat-lbl" id="t_daoFeeLbl">Комиссия (OP)</div><div id="daoFeeVal" class="stat-val">—</div></div>
+              <div class="stat"><div class="stat-lbl" id="t_daoSplitLbl">Пропорция</div><div id="daoSplitVal" class="stat-val">—</div></div>
+              <div class="stat"><div class="stat-lbl" id="t_daoReqLbl">Кворум / Вето</div><div id="daoReqVal" class="stat-val">—</div></div>
+              <div class="stat"><div class="stat-lbl" id="t_daoPauseLbl">Статус моста</div><div id="daoPauseVal" class="stat-val">—</div></div>
             </div>
 
             <div style="background:rgba(15,23,42,0.55); border:1px solid #1e293b; border-radius:8px; padding:10px; margin-bottom:10px;">
-              <div style="font-size:12px; font-weight:700; margin-bottom:6px; color:#e2e8f0;">Новая инициатива DAO:</div>
+              <div id="t_daoNewHead" style="font-size:12px; font-weight:700; margin-bottom:6px; color:#e2e8f0;">Новая инициатива DAO:</div>
               <div class="row" style="gap:6px; margin-bottom:6px;">
                 <select id="daoNewType" onchange="updateDaoInputHint()" style="flex:1; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:12px;">
-                  <option value="0">0 — Общий вопрос DAO</option>
-                  <option value="1">1 — Комиссия моста в Optimism (0–500 bps)</option>
-                  <option value="2">2 — Пропорция пул/ноды (0–10000 bps нодам)</option>
-                  <option value="3">3 — Обновление архитектуры моста</option>
+                  <option id="t_daoOpt0" value="0">0 — Общий вопрос DAO</option>
+                  <option id="t_daoOpt1" value="1">1 — Комиссия моста в Optimism (0–500 bps)</option>
+                  <option id="t_daoOpt2" value="2">2 — Пропорция пул/ноды (0–10000 bps нодам)</option>
+                  <option id="t_daoOpt3" value="3">3 — Обновление архитектуры моста</option>
                 </select>
                 <input id="daoNewVal" type="number" placeholder="Числовой параметр (0 если не нужен)" style="flex:1;" />
               </div>
@@ -433,7 +433,7 @@
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 <span id="daoDescCounter" style="font-size:11px; color:#94a3b8;">0 / 256 байт</span>
-                <button class="btn-start" onclick="submitNewDao()">Вынести на голосование</button>
+                <button id="t_btnDaoSubmit" class="btn-start" onclick="submitNewDao()">Вынести на голосование</button>
               </div>
             </div>
 
@@ -446,10 +446,10 @@
                 <span id="daoPauseCounter" style="font-size:11px; color:#fca5a5;">0 / 256 байт</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
-                  <button class="btn-stop" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (1 инициатива от ноды раз в 24 ч, обязательна причина)." onclick="submitPauseWithReason(true)" aria-label="Экстренная остановка моста">
+                  <button id="t_btnPauseStop" class="btn-stop" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (1 инициатива от ноды раз в 24 ч, обязательна причина)." onclick="submitPauseWithReason(true)" aria-label="Экстренная остановка моста">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   </button>
-                  <button class="btn-start" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Возобновление работы моста (кворум 22% активных нод): применяется после устранения уязвимости, сверки резервов в Z-шлюзах Bastyon и подтверждения безопасности работы протокола (обязательна причина запуска)." onclick="submitPauseWithReason(false)" aria-label="Возобновление работы моста">
+                  <button id="t_btnPauseResume" class="btn-start" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Возобновление работы моста (кворум 22% активных нод): применяется после устранения уязвимости, сверки резервов в Z-шлюзах Bastyon и подтверждения безопасности работы протокола (обязательна причина запуска)." onclick="submitPauseWithReason(false)" aria-label="Возобновление работы моста">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                   </button>
                 </div>
@@ -457,7 +457,7 @@
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
-              <span style="font-size:12px; color:var(--muted);">Голосования DAO (кнопки <b>За</b> / <b>Отозвать</b> / <b>Вето</b> / <b>Исполнить</b> справа от каждого вопроса):</span>
+              <span id="t_daoListHead" style="font-size:12px; color:var(--muted);">Голосования DAO (кнопки <b>За</b> / <b>Отозвать</b> / <b>Вето</b> / <b>Исполнить</b> справа от каждого вопроса):</span>
             </div>
             <div id="daoListBox" class="tranchebox" style="max-height:240px;">Нажмите «↻ Обновить» для загрузки предложений из блокчейна...</div>
           </div>
@@ -546,6 +546,93 @@
       b.innerHTML = '<svg width="22" height="24" viewBox="0 0 24 26" style="flex-shrink:0; margin:-2px 0; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.8));"><defs><linearGradient id="bastClassic" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#082f49"/></linearGradient><linearGradient id="opClassic" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#FF0420"/><stop offset="100%" stop-color="#500724"/></linearGradient><linearGradient id="shieldRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.65"/></linearGradient><linearGradient id="shieldGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M12 1.5C9.2 3.6 6.2 4.6 3.2 4.8V11.6C3.2 17.6 8.2 22.1 12 25.0V1.5Z" fill="url(#bastClassic)"/><path d="M12 1.5C14.8 3.6 17.8 4.6 20.8 4.8V11.6C20.8 17.6 15.8 22.1 12 25.0V1.5Z" fill="url(#opClassic)"/><path d="M12 2.3C9.5 4.1 6.8 5.0 4.0 5.2V10.8C8.1 12.2 15.9 12.2 20.0 10.8V5.2C17.2 5.0 14.5 4.1 12 2.3Z" fill="url(#shieldGloss)"/><line x1="12" y1="1.8" x2="12" y2="24.5" stroke="rgba(255,255,255,0.4)" stroke-width="0.9"/><path d="M12 1.5C9.2 3.6 6.2 4.6 3.2 4.8V11.6C3.2 17.6 8.2 22.1 12 25.0C15.8 22.1 20.8 17.6 20.8 11.6V4.8C17.8 4.6 14.8 3.6 12 1.5Z" fill="none" stroke="url(#shieldRim)" stroke-width="1.5" stroke-linejoin="round"/></svg><span>' + lbl + '</span>';
     }
 
+    const DAO_I18N = {
+      ru: {
+        daoBtnClosed: "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾",
+        daoBtnOpen: "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴",
+        daoSecTitle: "Конституционное DAO-управление (Кворум 55% / Вето 22%)",
+        btnDaoRefresh: "↻ Обновить", daoFeeLbl: "Комиссия (OP)", daoSplitLbl: "Пропорция",
+        daoReqLbl: "Кворум / Вето", daoPauseLbl: "Статус моста", daoNewHead: "Новая инициатива DAO:",
+        daoOpt0: "0 — Общий вопрос DAO", daoOpt1: "1 — Комиссия моста в Optimism (0–500 bps)",
+        daoOpt2: "2 — Пропорция пул/ноды (0–10000 bps нодам)", daoOpt3: "3 — Обновление архитектуры моста",
+        daoValPh0: "Числовой параметр (0 если не нужен)",
+        daoValPh1: "Комиссия bps (0..500, напр. 30 = 0.30%)",
+        daoValPh2: "Доля нод bps (0..10000, напр. 2000 = 20%)",
+        daoAddrPh: "Адрес нового модуля 0x... (только для архитектуры, иначе пусто)",
+        daoDescPh: "Подробное описание инициативы и ссылка на обсуждение в Bastyon (до 256 байт)...",
+        btnDaoSubmit: "Вынести на голосование",
+        daoPausePh: "Обязательная причина остановки / возобновления моста (до 256 байт)...",
+        daoListHead: "Голосования DAO (кнопки <b>За</b> / <b>Отозвать</b> / <b>Вето</b> / <b>Исполнить</b> справа):",
+        daoListInit: "Нажмите «↻ Обновить» для загрузки предложений из блокчейна...",
+        bytesWord: "байт", pausedOn: "НА ПАУЗЕ", pausedOff: "Активен",
+        poolWord: "пул", nodesWord: "ноды", ofWord: "из",
+        noPauseActive: "Открытых голосований за экстренную паузу нет (окно 24 ч, антиспам активен).",
+        noProposals: "Предложений DAO пока нет. Вы можете создать первое предложение выше.",
+        typeNames: ["Общий вопрос DAO", "Комиссия моста (OP)", "Пропорция 80/20", "Архитектура моста"],
+        stVoting: "Сбор голосов (55%)", stVetoed: "Отклонено по Вето (22%)", stExecuted: "Исполнено ✓",
+        stTimelock: "Кворум набран • Таймлок:", stReady: "Готово к исполнению!",
+        btnVote: "За", btnRevoke: "Отозвать голос", btnVeto: "Вето", btnExec: "Исполнить",
+        alarmTitle: "🚨 АКТИВНА КОРАБЕЛЬНАЯ ТРЕВОГА МОСТА PKOIN22!", btnDismissAlarm: "🔕 ОТКЛЮЧИТЬ ТРЕВОГУ",
+        btnTestAlarm: "🔊 Тест сигнала", btnStopAlarm: "🔕 Выключить тревогу",
+        alarmOn: "🔔 Звук тревоги: ВКЛ", alarmOff: "🔕 Звук тревоги: ВЫКЛ"
+      },
+      en: {
+        daoBtnClosed: "⚖ DAO GOVERNANCE & BRIDGE CONTROL ▾",
+        daoBtnOpen: "⚖ DAO GOVERNANCE & BRIDGE CONTROL ▴",
+        daoSecTitle: "Constitutional DAO Governance (Quorum 55% / Veto 22%)",
+        btnDaoRefresh: "↻ Refresh", daoFeeLbl: "Fee (OP)", daoSplitLbl: "Split Ratio",
+        daoReqLbl: "Quorum / Veto", daoPauseLbl: "Bridge Status", daoNewHead: "New DAO Proposal:",
+        daoOpt0: "0 — General DAO Proposal", daoOpt1: "1 — Optimism Bridge Fee (0–500 bps)",
+        daoOpt2: "2 — Pool/Nodes Share Split (0–10000 bps to nodes)", daoOpt3: "3 — Bridge Architecture Upgrade",
+        daoValPh0: "Numeric parameter (0 if not needed)",
+        daoValPh1: "Fee in bps (0..500, e.g. 30 = 0.30%)",
+        daoValPh2: "Nodes share bps (0..10000, e.g. 2000 = 20%)",
+        daoAddrPh: "New module address 0x... (architecture upgrade only, else blank)",
+        daoDescPh: "Proposal description & Bastyon discussion link (up to 256 bytes on-chain)...",
+        btnDaoSubmit: "Submit Proposal",
+        daoPausePh: "Mandatory reason for bridge pause / resume (up to 256 bytes on-chain)...",
+        daoListHead: "DAO Proposals (<b>Vote For</b> / <b>Revoke</b> / <b>Veto</b> / <b>Execute</b> on the right):",
+        daoListInit: "Click «↻ Refresh» to load on-chain DAO proposals...",
+        bytesWord: "bytes", pausedOn: "PAUSED", pausedOff: "Active",
+        poolWord: "pool", nodesWord: "nodes", ofWord: "of",
+        noPauseActive: "No active emergency pause proposals (24h window, anti-spam active).",
+        noProposals: "No DAO proposals yet. You can submit the first proposal above.",
+        typeNames: ["General DAO Proposal", "Bridge Fee (OP)", "80/20 Share Split", "Bridge Architecture"],
+        stVoting: "Collecting Votes (55%)", stVetoed: "Rejected by Veto (22%)", stExecuted: "Executed ✓",
+        stTimelock: "Quorum reached • Timelock:", stReady: "Ready to execute!",
+        btnVote: "Vote For", btnRevoke: "Revoke Vote", btnVeto: "Veto", btnExec: "Execute",
+        alarmTitle: "🚨 PKOIN22 BRIDGE GENERAL QUARTERS ALARM ACTIVE!", btnDismissAlarm: "🔕 DISMISS ALARM",
+        btnTestAlarm: "🔊 Test Alarm", btnStopAlarm: "🔕 Stop Alarm",
+        alarmOn: "🔔 Alarm Sound: ON", alarmOff: "🔕 Alarm Sound: OFF"
+      }
+    };
+
+    function applyDaoLang() {
+      const d = DAO_I18N[lang] || DAO_I18N.ru;
+      const st = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      const sh = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
+      st("btnDaoToggle", daoExpanded ? d.daoBtnOpen : d.daoBtnClosed);
+      st("t_daoSecTitle", d.daoSecTitle); st("t_btnDaoRefresh", d.btnDaoRefresh);
+      st("t_daoFeeLbl", d.daoFeeLbl); st("t_daoSplitLbl", d.daoSplitLbl);
+      st("t_daoReqLbl", d.daoReqLbl); st("t_daoPauseLbl", d.daoPauseLbl);
+      st("t_daoNewHead", d.daoNewHead); st("t_daoOpt0", d.daoOpt0);
+      st("t_daoOpt1", d.daoOpt1); st("t_daoOpt2", d.daoOpt2); st("t_daoOpt3", d.daoOpt3);
+      st("t_btnDaoSubmit", d.btnDaoSubmit); sh("t_daoListHead", d.daoListHead);
+      st("t_alarmTitle", d.alarmTitle); st("t_btnDismissAlarm", d.btnDismissAlarm);
+      st("t_btnTestAlarm", d.btnTestAlarm); st("t_btnStopAlarm", d.btnStopAlarm);
+      syncAlarmBtnFromCfg();
+      const a = document.getElementById("daoNewAddr"); if (a) a.placeholder = d.daoAddrPh;
+      const ds = document.getElementById("daoNewDesc"); if (ds) ds.placeholder = d.daoDescPh;
+      const pr = document.getElementById("daoPauseReason"); if (pr) pr.placeholder = d.daoPausePh;
+      updateDaoInputHint();
+      if (typeof updateDaoDescBytes === "function") updateDaoDescBytes();
+      if (typeof updatePauseReasonBytes === "function") updatePauseReasonBytes();
+      const bx = document.getElementById("daoListBox");
+      if (bx && (bx.textContent.includes("↻ Обновить") || bx.textContent.includes("↻ Refresh"))) bx.textContent = d.daoListInit;
+      const pi = document.getElementById("daoPauseInfo");
+      if (pi && !lastPauseId) pi.textContent = d.noPauseActive;
+    }
+
     function applyLang() {
       const t = I18N[lang];
       document.getElementById("langBtn").textContent = t.langBtn; const bu = document.getElementById("btnCheckUpd"); if (bu && bu.textContent.includes("↻")) bu.textContent = lang === "ru" ? "↻ Обновления" : "↻ Updates";
@@ -572,13 +659,13 @@
       document.getElementById("t_btnCheck").textContent = t.btnCheck; document.getElementById("t_btnCheck").setAttribute("data-tip", t.tipCheck);
       document.getElementById("t_trancheHead").textContent = t.trancheHead;
       document.getElementById("daemonBadge").textContent = isRun ? t.runOn : t.runOff;
-      syncValBtn(); syncLogBtn(); const lb2 = document.getElementById("logBox"); if (lb2) lb2.textContent = window._rawLog ? trText(window._rawLog, LOG_PAIRS) : t.logWait; const cf2 = document.getElementById("cfgText"); if (cfgOpen && cf2 && window._rawCfg) cf2.value = trText(window._rawCfg, CFG_PAIRS);
+      syncValBtn(); syncLogBtn(); applyDaoLang(); const lb2 = document.getElementById("logBox"); if (lb2) lb2.textContent = window._rawLog ? trText(window._rawLog, LOG_PAIRS) : t.logWait; const cf2 = document.getElementById("cfgText"); if (cfgOpen && cf2 && window._rawCfg) cf2.value = trText(window._rawCfg, CFG_PAIRS);
     }
 
     function toggleLang() {
       lang = lang === "ru" ? "en" : "ru";
       localStorage.setItem("pkoin22_val_lang", lang);
-      applyLang(); if (valOpen) loadTranches();
+      applyLang(); if (valOpen) loadTranches(); if (daoExpanded) loadDaoState();
     }
 
     function triggerBounce(el) {
@@ -627,7 +714,7 @@
           const dWrap = document.getElementById("daoWrap");
           const dBtn = document.getElementById("btnDaoToggle");
           if (dWrap) dWrap.classList.remove("open");
-          if (dBtn) dBtn.textContent = "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾";
+          if (dBtn) dBtn.textContent = (DAO_I18N[lang] || DAO_I18N.ru).daoBtnClosed;
         }
         if (panel) panel.classList.remove("block-bounce");
         // Фаза 1: ждём полного сворачивания панели (620 мс), кнопка остаётся наверху
@@ -889,9 +976,7 @@
       const top = document.getElementById("topOracleBlock");
       const btn = document.getElementById("btnDaoToggle");
       wrap.classList.toggle("open", daoExpanded);
-      btn.textContent = daoExpanded
-        ? "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴"
-        : "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾";
+      const dL = DAO_I18N[lang] || DAO_I18N.ru; btn.textContent = daoExpanded ? dL.daoBtnOpen : dL.daoBtnClosed;
       if (daoExpanded) {
         if (top) top.classList.remove("block-bounce");
         if (panel) panel.classList.remove("block-bounce");
@@ -926,9 +1011,7 @@
     function updateDaoInputHint() {
       const t = document.getElementById("daoNewType").value;
       const inp = document.getElementById("daoNewVal");
-      if (t === "1") inp.placeholder = "Комиссия bps (0..500, напр. 30 = 0.30%)";
-      else if (t === "2") inp.placeholder = "Доля нод bps (0..10000, напр. 2000 = 20%)";
-      else inp.placeholder = "Числовой параметр (0 если не нужен)";
+      const dH = DAO_I18N[lang] || DAO_I18N.ru; inp.placeholder = t === "1" ? dH.daoValPh1 : (t === "2" ? dH.daoValPh2 : dH.daoValPh0);
     }
 
     async function loadDaoState(btn) {
@@ -1042,7 +1125,7 @@
       const txt = document.getElementById("daoNewDesc").value || "";
       const bytes = new TextEncoder().encode(txt).length;
       const el = document.getElementById("daoDescCounter");
-      el.textContent = `${bytes} / 256 байт`;
+      el.textContent = `${bytes} / 256 ${(DAO_I18N[lang] || DAO_I18N.ru).bytesWord}`;
       el.style.color = bytes > 256 ? "#f87171" : "#94a3b8";
     }
 
@@ -1050,7 +1133,7 @@
       const txt = document.getElementById("daoPauseReason").value || "";
       const bytes = new TextEncoder().encode(txt).length;
       const el = document.getElementById("daoPauseCounter");
-      el.textContent = `${bytes} / 256 байт`;
+      el.textContent = `${bytes} / 256 ${(DAO_I18N[lang] || DAO_I18N.ru).bytesWord}`;
       el.style.color = bytes > 256 ? "#f87171" : "#fca5a5";
     }
 
@@ -1094,7 +1177,7 @@
       if (!btn) return;
       const m = txt.match(/^ALARM_SOUND_ENABLED=(.*)$/m);
       const off = m && ["0", "false", "no", "off"].includes(m[1].trim().toLowerCase());
-      btn.textContent = off ? "🔕 Звук тревоги: ВЫКЛ" : "🔔 Звук тревоги: ВКЛ";
+      const dA = DAO_I18N[lang] || DAO_I18N.ru; btn.textContent = off ? dA.alarmOff : dA.alarmOn;
       btn.style.borderColor = off ? "#475569" : "#f59e0b";
       btn.style.color = off ? "#94a3b8" : "#fde68a";
     }
