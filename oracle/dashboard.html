@@ -352,7 +352,8 @@
             <div class="row" style="margin-top:8px; margin-bottom:0; gap:6px; flex-wrap:wrap; align-items:center;">
               <button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button>
               <button id="btnAlarmToggle" class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Включить или отключить системный звуковой сигнал тревоги при экстренной паузе моста (работает даже при закрытом браузере)." onclick="toggleAlarmSetting()">🔔 Звук тревоги: ВКЛ</button>
-              <button class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Проверить громкость и работу системного сигнала тревоги через динамики компьютера." onclick="testSystemAlarm(this)">🔊 Тест сигнала</button>
+              <button class="btn-sec" style="padding:6px 10px; font-size:12px;" data-tip="Включить тестовый корабельный сигнал тревоги." onclick="testSystemAlarm(this)">🔊 Тест сигнала</button>
+              <button class="btn-stop" style="padding:6px 10px; font-size:12px;" data-tip="Немедленно выключить активный сигнал тревоги." onclick="dismissActiveAlarm()">🔕 Выключить тревогу</button>
             </div>
           </div>
         </div>
