@@ -429,11 +429,16 @@
 
         <div style="background:rgba(127,29,29,0.2); border:1px solid rgba(220,38,38,0.4); border-radius:8px; padding:9px 10px; margin-bottom:10px;">
           <div id="daoPauseInfo" style="font-size:11.5px; color:#fca5a5; margin-bottom:6px;">Открытых голосований за экстренную паузу нет (окно 24 ч, защита от спама активна).</div>
-          <div class="row" style="gap:6px; margin-bottom:0; flex-wrap:wrap;">
-            <input id="daoPauseReason" placeholder="Обязательная причина остановки / возобновления моста (до 256 байт)..." style="flex:1; min-width:200px;" />
-            <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
-            <button class="btn-sec" style="padding:5px 9px; font-size:11px; border-color:#dc2626; color:#fca5a5;" onclick="submitPauseWithReason(true)">⚠ Экстренная пауза</button>
-            <button class="btn-sec" style="padding:5px 9px; font-size:11px; border-color:#16a34a; color:#86efac;" onclick="submitPauseWithReason(false)">▶ Снять паузу</button>
+          <div style="margin-bottom:6px;">
+            <textarea id="daoPauseReason" rows="3" oninput="updatePauseReasonBytes()" placeholder="Обязательная причина остановки / возобновления моста и ссылка на разбор (до 256 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="daoPauseCounter" style="font-size:11px; color:#fca5a5;">0 / 256 байт</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
+              <button class="btn-sec" style="padding:5px 9px; font-size:11px; border-color:#dc2626; color:#fca5a5;" onclick="submitPauseWithReason(true)">⚠ Экстренная пауза</button>
+              <button class="btn-sec" style="padding:5px 9px; font-size:11px; border-color:#16a34a; color:#86efac;" onclick="submitPauseWithReason(false)">▶ Снять паузу</button>
+            </div>
           </div>
         </div>
 
@@ -1014,6 +1019,14 @@
       const el = document.getElementById("daoDescCounter");
       el.textContent = `${bytes} / 256 байт`;
       el.style.color = bytes > 256 ? "#f87171" : "#94a3b8";
+    }
+
+    function updatePauseReasonBytes() {
+      const txt = document.getElementById("daoPauseReason").value || "";
+      const bytes = new TextEncoder().encode(txt).length;
+      const el = document.getElementById("daoPauseCounter");
+      el.textContent = `${bytes} / 256 байт`;
+      el.style.color = bytes > 256 ? "#f87171" : "#fca5a5";
     }
 
     function submitPauseWithReason(targetState) {
