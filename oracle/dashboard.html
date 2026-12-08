@@ -605,312 +605,57 @@
       requestAnimationFrame(step);
     }
 
+    function closeDaoPanelOnly() {
+      daoExpanded = false;
+      const wrap = document.getElementById("daoWrap");
+      const btn = document.getElementById("btnDaoToggle");
+      if (wrap) wrap.classList.remove("open");
+      if (btn) btn.textContent = "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾";
+    }
+
     function toggleValPanel() {
       valOpen = !valOpen;
-      const wrap = document.getElementById("valWrap"), panel = document.getElementById("valPanel"), top = document.getElementById("topOracleBlock"), btn = document.getElementById("btnValToggle");
-      wrap.classList.toggle("open", valOpen);
+      const wrap = document.getElementById("valWrap");
+      const btn = document.getElementById("btnValToggle");
+      if (!valOpen && daoExpanded) {
+        closeDaoPanelOnly();
+      }
+      if (wrap) wrap.classList.toggle("open", valOpen);
+      if (btn) {
+        btn.textContent = valOpen
+          ? "🛡 ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▴"
+          : "🛡 ПАНЕЛЬ ВАЛИДАТОРА И АУДИТ ТРАНШЕЙ ▾";
+      }
       if (valOpen) {
-        if (top) top.classList.remove("block-bounce");
-        if (panel) panel.classList.remove("block-bounce");
-        // При любом масштабе (75%, 100%, 150%) гарантируем запас высоты снизу, чтобы кнопка могла доехать строго под верхний край окна
-        document.body.style.paddingBottom = Math.max(18, window.innerHeight - 120) + "px";
-        setTimeout(() => {
-          smoothScrollDynamic(
-            () => btn ? Math.max(0, Math.round(btn.getBoundingClientRect().top + window.scrollY - 8)) : wrap.offsetTop,
-            900,
-            () => triggerBounce(panel)
-          );
-        }, 80);
-      } else {
-        if (panel) panel.classList.remove("block-bounce");
-        // Фаза 1: ждём полного сворачивания панели (620 мс), кнопка остаётся наверху
-        setTimeout(() => {
-          // Фаза 2: плавно возвращаем шапку Оракула под верхнюю границу браузера, а кнопку вниз
-          smoothScrollDynamic(
-            () => 0,
-            620,
-            () => {
-              document.body.style.paddingBottom = "18px";
-              window.scrollTo(0, 0);
-              triggerBounce(top);
-            }
-          );
-        }, 620);
-      }
-      syncValBtn();
-    }
-    async function pollStatus() {
-      try {
-        const t = I18N[lang];
-        const r = await fetch("/api/status"); const d = await r.json();
-        bridgeAddr = d.bridge_addr || bridgeAddr; opRpc = d.op_rpc || opRpc;
-        document.getElementById("rpcInfo").textContent = opRpc;
-        if (Date.now() < (window._toggleLockUntil || 0)) return;
-        lastRunning = !!d.running;
-
-        const b = document.getElementById("daemonBadge"), tb = document.getElementById("btnToggleOracle");
-        tb.className = lastRunning ? "btn-stop" : "btn-start";
-        const nextHtml = lastRunning ? t.btnStop : t.btnStart; if (tb.innerHTML !== nextHtml) tb.innerHTML = nextHtml; tb.setAttribute("data-tip", lastRunning ? t.tipStop : t.tipStart);
-        b.style.background = lastRunning ? "#14532d" : "#7f1d1d";
-        b.style.color = lastRunning ? "#4ade80" : "#fca5a5";
-        b.textContent = lastRunning ? t.runOn : t.runOff;
-        document.getElementById("modeVal").textContent = lastRunning ? "Bot-mode ON" : "Standby";
-
-        const bc = document.getElementById("bastyonChain"), oc = document.getElementById("opChain");
-        bc.style.color = d.bastyon_tip ? "#4ade80" : "#fca5a5";
-        bc.textContent = d.bastyon_tip ? (t.blk + d.bastyon_tip) : t.noNode;
-        oc.style.color = d.op_tip ? "#4ade80" : "#fca5a5";
-        oc.textContent = d.op_tip ? (t.blk + d.op_tip) : t.noRpc;
-
-        const ni = document.getElementById("nodeAddr");
-        if (d.node_addr && !ni.value) ni.value = d.node_addr;
-
-        if (d.node_active === true) {
-          const st = document.getElementById("chainStatus");
-          st.style.color = "#4ade80"; st.textContent = "ACTIVE";
-          document.getElementById("stakeVal").textContent = "0.01 ETH (Locked)";
-        } else if (d.node_active === false) {
-          const st = document.getElementById("chainStatus");
-          st.style.color = "#fca5a5"; st.textContent = "INACTIVE";
-          document.getElementById("stakeVal").textContent = "0.00 ETH";
-        }
-
-                if (d.quorum) {
-          const qv = document.getElementById("quorumVal");
-          const ok = d.quorum.reached;
-          qv.style.color = ok ? "#4ade80" : "#fbbf24";
-          qv.textContent = d.quorum.active + " / " + d.quorum.required + (lang === "ru" ? (ok ? " (Набран)" : " (Не набран)") : (ok ? " (Reached)" : " (Pending)"));
-          window._lastQuorumText = d.quorum.active + " / " + d.quorum.required + (lang === "ru" ? (ok ? " — Кворум набран" : " — Ожидание набора кворума (мин. 22)") : (ok ? " — Quorum reached" : " — Waiting for quorum (min 22)"));
-        }
-        const lb = document.getElementById("logBox");
-        const atBottom = lb.scrollHeight - lb.scrollTop <= lb.clientHeight + 40;
-        if (d.log) { window._rawLog = d.log; const tr = trText(d.log, LOG_PAIRS); if (lb.textContent !== tr) lb.textContent = tr; } else { window._rawLog = ""; lb.textContent = I18N[lang].logWait; }
-        if (atBottom) lb.scrollTop = lb.scrollHeight;
-      } catch (_) {}
-    }
-
-    let toggleBusy = false;
-    async function toggleOracle(btn) {
-      if (toggleBusy) return;
-      toggleBusy = true;
-      window._toggleLockUntil = Date.now() + 2500;
-      const nextRunning = !lastRunning;
-      lastRunning = nextRunning;
-      applyLang();
-      const b = document.getElementById("daemonBadge");
-      b.style.background = nextRunning ? "#14532d" : "#7f1d1d";
-      b.style.color = nextRunning ? "#4ade80" : "#fca5a5";
-      try {
-        await fetch(nextRunning ? "/api/start" : "/api/stop", { method: "POST" });
-      } finally {
-        toggleBusy = false;
-        window._toggleLockUntil = 0;
-        await pollStatus();
-      }
-    }
-        function copyOracleLog() {
-      const el = document.querySelector("pre") || document.getElementById("logBox");
-      if (!el) return;
-      navigator.clipboard.writeText(el.innerText || el.textContent || "");
-      const b = document.getElementById("btnCopyLog");
-      if (b) {
-        b.textContent = lang === "ru" ? "Скопировано!" : "Copied!";
-        setTimeout(() => { b.textContent = I18N[lang].btnCopy; }, 1400);
-      }
-    }
-    async function apiAction(url, btn) {
-      if (btn) btn.style.opacity = "0.65";
-      try { await fetch(url, { method: "POST" }); } finally { if (btn) btn.style.opacity = "1"; }
-      await pollStatus();
-    }
-
-    async function checkChain(btn) {
-      const a = document.getElementById("nodeAddr").value.trim(), st = document.getElementById("chainStatus");
-      if (!/^0x[0-9a-fA-F]{40}$/.test(a)) return alert(lang === "ru" ? "Введите корректный 0x-адрес ноды" : "Enter a valid 0x node address");
-      localStorage.setItem("pkoin22_val_addr", a);
-      if (btn) btn.textContent = "⏳ ...";
-      try {
-        const data = "0x189a5a17" + a.slice(2).toLowerCase().padStart(64, "0");
-        const res = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: bridgeAddr, data }, "latest"] }) });
-        const j = await res.json(); const clean = (j.result || "0x").slice(2); let active = false;
-        for (let i = 0; i + 64 <= clean.length; i += 64) { if (BigInt("0x" + clean.slice(i, i + 64)) === 1n) { active = true; break; } }
-        st.style.color = active ? "#4ade80" : "#fca5a5"; st.textContent = active ? "ACTIVE" : "INACTIVE";
-        document.getElementById("stakeVal").textContent = active ? "0.01 ETH (Locked)" : "0.00 ETH";
         loadTranches();
-      } catch (e) { st.style.color = "#fca5a5"; st.textContent = "RPC Error"; }
-      if (btn) btn.textContent = I18N[lang].btnCheck;
-    }
-
-    async function loadTranches(btn) {
-      const box = document.getElementById("trancheBox"), a = document.getElementById("nodeAddr").value.trim(), st = document.getElementById("chainStatus").textContent;
-      if (btn) btn.textContent = "⏳ ...";
-      let lines = []; if (window._lastQuorumText) lines.push("[QUORUM] " + window._lastQuorumText); lines = lines.concat(st === "ACTIVE"
-        ? ["[OK] Validator Status: ACTIVE (" + a + ")", lang === "ru" ? "[STAKE] Залог 0.01 ETH подтверждён в контракте OP Sepolia" : "[STAKE] 0.01 ETH stake verified in OP Sepolia contract", lang === "ru" ? "[BOT] Режим автоподписи (Bot-mode) активен. Ожидание траншей Bastyon..." : "[BOT] Auto-signing (Bot-mode) active. Watching Bastyon tranches..."]
-        : [(lang === "ru" ? "[INFO] Статус ноды: " : "[INFO] Node status: ") + st]);
-      try {
-        const bRes = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 9, method: "eth_blockNumber", params: [] }) });
-        const tipHex = (await bRes.json()).result || "0x0";
-        const fromHex = "0x" + Math.max(0, parseInt(tipHex, 16) - 50000).toString(16);
-        const res = await fetch(opRpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "eth_getLogs", params: [{ address: bridgeAddr, fromBlock: fromHex, toBlock: "latest" }] }) });
-        const j = await res.json(); const logs = j.result || [];
-        lines.push("", (lang === "ru" ? "=== События моста и подписанные транши в OP Sepolia (всего: " : "=== Bridge Events & Signed Tranches on OP Sepolia (total: ") + logs.length + ") ===");
-        if (!logs.length) lines.push(lang === "ru" ? "Пока нет зафиксированных траншей в сети OP Sepolia. Как только придёт депозит PKOIN, подпись появится здесь." : "No tranches recorded on OP Sepolia yet. Incoming PKOIN deposits and signatures will appear here.");
-        else logs.slice(-15).reverse().forEach((lg, idx) => {
-          const blk = parseInt(lg.blockNumber, 16);
-          const t0 = (lg.topics && lg.topics.at(0)) || "";
-          const raw = (lg.data || "0x").slice(2);
-          let kind = lang === "ru" ? "[СОБЫТИЕ КОНТРАКТА]" : "[CONTRACT EVENT]";
-          if (t0 === "0x2eff3c6df3d5e2a2fdb64038eb9544cf3cb87dc399da842ca72111fd7e46ac67" && raw.length >= 128) {
-            const curV = BigInt("0x" + raw.slice(0, 64));
-            const reqV = BigInt("0x" + raw.slice(64, 128));
-            kind = (lang === "ru" ? "[ПОДПИСЬ ТРАНША / VoteCast] Голосов: " : "[TRANCHE SIGNED / VoteCast] Votes: ") + curV + " / " + reqV;
-          } else if (t0 === "0xb098a592c213bb65419fbec76799a12091bcb1ab0dfc0890bbc386f7980378e3") {
-            kind = lang === "ru" ? "[РЕГИСТРАЦИЯ НОДЫ / NodeRegistered] Залог 0.01 ETH" : "[NODE REGISTERED] 0.01 ETH Stake";
-          } else if (t0 === "0x910d700537ab950f4adfca411d1786b79ad3554012efa38a605d2470263b7524") {
-            kind = lang === "ru" ? "[ЗАПРОС ВЫВОДА / ReleaseRequested]" : "[RELEASE REQUESTED]";
-          }
-          const tx = lg.transactionHash || "";
-          const url = "https://" + "optimism-sepolia" + "." + "blockscout" + "." + "com/tx/" + tx;
-          lines.push("#" + (logs.length - idx) + " | Block #" + blk + " | " + kind + "<br>&nbsp;&nbsp;Tx: <a href=\"" + url + "\" target=\"_blank\" style=\"color:#7dd3fc; text-decoration:underline; word-break:break-all;\">" + tx + "</a>");
-        });
-      } catch (e) { lines.push("[WARN] RPC: " + e.message); }
-      box.innerHTML = lines.join("<br>");
-      if (btn) btn.textContent = I18N[lang].btnRefreshTr;
-    }
-
-        let logOpen = false;
-    function syncLogBtn() {
-      const b = document.getElementById("btnLogToggle");
-      if (b) b.textContent = lang === "ru"
-        ? (logOpen ? "📋 Лог ▴" : "📋 Лог ▾")
-        : (logOpen ? "📋 Log ▴" : "📋 Log ▾");
-      const d = document.getElementById("btnDry");
-      if (d) d.textContent = lang === "ru"
-        ? (logOpen ? "⚡ Dry-Run тест ▴" : "⚡ Dry-Run тест ▾")
-        : (logOpen ? "⚡ Dry-Run Test ▴" : "⚡ Dry-Run Test ▾");
-    }
-    function toggleLog() {
-      logOpen = !logOpen;
-      const wrap = document.getElementById("logWrap"), panel = document.getElementById("logPanel"), card = document.querySelector("#topOracleBlock .card");
-      if (wrap) wrap.classList.toggle("open", logOpen);
-      syncLogBtn();
-      if (logOpen) {
-        setTimeout(() => triggerBounce(card), 540);
+        setTimeout(() => {
+          btn?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
       } else {
-        setTimeout(() => triggerBounce(card), 540);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
-    let cfgOpen = false;
-    async function toggleCfg() { setTimeout(syncAlarmBtnFromCfg, 150);
-      cfgOpen = !cfgOpen;
-      const wrap = document.getElementById("cfgWrap"), box = document.getElementById("cfgBox"), lb = document.getElementById("logBox");
-      if (wrap) wrap.classList.toggle("open", cfgOpen);
-      if (cfgOpen) {
-        try {
-          const r = await fetch("/api/config");
-          window._rawCfg = await r.text(); syncAlarmBtnFromCfg(); document.getElementById("cfgText").value = trText(window._rawCfg, CFG_PAIRS);
-        } catch (e) {}
-        setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
-      } else {
-        setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
-      }
-    }
-    async function saveCfg() {
-      await fetch("/api/config", { method: "POST", body: document.getElementById("cfgText").value });
-      alert(lang === "ru" ? "Настройки сохранены в oracle/config.env" : "Settings saved to oracle/config.env");
-      cfgOpen = false;
-      const wrap = document.getElementById("cfgWrap"), lb = document.getElementById("logBox");
-      if (wrap) wrap.classList.remove("open");
-      setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
-      pollStatus();
-    }
-
-    applyLang();
-    function trText(txt, pairs) {
-      if (!txt || lang === "ru") return txt;
-      let res = txt;
-      for (let i = 0; i < pairs.length; i++) {
-        res = res.split(pairs[i][0]).join(pairs[i][1]);
-      }
-      return res;
-    }
-    const LOG_PAIRS = [
-      ["Журнал пуст. Нажмите «Запустить Оракул» или «Dry-Run тест».", "Log is empty. Click «Start Oracle» or «Dry-Run Test»."],
-      ["--- Запуск демона Оракула PKOIN22 ---", "--- Starting PKOIN22 Oracle Daemon ---"],
-      ["--- Оракул остановлен оператором ---", "--- Oracle stopped by operator ---"],
-      ["Код обновлён из Git (oracle/config.env сохранён):", "Code updated from Git (oracle/config.env preserved):"],
-      ["Не удалось обновить автоматически:", "Auto-update failed:"],
-      ["=== DRY-RUN ПРОВЕРКА СВЯЗИ С НОДОЙ BASTYON (", "=== DRY-RUN BASTYON NODE CONNECTION CHECK ("],
-      ["Текущая высота цепи Bastyon:", "Current Bastyon chain height:"],
-      ["| Финализированная (tip - 6):", "| Finalized (tip - 6):"],
-      ["Активных Z-шлюзов («сообщающихся сосудов»):", "Active Z-gateways (communicating vessels):"],
-      ["Рекомендуемый приёмный Z-шлюз (мин. баланс):", "Recommended receiving Z-gateway (min balance):"],
-      ["Блок #", "Block #"],
-      [": найдено депозитов в мост =", ": bridge deposits found ="],
-      ["Тестовый Merkle Root (double SHA-256, LE):", "Test Merkle Root (double SHA-256, LE):"],
-      ["=== DRY-RUN ЗАВЕРШЁН УСПЕШНО ===", "=== DRY-RUN COMPLETED SUCCESSFULLY ==="],
-      ["Валидатор EVM=", "Validator EVM="],
-      ["запущен | Шлюзов=", "started | Gateways="],
-      ["без валидного OP_RETURN (требуется возврат)", "without valid OP_RETURN (refund required)"],
-      ["ожидает глубину", "awaiting depth"],
-      ["блоков", "blocks"],
-      ["Депозит в", "Deposit to"],
-      ["| Голос за", "| Vote for"],
-      ["отправлен:", "submitted:"],
-      ["Депозит", "Deposit"],
-      ["Обнаружен нетронутый UTXO", "Detected untouched UTXO"],
-      ["-> доступен рубеж:", "-> milestone available:"],
-      ["ЗАПРОС ВЫВОДА", "WITHDRAWAL REQUEST"],
-      ["(шлюз:", "(gateway:"],
-      ["-> Подписана часть мультисига", "-> Multisig partial signature created"],
-      ["Ошибка итерации демона:", "Daemon loop error:"],
-      ["Ожидание запуска...", "Waiting to start..."]
-    ];
-    const CFG_PAIRS = [];
-    const saved = localStorage.getItem("pkoin22_val_addr");
-    if (saved) document.getElementById("nodeAddr").value = saved;
-    pollStatus().then(() => loadTranches());
-    setInterval(pollStatus, 1200);
-  
-    let daoExpanded = false;
-    let lastPauseId = null;
 
     function toggleDaoPanel() {
       daoExpanded = !daoExpanded;
       const wrap = document.getElementById("daoWrap");
-      const panel = document.getElementById("daoPanel");
-      const top = document.getElementById("topOracleBlock");
       const btn = document.getElementById("btnDaoToggle");
-      wrap.classList.toggle("open", daoExpanded);
-      btn.textContent = daoExpanded
-        ? "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴"
-        : "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾";
+      const valBtn = document.getElementById("btnValToggle");
+      if (wrap) wrap.classList.toggle("open", daoExpanded);
+      if (btn) {
+        btn.textContent = daoExpanded
+          ? "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴"
+          : "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾";
+      }
       if (daoExpanded) {
-        if (top) top.classList.remove("block-bounce");
-        if (panel) panel.classList.remove("block-bounce");
-        document.body.style.paddingBottom = Math.max(18, window.innerHeight - 120) + "px";
         loadDaoState();
         setTimeout(() => {
-          smoothScrollDynamic(
-            () => btn ? Math.max(0, Math.round(btn.getBoundingClientRect().top + window.scrollY - 8)) : wrap.offsetTop,
-            900,
-            () => triggerBounce(panel)
-          );
-        }, 80);
+          btn?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 140);
       } else {
-        if (panel) panel.classList.remove("block-bounce");
         setTimeout(() => {
-          smoothScrollDynamic(
-            () => 0,
-            620,
-            () => {
-              if (!valOpen && !daoExpanded) {
-                document.body.style.paddingBottom = "18px";
-              }
-              triggerBounce(top);
-            }
-          );
-        }, 620);
+          valBtn?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
       }
     }
 
