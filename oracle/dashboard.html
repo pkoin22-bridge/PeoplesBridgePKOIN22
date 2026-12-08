@@ -386,6 +386,58 @@
         <div id="trancheBox" class="tranchebox">Инициализация журнала траншей...</div>
       </div>
     </div>
+
+    <div style="text-align:center; margin-top:10px;">
+      <button class="btn-val-3d" id="btnDaoToggle" onclick="toggleDaoPanel()">⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾</button>
+    </div>
+
+    <div id="daoWrap" class="val-hinge-wrap">
+      <div id="daoPanel" class="card val-hinge-panel" style="margin-bottom:0;">
+        <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Конституционное DAO-управление (Кворум 55% / Вето 22%)</span>
+          <button class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadDaoState(this)">↻ Обновить</button>
+        </div>
+        <div class="grid3" style="grid-template-columns:repeat(4,1fr); margin-bottom:10px;">
+          <div class="stat"><div class="stat-lbl">Комиссия (OP)</div><div id="daoFeeVal" class="stat-val">—</div></div>
+          <div class="stat"><div class="stat-lbl">Пропорция</div><div id="daoSplitVal" class="stat-val">—</div></div>
+          <div class="stat"><div class="stat-lbl">Кворум / Вето</div><div id="daoReqVal" class="stat-val">—</div></div>
+          <div class="stat"><div class="stat-lbl">Статус моста</div><div id="daoPauseVal" class="stat-val">—</div></div>
+        </div>
+
+        <div style="background:rgba(15,23,42,0.55); border:1px solid #1e293b; border-radius:8px; padding:10px; margin-bottom:10px;">
+          <div style="font-size:12px; font-weight:700; margin-bottom:6px; color:#e2e8f0;">Новая инициатива DAO:</div>
+          <div class="row" style="gap:6px; margin-bottom:6px;">
+            <select id="daoNewType" onchange="updateDaoInputHint()" style="flex:1; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:12px;">
+              <option value="0">0 — Общий вопрос DAO</option>
+              <option value="1">1 — Комиссия моста в Optimism (0–500 bps)</option>
+              <option value="2">2 — Пропорция пул/ноды (0–10000 bps нодам)</option>
+              <option value="3">3 — Обновление архитектуры моста</option>
+            </select>
+            <input id="daoNewVal" type="number" placeholder="Числовой параметр (0 если не нужен)" style="flex:1;" />
+          </div>
+          <div class="row" style="gap:6px; margin-bottom:6px;">
+            <input id="daoNewAddr" placeholder="Адрес нового модуля 0x... (только для архитектуры, иначе пусто)" style="flex:1;" />
+          </div>
+          <div class="row" style="gap:6px; margin-bottom:0;">
+            <input id="daoNewDesc" placeholder="Описание инициативы и ссылка на обсуждение в Bastyon..." style="flex:1;" />
+            <button class="btn-start" onclick="submitNewDao()">Вынести на голосование</button>
+          </div>
+        </div>
+
+        <div style="background:rgba(127,29,29,0.2); border:1px solid rgba(220,38,38,0.4); border-radius:8px; padding:8px 10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div id="daoPauseInfo" style="font-size:11.5px; color:#fca5a5;">Открытых голосований за экстренную паузу сейчас нет.</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btnPauseApprove" class="btn-start" style="display:none; padding:4px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить паузу/запуск</button>
+            <button class="btn-sec" style="padding:4px 9px; font-size:11px; border-color:#dc2626; color:#fca5a5;" onclick="daoTx({action:'pause_submit', targetState:true}, 'Инициировать ЭКСТРЕННУЮ ОСТАНОВКУ моста (кворум 22%)?')">⚠ Экстренная пауза</button>
+            <button class="btn-sec" style="padding:4px 9px; font-size:11px; border-color:#16a34a; color:#86efac;" onclick="daoTx({action:'pause_submit', targetState:false}, 'Инициировать ВОЗОБНОВЛЕНИЕ работы моста (кворум 22%)?')">▶ Снять паузу</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Активные и завершённые голосования DAO:</div>
+        <div id="daoListBox" class="tranchebox" style="max-height:240px;">Нажмите «↻ Обновить» для загрузки предложений из блокчейна...</div>
+      </div>
+    </div>
+
     <div style="text-align:center; font-size:11px; color:#64748b; margin-top:16px; padding-top:10px; border-top:1px solid #1e293b;">
       People's Bridge PKOIN22 &bull; <span style="color:#38bdf8; font-weight:600;">Web3 &amp; DAO</span> &bull; <span style="color:#94a3b8; font-weight:600;">v1.3.0-testnet</span> &bull; Apache 2.0 &bull; Pocketnet Core Compatible
       <div style="margin-top:4px;">Copyright (C) 2026 PKOIN22 Guardians</div>
