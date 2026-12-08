@@ -429,10 +429,10 @@
                 <input id="daoNewAddr" placeholder="Адрес нового модуля 0x... (только для архитектуры, иначе пусто)" style="flex:1;" />
               </div>
               <div style="margin-bottom:6px;">
-                <textarea id="daoNewDesc" rows="3" oninput="updateDaoDescBytes()" placeholder="Подробное описание инициативы и ссылка на обсуждение в Bastyon (до 256 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
+                <textarea id="daoNewDesc" rows="3" oninput="updateDaoDescBytes()" placeholder="Подробное описание инициативы и ссылка на обсуждение в Bastyon (до 512 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <span id="daoDescCounter" style="font-size:11px; color:#94a3b8;">0 / 256 байт</span>
+                <span id="daoDescCounter" style="font-size:11px; color:#94a3b8;">0 / 512 байт</span>
                 <button id="t_btnDaoSubmit" class="btn-start" onclick="submitNewDao()">Вынести на голосование</button>
               </div>
             </div>
@@ -440,10 +440,10 @@
             <div style="background:rgba(127,29,29,0.2); border:1px solid rgba(220,38,38,0.4); border-radius:8px; padding:9px 10px; margin-bottom:10px;">
               <div id="daoPauseInfo" style="font-size:11.5px; color:#fca5a5; margin-bottom:6px;">Открытых голосований за экстренную паузу нет (окно 24 ч, защита от спама активна).</div>
               <div style="margin-bottom:6px;">
-                <textarea id="daoPauseReason" rows="3" oninput="updatePauseReasonBytes()" placeholder="Обязательная причина остановки / возобновления моста и ссылка на разбор (до 256 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
+                <textarea id="daoPauseReason" rows="3" oninput="updatePauseReasonBytes()" placeholder="Обязательная причина остановки / возобновления моста и ссылка на разбор (до 512 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span id="daoPauseCounter" style="font-size:11px; color:#fca5a5;">0 / 256 байт</span>
+                <span id="daoPauseCounter" style="font-size:11px; color:#fca5a5;">0 / 512 байт</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
                   <button id="t_btnPauseStop" class="btn-stop" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (обязательна причина; за неподтверждённые тревоги пауза для ноды растёт: 24 ч → 3 д → 1–3 нед → 1–12 мес)." onclick="submitPauseWithReason(true)" aria-label="Экстренная остановка моста">
@@ -591,9 +591,9 @@
         daoValPh1: "Комиссия bps (0..500, напр. 30 = 0.30%)",
         daoValPh2: "Доля нод bps (0..10000, напр. 2000 = 20%)",
         daoAddrPh: "Адрес нового модуля 0x... (только для архитектуры, иначе пусто)",
-        daoDescPh: "Подробное описание инициативы и ссылка на обсуждение в Bastyon (до 256 байт)...",
+        daoDescPh: "Подробное описание инициативы и ссылка на обсуждение в Bastyon (до 512 байт)...",
         btnDaoSubmit: "Вынести на голосование",
-        daoPausePh: "Обязательная причина остановки / возобновления моста (до 256 байт)...",
+        daoPausePh: "Обязательная причина остановки / возобновления моста (до 512 байт)...",
         daoListHead: "Голосования DAO (кнопки <b>За</b> / <b>Отозвать</b> / <b>Вето</b> / <b>Исполнить</b> справа):",
         daoListInit: "Нажмите «↻ Обновить» для загрузки предложений из блокчейна...",
         bytesWord: "байт", pausedOn: "НА ПАУЗЕ", pausedOff: "Активен",
@@ -620,9 +620,9 @@
         daoValPh1: "Fee in bps (0..500, e.g. 30 = 0.30%)",
         daoValPh2: "Nodes share bps (0..10000, e.g. 2000 = 20%)",
         daoAddrPh: "New module address 0x... (architecture upgrade only, else blank)",
-        daoDescPh: "Proposal description & Bastyon discussion link (up to 256 bytes on-chain)...",
+        daoDescPh: "Proposal description & Bastyon discussion link (up to 512 bytes on-chain)...",
         btnDaoSubmit: "Submit Proposal",
-        daoPausePh: "Mandatory reason for bridge pause / resume (up to 256 bytes on-chain)...",
+        daoPausePh: "Mandatory reason for bridge pause / resume (up to 512 bytes on-chain)...",
         daoListHead: "DAO Proposals (<b>Vote For</b> / <b>Revoke</b> / <b>Veto</b> / <b>Execute</b> on the right):",
         daoListInit: "Click «↻ Refresh» to load on-chain DAO proposals...",
         bytesWord: "bytes", pausedOn: "PAUSED", pausedOff: "Active",
@@ -1156,7 +1156,7 @@
       const bytes = new TextEncoder().encode(txt).length;
       const el = document.getElementById("daoDescCounter");
       el.textContent = `${bytes} / 256 ${(DAO_I18N[lang] || DAO_I18N.ru).bytesWord}`;
-      el.style.color = bytes > 256 ? "#f87171" : "#94a3b8";
+      el.style.color = bytes > 512 ? "#f87171" : "#94a3b8";
     }
 
     function updatePauseReasonBytes() {
@@ -1164,7 +1164,7 @@
       const bytes = new TextEncoder().encode(txt).length;
       const el = document.getElementById("daoPauseCounter");
       el.textContent = `${bytes} / 256 ${(DAO_I18N[lang] || DAO_I18N.ru).bytesWord}`;
-      el.style.color = bytes > 256 ? "#f87171" : "#fca5a5";
+      el.style.color = bytes > 512 ? "#f87171" : "#fca5a5";
     }
 
     let _pendingPauseAction = null;
@@ -1188,19 +1188,19 @@
         if (reasonEl) reasonEl.focus();
         if (box && txtEl) {
           txtEl.innerHTML = lang === "en"
-            ? "<b>Reason required:</b> please enter the reason for halting or resuming the bridge above (1–256 bytes)."
-            : "<b>Требуется причина:</b> укажите обязательную причину остановки или запуска моста в поле выше (1–256 байт).";
+            ? "<b>Reason required:</b> please enter the reason for halting or resuming the bridge above (1–512 bytes)."
+            : "<b>Требуется причина:</b> укажите обязательную причину остановки или запуска моста в поле выше (1–512 байт).";
           if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Close" : "Понятно";
           if (okBtn) okBtn.style.display = "none";
           box.style.display = "block";
         }
         return;
       }
-      if (bytes > 256) {
+      if (bytes > 512) {
         if (box && txtEl) {
           txtEl.innerHTML = lang === "en"
-            ? `<b>Reason too long:</b> ${bytes} bytes (max 256 bytes).`
-            : `<b>Причина слишком длинная:</b> ${bytes} байт (максимум 256 байт).`;
+            ? `<b>Reason too long:</b> ${bytes} bytes (max 512 bytes).`
+            : `<b>Причина слишком длинная:</b> ${bytes} байт (максимум 512 байт).`;
           if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Close" : "Понятно";
           if (okBtn) okBtn.style.display = "none";
           box.style.display = "block";

@@ -172,7 +172,7 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
     }
 
     function submitPauseProposal(bool _freeze, string calldata _reason) external onlyActiveNode returns (uint256) {
-        require(bytes(_reason).length > 0 && bytes(_reason).length <= 256, "Bridge: Pause reason required (1..256 chars)");
+        require(bytes(_reason).length > 0 && bytes(_reason).length <= 512, "Bridge: Pause reason required (1..512 chars)");
         if (pauseProposalNonce > 0) {
             PauseProposal storage prev = pauseProposals[pauseProposalNonce];
             require(prev.isExecuted || block.timestamp >= prev.createdAt + PAUSE_WINDOW, "Bridge: Active pause proposal < 24h");
@@ -234,7 +234,7 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
         string calldata _description
     ) external onlyActiveNode returns (uint256) {
         require(_pType <= uint8(DaoProposalType.ArchitectureUpgrade), "Bridge: Invalid proposal type");
-        require(bytes(_description).length > 0 && bytes(_description).length <= 256, "Bridge: Invalid description");
+        require(bytes(_description).length > 0 && bytes(_description).length <= 512, "Bridge: Invalid description");
 
         DaoProposalType pType = DaoProposalType(_pType);
         if (pType == DaoProposalType.CommissionRate) {
