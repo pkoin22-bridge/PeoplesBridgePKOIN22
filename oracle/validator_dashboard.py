@@ -1,6 +1,7 @@
 import urllib.request, http.server, json, os, subprocess, time, base64, signal
 from pathlib import Path
 from auto_discover import find_bastyon_cookie
+from dao_manager import get_dao_state, send_dao_tx
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ORACLE_DIR = BASE_DIR / "oracle"
@@ -162,6 +163,133 @@ def get_git_update_info(fetch_remote=False):
         "update_available": bool(has_remote and latest and latest != cur),
     }
 
+
+DAO_HELPER_CODE = r"""
+import json, os, sys
+from web3 import Web3
+from eth_account import Account
+
+ABI = [
+    {"inputs":[],"name":"currentCommissionBps","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"currentNodeRewardShareBps","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"currentActiveCount","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"paused","outputs":[{"type":"bool"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"daoProposalNonce","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"type":"uint256"}],"name":"daoProposals","outputs":[
+        {"name":"pType","type":"uint8"},{"name":"newValue","type":"uint256"},{"name":"targetAddress","type":"address"},
+        {"name":"description","type":"string"},{"name":"proposer","type":"address"},{"name":"votesCount","type":"uint256"},
+        {"name":"vetoCount","type":"uint256"},{"name":"quorumReachedAt","type":"uint256"},
+        {"name":"approved","type":"bool"},{"name":"vetoed","type":"bool"},{"name":"executed","type":"bool"}
+    ],"stateMutability":"view","type":"function"},
+    {"inputs":[{"type":"uint256"},{"type":"address"}],"name":"hasVotedDao","outputs":[{"type":"bool"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"type":"uint256"},{"type":"address"}],"name":"hasVetoedDao","outputs":[{"type":"bool"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"pauseProposalNonce","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"type":"uint256"}],"name":"pauseProposals","outputs":[
+        {"name":"targetState","type":"bool"},{"name":"votesCount","type":"uint256"},{"name":"executed","type":"bool"}
+    ],"stateMutability":"view","type":"function"},
+    {"inputs":[{"type":"uint8"},{"type":"uint256"},{"type":"address"},{"type":"string"}],"name":"submitDaoProposal","outputs":[{"type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"uint256"}],"name":"voteDaoProposal","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"uint256"}],"name":"revokeDaoVote","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"uint256"}],"name":"vetoDaoProposal","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"uint256"}],"name":"revokeDaoVeto","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"uint256"}],"name":"executeDaoProposal","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"bool"}],"name":"submitPauseProposal","outputs":[{"type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"uint256"}],"name":"approvePauseProposal","outputs":[],"stateMutability":"nonpayable","type":"function"}
+]
+
+mode = sys.argv[1]
+rpc_url = os.environ.get("OP_RPC", "")
+bridge_addr = os.environ.get("BRIDGE_ADDR", "")
+node_addr = os.environ.get("NODE_ADDR", "")
+pk = os.environ.get("PK_TMP", "")
+
+w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 8}))
+c = w3.eth.contract(address=Web3.to_checksum_address(bridge_addr), abi=ABI)
+
+if mode == "state":
+    active = c.functions.currentActiveCount().call()
+    req_q = max(1, (active * 5500 + 9999) // 10000)
+    req_v = max(1, (active * 2200 + 9999) // 10000)
+    nonce = c.functions.daoProposalNonce().call()
+    props = []
+    n_chk = Web3.to_checksum_address(node_addr) if node_addr else None
+    for pid in range(max(1, nonce - 14), nonce + 1):
+        p = c.functions.daoProposals(pid).call()
+        props.append({
+            "id": pid, "pType": p[0], "newValue": p[1], "targetAddress": p[2],
+            "description": p[3], "proposer": p[4], "votesCount": p[5], "vetoCount": p[6],
+            "quorumReachedAt": p[7], "approved": p[8], "vetoed": p[9], "executed": p[10],
+            "hasVoted": c.functions.hasVotedDao(pid, n_chk).call() if n_chk else False,
+            "hasVetoed": c.functions.hasVetoedDao(pid, n_chk).call() if n_chk else False,
+        })
+    p_nonce = c.functions.pauseProposalNonce().call()
+    last_pause = None
+    if p_nonce > 0:
+        pp = c.functions.pauseProposals(p_nonce).call()
+        last_pause = {"id": p_nonce, "targetState": pp[0], "votesCount": pp[1], "executed": pp[2]}
+    print(json.dumps({
+        "ok": True,
+        "commissionBps": c.functions.currentCommissionBps().call(),
+        "nodeShareBps": c.functions.currentNodeRewardShareBps().call(),
+        "paused": c.functions.paused().call(),
+        "activeCount": active,
+        "reqQuorum": req_q,
+        "reqVeto": req_v,
+        "proposals": list(reversed(props)),
+        "lastPause": last_pause
+    }))
+elif mode == "tx":
+    data = json.loads(os.environ.get("TX_DATA", "{}"))
+    acct = Account.from_key(pk)
+    act = data.get("action")
+    if act == "submit":
+        fn = c.functions.submitDaoProposal(
+            int(data["pType"]), int(data.get("newValue", 0)),
+            Web3.to_checksum_address(data.get("targetAddress") or "0x0000000000000000000000000000000000000000"),
+            str(data["description"])
+        )
+    elif act == "vote":
+        fn = c.functions.voteDaoProposal(int(data["propId"]))
+    elif act == "revoke_vote":
+        fn = c.functions.revokeDaoVote(int(data["propId"]))
+    elif act == "veto":
+        fn = c.functions.vetoDaoProposal(int(data["propId"]))
+    elif act == "revoke_veto":
+        fn = c.functions.revokeDaoVeto(int(data["propId"]))
+    elif act == "execute":
+        fn = c.functions.executeDaoProposal(int(data["propId"]))
+    elif act == "pause_submit":
+        fn = c.functions.submitPauseProposal(bool(data["targetState"]))
+    elif act == "pause_approve":
+        fn = c.functions.approvePauseProposal(int(data["propId"]))
+    else:
+        raise ValueError("Unknown action")
+    tx = fn.build_transaction({
+        "from": acct.address,
+        "nonce": w3.eth.get_transaction_count(acct.address),
+        "chainId": w3.eth.chain_id,
+    })
+    signed = acct.sign_transaction(tx)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
+    print(json.dumps({"ok": True, "txHash": tx_hash.hex()}))
+"""
+
+def run_dao_helper(mode, cfg, extra_env=None):
+    py_bin = str(VENV_PY) if VENV_PY.exists() else "python3"
+    env = dict(os.environ)
+    env["OP_RPC"] = cfg.get("OP_RPC_URL", "")
+    env["BRIDGE_ADDR"] = cfg.get("BRIDGE_CONTRACT_ADDRESS", "")
+    env["NODE_ADDR"] = get_node_addr(cfg)
+    env["PK_TMP"] = cfg.get("ORACLE_EVM_PRIVATE_KEY", "").strip()
+    if extra_env:
+        env.update(extra_env)
+    try:
+        out = subprocess.check_output([py_bin, "-c", DAO_HELPER_CODE, mode], env=env, stderr=subprocess.STDOUT, timeout=15).decode("utf-8", errors="replace").strip()
+        return json.loads(out.splitlines()[-1])
+    except Exception as e:
+        err = getattr(e, "output", b"").decode("utf-8", errors="replace") if hasattr(e, "output") else str(e)
+        return {"ok": False, "error": err.strip().splitlines()[-1] if err.strip() else str(e)}
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args): pass
     def do_GET(self):
@@ -184,8 +312,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             out.update(rpc_info)
             payload = json.dumps(out).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
+                elif self.path == "/api/dao_state":
+            cfg = read_env()
+            info = run_dao_helper("state", cfg)
+            payload = json.dumps(info).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/check_update":
             info = get_git_update_info(fetch_remote=True)
+            payload = json.dumps(info).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
+        elif self.path == "/api/dao":
+            cfg = read_env()
+            n_addr = get_node_addr(cfg)
+            info = get_dao_state(cfg.get("OP_RPC_URL", ""), cfg.get("BRIDGE_CONTRACT_ADDRESS", ""), n_addr)
             payload = json.dumps(info).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/config":
@@ -232,6 +371,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _addr_cache = ("", "")
             _rpc_cache["ts"] = 0.0
             self.send_response(200); self.end_headers()
+                elif self.path == "/api/dao_tx":
+            body = self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode("utf-8")
+            cfg = read_env()
+            res = run_dao_helper("tx", cfg, {"TX_DATA": body})
+            with open(LOG_FILE, "a", encoding="utf-8") as lf:
+                if res.get("ok"):
+                    lf.write(f"\n[DAO] Транзакция отправлена в Optimism: {res.get('txHash')}\n")
+                else:
+                    lf.write(f"\n[DAO-ERR] Ошибка транзакции DAO: {res.get('error')}\n")
+            payload = json.dumps(res).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
+        elif self.path == "/api/dao_action":
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode("utf-8") or "{}")
+            cfg = read_env()
+            res = send_dao_tx(cfg.get("OP_RPC_URL", ""), cfg.get("BRIDGE_CONTRACT_ADDRESS", ""), cfg.get("ORACLE_EVM_PRIVATE_KEY", ""), body.get("action", ""), body)
+            if res.get("ok"):
+                with open(LOG_FILE, "a", encoding="utf-8") as lf:
+                    lf.write(f"[DAO] Отправлена транзакция ({body.get('action')}): {res.get('txHash')}\n")
+            payload = json.dumps(res).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/apply_update":
             try:
                 out = subprocess.check_output(["git", "pull", "--ff-only"], cwd=str(BASE_DIR), stderr=subprocess.STDOUT, timeout=15).decode("utf-8", errors="replace").strip()

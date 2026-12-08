@@ -792,6 +792,154 @@
     if (saved) document.getElementById("nodeAddr").value = saved;
     pollStatus().then(() => loadTranches());
     setInterval(pollStatus, 1200);
+  
+    let daoExpanded = false;
+    let lastPauseId = null;
+
+    function toggleDaoPanel() {
+      const wrap = document.getElementById("daoWrap");
+      const btn = document.getElementById("btnDaoToggle");
+      daoExpanded = !daoExpanded;
+      if (daoExpanded) {
+        wrap.classList.add("open");
+        btn.textContent = "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴";
+        loadDaoState();
+      } else {
+        wrap.classList.remove("open");
+        btn.textContent = "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾";
+      }
+    }
+
+    function updateDaoInputHint() {
+      const t = document.getElementById("daoNewType").value;
+      const inp = document.getElementById("daoNewVal");
+      if (t === "1") inp.placeholder = "Комиссия bps (0..500, напр. 30 = 0.30%)";
+      else if (t === "2") inp.placeholder = "Доля нод bps (0..10000, напр. 2000 = 20%)";
+      else inp.placeholder = "Числовой параметр (0 если не нужен)";
+    }
+
+    async function loadDaoState(btn) {
+      const box = document.getElementById("daoListBox");
+      if (btn) btn.disabled = true;
+      try {
+        const r = await fetch("/api/dao_state");
+        const d = await r.json();
+        if (!d.ok) {
+          box.innerHTML = `<span style="color:#f87171;">Ошибка чтения контракта: ${d.error || "проверьте OP_RPC_URL и BRIDGE_CONTRACT_ADDRESS"}</span>`;
+          return;
+        }
+        document.getElementById("daoFeeVal").textContent = (d.commissionBps / 100).toFixed(2) + "%";
+        const nPct = Math.round(d.nodeShareBps / 100);
+        document.getElementById("daoSplitVal").textContent = `${100 - nPct}% пул / ${nPct}% ноды`;
+        document.getElementById("daoReqVal").textContent = `${d.reqQuorum} / ${d.reqVeto} из ${d.activeCount}`;
+        const pEl = document.getElementById("daoPauseVal");
+        pEl.textContent = d.paused ? "НА ПАУЗЕ" : "Активен";
+        pEl.style.color = d.paused ? "#f87171" : "#22c55e";
+
+        const pBtn = document.getElementById("btnPauseApprove");
+        const pInfo = document.getElementById("daoPauseInfo");
+        if (d.lastPause && !d.lastPause.executed) {
+          lastPauseId = d.lastPause.id;
+          pBtn.style.display = "inline-block";
+          pInfo.innerHTML = `Активное экстренное голосование <b>#${d.lastPause.id}</b> (${d.lastPause.targetState ? "ОСТАНОВКА моста" : "ЗАПУСК моста"}): голосов <b>${d.lastPause.votesCount}</b>.`;
+        } else {
+          lastPauseId = null;
+          pBtn.style.display = "none";
+          pInfo.textContent = "Открытых голосований за экстренную паузу сейчас нет.";
+        }
+
+        if (!d.proposals || d.proposals.length === 0) {
+          box.textContent = "Предложений DAO пока нет. Вы можете создать первое предложение выше.";
+          return;
+        }
+        const typeNames = ["Общий вопрос DAO", "Комиссия моста (OP)", "Пропорция 80/20", "Архитектура моста"];
+        const nowSec = Math.floor(Date.now() / 1000);
+        box.innerHTML = d.proposals.map(p => {
+          let valTxt = "";
+          if (p.pType === 1) valTxt = ` → <b>${(p.newValue / 100).toFixed(2)}%</b>`;
+          else if (p.pType === 2) valTxt = ` → <b>${100 - Math.round(p.newValue/100)}% пул / ${Math.round(p.newValue/100)}% ноды</b>`;
+          else if (p.pType === 3 && p.targetAddress && !p.targetAddress.endsWith("00000000")) valTxt = ` → <code>${p.targetAddress.slice(0,10)}...</code>`;
+
+          let statusBadge = `<span style="color:#38bdf8;">Сбор голосов (55%)</span>`;
+          if (p.vetoed) statusBadge = `<span style="color:#f87171;">Отклонено по Вето (22%)</span>`;
+          else if (p.executed) statusBadge = `<span style="color:#22c55e;">Исполнено ✓</span>`;
+          else if (p.approved) {
+            const left = (p.quorumReachedAt + 7 * 86400) - nowSec;
+            statusBadge = left > 0
+              ? `<span style="color:#facc15;">Кворум набран • Таймлок: ещё ${Math.ceil(left / 3600)} ч.</span>`
+              : `<span style="color:#4ade80;">Готово к исполнению!</span>`;
+          }
+
+          let btns = "";
+          if (!p.approved && !p.vetoed && !p.executed) {
+            btns += !p.hasVoted
+              ? `<button class="btn-start" style="padding:3px 8px; font-size:11px;" onclick="daoTx({action:'vote', propId:${p.id}}, 'Проголосовать ЗА предложение #${p.id}?')">За</button>`
+              : `<button class="btn-sec" style="padding:3px 8px; font-size:11px;" onclick="daoTx({action:'revoke_vote', propId:${p.id}}, 'Отозвать свой голос ЗА по предложению #${p.id}?')">Отозвать голос</button>`;
+          } else if (p.approved && !p.vetoed && !p.executed) {
+            const left = (p.quorumReachedAt + 7 * 86400) - nowSec;
+            if (left > 0) {
+              btns += !p.hasVetoed
+                ? `<button class="btn-sec" style="padding:3px 8px; font-size:11px; border-color:#dc2626; color:#fca5a5;" onclick="daoTx({action:'veto', propId:${p.id}}, 'Наложить ВЕТО на предложение #${p.id}?')">Вето</button>`
+                : `<button class="btn-sec" style="padding:3px 8px; font-size:11px;" onclick="daoTx({action:'revoke_veto', propId:${p.id}}, 'Отозвать своё ВЕТО по предложению #${p.id}?')">Отозвать вето</button>`;
+            } else {
+              btns += `<button class="btn-start" style="padding:3px 8px; font-size:11px;" onclick="daoTx({action:'execute', propId:${p.id}}, 'Применить принятое решение #${p.id} в блокчейне?')">Исполнить</button>`;
+            }
+          }
+
+          return `<div style="border-bottom:1px solid #1e293b; padding:7px 0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-size:12px;"><b>#${p.id}</b> [${typeNames[p.pType] || "DAO"}]${valTxt} — ${statusBadge}</div>
+              <div style="font-size:11.5px; color:#cbd5e1; margin:2px 0;">${p.description}</div>
+              <div style="font-size:10.5px; color:#94a3b8;">За: <b>${p.votesCount}/${d.reqQuorum}</b> • Вето: <b>${p.vetoCount}/${d.reqVeto}</b> • Автор: ${p.proposer.slice(0,8)}...</div>
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">${btns}</div>
+          </div>`;
+        }).join("");
+      } catch (e) {
+        box.textContent = "Ошибка связи с сервером пульта: " + e;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function daoTx(payload, confirmText) {
+      if (confirmText && !confirm(confirmText)) return;
+      try {
+        const r = await fetch("/api/dao_tx", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload)
+        });
+        const res = await r.json();
+        if (res.ok) {
+          alert("Транзакция отправлена в сеть Optimism!\nHash: " + res.txHash);
+          setTimeout(() => loadDaoState(), 2500);
+        } else {
+          alert("Ошибка отправки транзакции:\n" + (res.error || "неизвестная ошибка"));
+        }
+      } catch (e) {
+        alert("Ошибка сети: " + e);
+      }
+    }
+
+    function submitNewDao() {
+      const pType = Number(document.getElementById("daoNewType").value);
+      const newValue = Number(document.getElementById("daoNewVal").value || 0);
+      const targetAddress = document.getElementById("daoNewAddr").value.trim();
+      const description = document.getElementById("daoNewDesc").value.trim();
+      if (!description) {
+        alert("Укажите описание инициативы!");
+        return;
+      }
+      daoTx({action: "submit", pType, newValue, targetAddress, description}, "Вынести эту инициативу на голосование Оракулов в Optimism?");
+    }
+
+    function approveLastPause() {
+      if (lastPauseId) {
+        daoTx({action: "pause_approve", propId: lastPauseId}, `Подтвердить экстренное голосование #${lastPauseId}?`);
+      }
+    }
+
   </script>
 
 
