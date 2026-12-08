@@ -66,7 +66,7 @@
     .tranchebox { background:#0b1120; border:0.65px solid #334155; border-radius:8px; padding:12px; font-family:monospace; font-size:12px; color:#38bdf8; min-height:150px; max-height:230px; overflow-y:auto; line-height:1.55; }
     .logbox { background:#050811; border:0.65px solid var(--border); border-radius:8px; padding:10px 12px; font-family:monospace; font-size:11.5px; color:#4ade80; height:125px; overflow-y:auto; white-space:pre-wrap; line-height:1.4; }
     .val-hinge-wrap { perspective:750px; overflow:hidden; max-height:0; margin-top:0; padding-bottom:0; transition:max-height 0.62s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.62s cubic-bezier(0.4, 0, 0.2, 1), padding-bottom 0.62s cubic-bezier(0.4, 0, 0.2, 1); }
-    .val-hinge-wrap.open { max-height:660px; margin-top:12px; padding-bottom:4px; overflow:hidden; transition:max-height 0.62s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.62s cubic-bezier(0.4, 0, 0.2, 1), padding-bottom 0.62s cubic-bezier(0.4, 0, 0.2, 1); }
+    .val-hinge-wrap.open { max-height:1600px; margin-top:12px; padding-bottom:4px; overflow:hidden; transition:max-height 0.62s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.62s cubic-bezier(0.4, 0, 0.2, 1), padding-bottom 0.62s cubic-bezier(0.4, 0, 0.2, 1); }
     .val-hinge-panel { transform-origin:top center; opacity:1; transform:translateY(-100%) rotateX(-18deg); transition:transform 0.62s cubic-bezier(0.4, 0, 0.2, 1); }
     .val-hinge-wrap.open .val-hinge-panel { opacity:1; transform:translateY(0) rotateX(0deg); }
     .block-bounce { animation:blockBounce 0.68s cubic-bezier(0.25,0.46,0.45,0.94); }
@@ -402,7 +402,7 @@
         </div>
 
         <div id="daoWrap" class="val-hinge-wrap">
-          <div id="daoPanel" class="card val-hinge-panel" style="margin-bottom:0;">
+          <div id="daoPanel" class="val-hinge-panel" style="margin-bottom:0; padding-top:12px; border-top:1px solid #1e293b;">
             <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
               <span>Конституционное DAO-управление (Кворум 55% / Вето 22%)</span>
               <button class="btn-sec" style="padding:4px 10px; font-size:11px; text-transform:none;" onclick="loadDaoState(this)">↻ Обновить</button>
