@@ -1,4 +1,4 @@
-from alarm import is_alarm_sound_enabled, play_system_alarm
+from alarm import get_active_alarm, is_alarm_sound_enabled, play_system_alarm, start_persistent_alarm, stop_persistent_alarm
 import urllib.request, http.server, json, os, subprocess, time, base64, signal
 from pathlib import Path
 from auto_discover import find_bastyon_cookie
@@ -367,8 +367,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _rpc_cache["ts"] = 0.0
             self.send_response(200); self.end_headers()
         elif self.path == "/api/test_alarm":
-            play_system_alarm(is_emergency=True, force=True)
-            payload = json.dumps({"ok": True}).encode("utf-8")
+            if get_active_alarm().get("active"):
+                stop_persistent_alarm()
+            else:
+                start_persistent_alarm(reason="Тестовый сигнал корабельной тревоги (нажмите «Отключить сигнал»)", prop_id=0, force=True)
+            payload = json.dumps({"ok": True, "alarm": get_active_alarm()}).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
+        elif self.path == "/api/stop_alarm":
+            stop_persistent_alarm()
+            payload = json.dumps({"ok": True, "alarm": get_active_alarm()}).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/dao_tx":
             body = self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode("utf-8")

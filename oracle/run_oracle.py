@@ -9,7 +9,7 @@ import struct
 import subprocess
 import tempfile
 import wave
-from alarm import is_alarm_sound_enabled, play_system_alarm
+from alarm import is_alarm_sound_enabled, play_system_alarm, start_persistent_alarm, stop_persistent_alarm
 from web3 import Web3
 from auto_discover import find_bastyon_cookie
 from bastyon_client import BastyonRPC, make_leaf, build_merkle_tree, required_confirmations
@@ -236,7 +236,11 @@ def run_daemon(
                             f"[ALARM 🚨 OP #{pev['blockNumber']}] {act_lbl} (предложение #{pargs['propId']}) | "
                             f"Инициатор: {pargs['proposer']} | Причина: {pargs['reason']}"
                         )
-                        play_system_alarm(is_emergency=is_stop)
+                        if is_stop:
+                            start_persistent_alarm(reason=f"Предложение #{pargs['propId']}: {pargs['reason']}", prop_id=int(pargs["propId"]))
+                        else:
+                            stop_persistent_alarm()
+                            play_system_alarm(is_emergency=False)
                 except Exception as pe:
                     print(f"[WARN] Ошибка проверки событий паузы: {pe}")
 
