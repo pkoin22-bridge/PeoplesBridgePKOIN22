@@ -12,7 +12,8 @@ import wave
 
 ORACLE_DIR = os.path.dirname(os.path.abspath(__file__))
 ALARM_FLAG_PATH = os.path.join(ORACLE_DIR, "alarm.active")
-GENERAL_QUARTERS_WAV = os.path.join(ORACLE_DIR, "general_quarters_alarm.wav")
+ALARM_AUDIO_WAV = os.path.join(ORACLE_DIR, "general_quarters_alarm.wav")
+SEAMLESS_LOOP_WAV = "/tmp/pkoin22_gq_seamless.wav"
 _alarm_thread = None
 _alarm_lock = threading.Lock()
 _current_proc = None
@@ -62,24 +63,41 @@ def stop_persistent_alarm():
             except Exception:
                 pass
             _current_proc = None
-    for pat in ("general_quarters_alarm.wav", "pkoin22_alarm"):
+    for pat in ("pkoin22_gq_seamless.wav", "general_quarters_alarm.wav", "pkoin22_alarm"):
         try:
             subprocess.run(["pkill", "-9", "-f", pat], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception:
             pass
 
-def _build_fallback_wav() -> str:
+def _get_seamless_wav() -> str:
+    if os.path.exists(ALARM_AUDIO_WAV) and os.path.getsize(ALARM_AUDIO_WAV) > 1000:
+        if shutil.which("ffmpeg"):
+            try:
+                src_mtime = os.path.getmtime(ALARM_AUDIO_WAV)
+                if not os.path.exists(SEAMLESS_LOOP_WAV) or os.path.getmtime(SEAMLESS_LOOP_WAV) < src_mtime:
+                    # Срезаем пустую тишину с начала и конца файла для идеально бесшовного цикла
+                    subprocess.run([
+                        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                        "-i", ALARM_AUDIO_WAV,
+                        "-af", "silenceremove=start_periods=1:start_silence=0.02:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.02:start_threshold=-45dB,areverse",
+                        SEAMLESS_LOOP_WAV
+                    ], check=True)
+                if os.path.exists(SEAMLESS_LOOP_WAV) and os.path.getsize(SEAMLESS_LOOP_WAV) > 1000:
+                    return SEAMLESS_LOOP_WAV
+            except Exception:
+                pass
+        return ALARM_AUDIO_WAV
+
     sr = 48000
-    frames = bytearray(b"\x00\x00" * int(sr * 0.65))
-    for p in range(3):
+    frames = bytearray()
+    for _ in range(3):
         n = int(sr * 0.30)
         for i in range(n):
             t = i / sr
             env = min(1.0, i / 400.0, (n - i) / 400.0)
             raw = math.tanh(2.2 * sum((1.0 / k) * math.sin(2 * math.pi * 340.0 * k * t) for k in range(1, 7)))
             frames.extend(struct.pack("<h", int(26000 * env * raw)))
-        if p < 2:
-            frames.extend(b"\x00\x00" * int(sr * 0.22))
+        frames.extend(b"\x00\x00" * int(sr * 0.22))
     fd, wav_path = tempfile.mkstemp(prefix="pkoin22_alarm_", suffix=".wav")
     os.close(fd)
     with wave.open(wav_path, "wb") as wf:
@@ -94,54 +112,65 @@ def play_system_alarm(is_emergency: bool = True, force: bool = False):
     try:
         if platform.system().lower() == "windows":
             import winsound
-            if os.path.exists(GENERAL_QUARTERS_WAV):
-                winsound.PlaySound(GENERAL_QUARTERS_WAV, winsound.SND_FILENAME)
+            wav_w = ALARM_AUDIO_WAV if os.path.exists(ALARM_AUDIO_WAV) else _get_seamless_wav()
+            if is_emergency:
+                winsound.PlaySound(wav_w, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP)
+                while os.path.exists(ALARM_FLAG_PATH):
+                    time.sleep(0.05)
+                winsound.PlaySound(None, 0)
             else:
-                for _ in range(3):
-                    winsound.Beep(340, 300)
-                    time.sleep(0.22)
+                winsound.PlaySound(wav_w, winsound.SND_FILENAME)
             return
 
-        use_custom = os.path.exists(GENERAL_QUARTERS_WAV) and os.path.getsize(GENERAL_QUARTERS_WAV) > 1000
-        wav_path = GENERAL_QUARTERS_WAV if use_custom else _build_fallback_wav()
-
+        wav_path = _get_seamless_wav()
         env = dict(os.environ)
         if hasattr(os, "getuid"):
             env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
         env.setdefault("DISPLAY", ":0")
 
-        for player in ("paplay", "pw-play", "aplay", "afplay"):
-            if shutil.which(player):
-                proc = subprocess.Popen([player, wav_path], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                with _alarm_lock:
-                    _current_proc = proc
-                while proc.poll() is None:
-                    if is_emergency and not os.path.exists(ALARM_FLAG_PATH):
-                        try:
-                            proc.kill()
-                        except Exception:
-                            pass
-                        break
-                    time.sleep(0.04)
-                if not use_custom:
+        # Бесшовное аппаратное зацикливание без перезапуска процесса и без паузы на стыке
+        if is_emergency and shutil.which("ffplay"):
+            proc = subprocess.Popen(
+                ["ffplay", "-nodisp", "-loglevel", "quiet", "-loop", "0", wav_path],
+                env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
+            with _alarm_lock:
+                _current_proc = proc
+            while proc.poll() is None:
+                if not os.path.exists(ALARM_FLAG_PATH):
                     try:
-                        os.remove(wav_path)
+                        proc.kill()
                     except Exception:
                         pass
+                    break
+                time.sleep(0.04)
+            return
+
+        for player in ("paplay", "pw-play", "aplay", "afplay"):
+            if shutil.which(player):
+                while not is_emergency or os.path.exists(ALARM_FLAG_PATH):
+                    proc = subprocess.Popen([player, wav_path], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    with _alarm_lock:
+                        _current_proc = proc
+                    while proc.poll() is None:
+                        if is_emergency and not os.path.exists(ALARM_FLAG_PATH):
+                            try:
+                                proc.kill()
+                            except Exception:
+                                pass
+                            return
+                        time.sleep(0.04)
+                    if not is_emergency:
+                        return
                 return
         print("\a", end="", flush=True)
     except Exception:
         pass
 
 def _persistent_alarm_loop():
-    while os.path.exists(ALARM_FLAG_PATH):
-        info = get_active_alarm()
-        force = bool(info.get("force", False))
-        play_system_alarm(is_emergency=True, force=force)
-        for _ in range(14):
-            if not os.path.exists(ALARM_FLAG_PATH):
-                return
-            time.sleep(0.1)
+    info = get_active_alarm()
+    force = bool(info.get("force", False))
+    play_system_alarm(is_emergency=True, force=force)
 
 def start_persistent_alarm(reason: str = "Экстренная тревога моста", prop_id: int = 0, force: bool = False):
     if not force and not is_alarm_sound_enabled():
