@@ -1,7 +1,6 @@
 import urllib.request, http.server, json, os, subprocess, time, base64, signal
 from pathlib import Path
 from auto_discover import find_bastyon_cookie
-from dao_manager import get_dao_state, send_dao_tx
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ORACLE_DIR = BASE_DIR / "oracle"
@@ -312,19 +311,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             out.update(rpc_info)
             payload = json.dumps(out).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
-                elif self.path == "/api/dao_state":
+        elif self.path == "/api/dao_state":
             cfg = read_env()
             info = run_dao_helper("state", cfg)
             payload = json.dumps(info).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/check_update":
             info = get_git_update_info(fetch_remote=True)
-            payload = json.dumps(info).encode("utf-8")
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
-        elif self.path == "/api/dao":
-            cfg = read_env()
-            n_addr = get_node_addr(cfg)
-            info = get_dao_state(cfg.get("OP_RPC_URL", ""), cfg.get("BRIDGE_CONTRACT_ADDRESS", ""), n_addr)
             payload = json.dumps(info).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/config":
@@ -371,7 +364,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _addr_cache = ("", "")
             _rpc_cache["ts"] = 0.0
             self.send_response(200); self.end_headers()
-                elif self.path == "/api/dao_tx":
+        elif self.path == "/api/dao_tx":
             body = self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode("utf-8")
             cfg = read_env()
             res = run_dao_helper("tx", cfg, {"TX_DATA": body})
@@ -380,15 +373,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     lf.write(f"\n[DAO] Транзакция отправлена в Optimism: {res.get('txHash')}\n")
                 else:
                     lf.write(f"\n[DAO-ERR] Ошибка транзакции DAO: {res.get('error')}\n")
-            payload = json.dumps(res).encode("utf-8")
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
-        elif self.path == "/api/dao_action":
-            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode("utf-8") or "{}")
-            cfg = read_env()
-            res = send_dao_tx(cfg.get("OP_RPC_URL", ""), cfg.get("BRIDGE_CONTRACT_ADDRESS", ""), cfg.get("ORACLE_EVM_PRIVATE_KEY", ""), body.get("action", ""), body)
-            if res.get("ok"):
-                with open(LOG_FILE, "a", encoding="utf-8") as lf:
-                    lf.write(f"[DAO] Отправлена транзакция ({body.get('action')}): {res.get('txHash')}\n")
             payload = json.dumps(res).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/apply_update":
