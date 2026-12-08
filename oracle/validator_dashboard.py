@@ -164,7 +164,8 @@ def get_git_update_info(fetch_remote=False):
 
 
 DAO_HELPER_CODE = r"""
-import json, os, sys
+import json
+from alarm import is_alarm_sound_enabled, play_system_alarm, os, sys
 from web3 import Web3
 from eth_account import Account
 
@@ -365,11 +366,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _rpc_cache["ts"] = 0.0
             self.send_response(200); self.end_headers()
         elif self.path == "/api/test_alarm":
-            py_bin = str(VENV_PY) if VENV_PY.exists() else "python3"
-            subprocess.Popen(
-                [py_bin, "-c", "import sys; sys.path.insert(0, 'oracle'); import run_oracle; run_oracle.play_system_alarm(True)"],
-                cwd=str(ROOT_DIR), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-            )
+            play_system_alarm(True, force=True)
             payload = json.dumps({"ok": True}).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/dao_tx":

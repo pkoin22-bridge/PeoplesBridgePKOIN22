@@ -9,6 +9,7 @@ import struct
 import subprocess
 import tempfile
 import wave
+from alarm import is_alarm_sound_enabled, play_system_alarm
 from web3 import Web3
 from auto_discover import find_bastyon_cookie
 from bastyon_client import BastyonRPC, make_leaf, build_merkle_tree, required_confirmations
