@@ -63,14 +63,18 @@ abstract contract BridgeStorageAndEvents {
     mapping(address => bool) public isLiquidityPioneer;
     uint256 public releaseNonce;
 
+    uint256 public constant PAUSE_WINDOW = 24 hours;
     struct PauseProposal {
         bool pauseAction;
+        uint256 createdAt;
         uint256 votesCount;
         bool isExecuted;
+        string reason;
     }
     uint256 public pauseProposalNonce;
     mapping(uint256 => PauseProposal) public pauseProposals;
     mapping(uint256 => mapping(address => bool)) public hasVotedPause;
+    mapping(address => uint256) public lastPauseProposalAt;
 
     enum DaoProposalType { GeneralGovernance, CommissionRate, RewardShareSplit, ArchitectureUpgrade }
 
@@ -109,6 +113,7 @@ abstract contract BridgeStorageAndEvents {
     event GasCompensationClaimed(address indexed validator, uint256 amount);
     event NodeRewardsClaimed(address indexed validator, uint256 amount);
     event LiquidityPioneerUpdated(address indexed pioneer, bool status);
+    event PauseProposalSubmitted(uint256 indexed propId, bool pauseAction, address indexed proposer, string reason);
     event DaoProposalSubmitted(uint256 indexed propId, uint8 indexed pType, uint256 newValue, address indexed targetAddress, address proposer, string description);
     event DaoProposalVoted(uint256 indexed propId, address indexed validator, uint256 votesCount, uint256 requiredVotes);
     event DaoQuorumReached(uint256 indexed propId, uint256 votesCount, uint256 unlockTimestamp);

@@ -155,16 +155,35 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
         emit ReleaseRequested(currentNonce, msg.sender, _amount, _bastyonAddress);
     }
 
-    function submitPauseProposal(bool _freeze) external onlyActiveNode returns (uint256) {
+    function submitPauseProposal(bool _freeze, string calldata _reason) external onlyActiveNode returns (uint256) {
+        require(bytes(_reason).length > 0 && bytes(_reason).length <= 256, "Bridge: Pause reason required (1..256 chars)");
+        require(
+            lastPauseProposalAt[msg.sender] == 0 || block.timestamp >= lastPauseProposalAt[msg.sender] + PAUSE_WINDOW,
+            "Bridge: Pause proposal 24h cooldown"
+        );
+        if (pauseProposalNonce > 0) {
+            PauseProposal storage prev = pauseProposals[pauseProposalNonce];
+            require(prev.isExecuted || block.timestamp >= prev.createdAt + PAUSE_WINDOW, "Bridge: Active pause proposal < 24h");
+        }
+
+        lastPauseProposalAt[msg.sender] = block.timestamp;
         uint256 propId = ++pauseProposalNonce;
-        pauseProposals[propId] = PauseProposal({pauseAction: _freeze, votesCount: 1, isExecuted: false});
+        pauseProposals[propId] = PauseProposal({
+            pauseAction: _freeze,
+            createdAt: block.timestamp,
+            votesCount: 1,
+            isExecuted: false,
+            reason: _reason
+        });
         hasVotedPause[propId][msg.sender] = true;
+        emit PauseProposalSubmitted(propId, _freeze, msg.sender, _reason);
         return propId;
     }
 
     function approvePauseProposal(uint256 _propId) external onlyActiveNode {
         PauseProposal storage prop = pauseProposals[_propId];
         require(!prop.isExecuted, "Bridge: Already executed");
+        require(block.timestamp < prop.createdAt + PAUSE_WINDOW, "Bridge: Pause proposal expired (>24h)");
         require(!hasVotedPause[_propId][msg.sender], "Bridge: Already voted");
 
         hasVotedPause[_propId][msg.sender] = true;

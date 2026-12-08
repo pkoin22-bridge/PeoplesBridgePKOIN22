@@ -172,7 +172,7 @@ ABI = [
     {"inputs":[],"name":"currentCommissionBps","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
     {"inputs":[],"name":"currentNodeRewardShareBps","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
     {"inputs":[],"name":"currentActiveCount","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"paused","outputs":[{"type":"bool"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"mintFrozen","outputs":[{"type":"bool"}],"stateMutability":"view","type":"function"},
     {"inputs":[],"name":"daoProposalNonce","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"daoProposals","outputs":[
         {"name":"pType","type":"uint8"},{"name":"newValue","type":"uint256"},{"name":"targetAddress","type":"address"},
@@ -184,7 +184,7 @@ ABI = [
     {"inputs":[{"type":"uint256"},{"type":"address"}],"name":"hasVetoedDao","outputs":[{"type":"bool"}],"stateMutability":"view","type":"function"},
     {"inputs":[],"name":"pauseProposalNonce","outputs":[{"type":"uint256"}],"stateMutability":"view","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"pauseProposals","outputs":[
-        {"name":"targetState","type":"bool"},{"name":"votesCount","type":"uint256"},{"name":"executed","type":"bool"}
+        {"name":"pauseAction","type":"bool"},{"name":"createdAt","type":"uint256"},{"name":"votesCount","type":"uint256"},{"name":"isExecuted","type":"bool"},{"name":"reason","type":"string"}
     ],"stateMutability":"view","type":"function"},
     {"inputs":[{"type":"uint8"},{"type":"uint256"},{"type":"address"},{"type":"string"}],"name":"submitDaoProposal","outputs":[{"type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"voteDaoProposal","outputs":[],"stateMutability":"nonpayable","type":"function"},
@@ -192,7 +192,7 @@ ABI = [
     {"inputs":[{"type":"uint256"}],"name":"vetoDaoProposal","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"revokeDaoVeto","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"executeDaoProposal","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[{"type":"bool"}],"name":"submitPauseProposal","outputs":[{"type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"bool"},{"type":"string"}],"name":"submitPauseProposal","outputs":[{"type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"approvePauseProposal","outputs":[],"stateMutability":"nonpayable","type":"function"}
 ]
 
@@ -225,12 +225,12 @@ if mode == "state":
     last_pause = None
     if p_nonce > 0:
         pp = c.functions.pauseProposals(p_nonce).call()
-        last_pause = {"id": p_nonce, "targetState": pp[0], "votesCount": pp[1], "executed": pp[2]}
+        last_pause = {"id": p_nonce, "targetState": pp[0], "createdAt": pp[1], "votesCount": pp[2], "executed": pp[3], "reason": pp[4]}
     print(json.dumps({
         "ok": True,
         "commissionBps": c.functions.currentCommissionBps().call(),
         "nodeShareBps": c.functions.currentNodeRewardShareBps().call(),
-        "paused": c.functions.paused().call(),
+        "paused": c.functions.mintFrozen().call(),
         "activeCount": active,
         "reqQuorum": req_q,
         "reqVeto": req_v,
@@ -258,7 +258,7 @@ elif mode == "tx":
     elif act == "execute":
         fn = c.functions.executeDaoProposal(int(data["propId"]))
     elif act == "pause_submit":
-        fn = c.functions.submitPauseProposal(bool(data["targetState"]))
+        fn = c.functions.submitPauseProposal(bool(data["targetState"]), str(data.get("reason", "")))
     elif act == "pause_approve":
         fn = c.functions.approvePauseProposal(int(data["propId"]))
     else:

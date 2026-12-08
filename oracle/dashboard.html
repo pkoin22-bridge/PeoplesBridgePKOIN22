@@ -418,22 +418,28 @@
           <div class="row" style="gap:6px; margin-bottom:6px;">
             <input id="daoNewAddr" placeholder="Адрес нового модуля 0x... (только для архитектуры, иначе пусто)" style="flex:1;" />
           </div>
-          <div class="row" style="gap:6px; margin-bottom:0;">
-            <input id="daoNewDesc" placeholder="Описание инициативы и ссылка на обсуждение в Bastyon..." style="flex:1;" />
+          <div style="margin-bottom:6px;">
+            <textarea id="daoNewDesc" rows="3" oninput="updateDaoDescBytes()" placeholder="Подробное описание инициативы и ссылка на обсуждение в Bastyon (до 256 байт в блокчейн)..." style="width:100%; box-sizing:border-box; resize:vertical; overflow-y:auto; max-height:140px; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 9px; font-size:12px; font-family:inherit; line-height:1.4;"></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span id="daoDescCounter" style="font-size:11px; color:#94a3b8;">0 / 256 байт</span>
             <button class="btn-start" onclick="submitNewDao()">Вынести на голосование</button>
           </div>
         </div>
 
-        <div style="background:rgba(127,29,29,0.2); border:1px solid rgba(220,38,38,0.4); border-radius:8px; padding:8px 10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div id="daoPauseInfo" style="font-size:11.5px; color:#fca5a5;">Открытых голосований за экстренную паузу сейчас нет.</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="btnPauseApprove" class="btn-start" style="display:none; padding:4px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить паузу/запуск</button>
-            <button class="btn-sec" style="padding:4px 9px; font-size:11px; border-color:#dc2626; color:#fca5a5;" onclick="daoTx({action:'pause_submit', targetState:true}, 'Инициировать ЭКСТРЕННУЮ ОСТАНОВКУ моста (кворум 22%)?')">⚠ Экстренная пауза</button>
-            <button class="btn-sec" style="padding:4px 9px; font-size:11px; border-color:#16a34a; color:#86efac;" onclick="daoTx({action:'pause_submit', targetState:false}, 'Инициировать ВОЗОБНОВЛЕНИЕ работы моста (кворум 22%)?')">▶ Снять паузу</button>
+        <div style="background:rgba(127,29,29,0.2); border:1px solid rgba(220,38,38,0.4); border-radius:8px; padding:9px 10px; margin-bottom:10px;">
+          <div id="daoPauseInfo" style="font-size:11.5px; color:#fca5a5; margin-bottom:6px;">Открытых голосований за экстренную паузу нет (окно 24 ч, защита от спама активна).</div>
+          <div class="row" style="gap:6px; margin-bottom:0; flex-wrap:wrap;">
+            <input id="daoPauseReason" placeholder="Обязательная причина остановки / возобновления моста (до 256 байт)..." style="flex:1; min-width:200px;" />
+            <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
+            <button class="btn-sec" style="padding:5px 9px; font-size:11px; border-color:#dc2626; color:#fca5a5;" onclick="submitPauseWithReason(true)">⚠ Экстренная пауза</button>
+            <button class="btn-sec" style="padding:5px 9px; font-size:11px; border-color:#16a34a; color:#86efac;" onclick="submitPauseWithReason(false)">▶ Снять паузу</button>
           </div>
         </div>
 
-        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Активные и завершённые голосования DAO:</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+          <span style="font-size:12px; color:var(--muted);">Голосования DAO (кнопки <b>За</b> / <b>Отозвать</b> / <b>Вето</b> / <b>Исполнить</b> справа от каждого вопроса):</span>
+        </div>
         <div id="daoListBox" class="tranchebox" style="max-height:240px;">Нажмите «↻ Обновить» для загрузки предложений из блокчейна...</div>
       </div>
     </div>
@@ -915,14 +921,16 @@
 
         const pBtn = document.getElementById("btnPauseApprove");
         const pInfo = document.getElementById("daoPauseInfo");
-        if (d.lastPause && !d.lastPause.executed) {
+        const nowS = Math.floor(Date.now() / 1000);
+        if (d.lastPause && !d.lastPause.executed && (nowS - (d.lastPause.createdAt || 0) < 86400)) {
           lastPauseId = d.lastPause.id;
           pBtn.style.display = "inline-block";
-          pInfo.innerHTML = `Активное экстренное голосование <b>#${d.lastPause.id}</b> (${d.lastPause.targetState ? "ОСТАНОВКА моста" : "ЗАПУСК моста"}): голосов <b>${d.lastPause.votesCount}</b>.`;
+          pBtn.textContent = `Подтвердить #${d.lastPause.id}`;
+          pInfo.innerHTML = `Активное голосование <b>#${d.lastPause.id}</b> (${d.lastPause.targetState ? "ОСТАНОВКА моста" : "ЗАПУСК моста"}) • голосов: <b>${d.lastPause.votesCount}</b><br><span style="color:#fde68a;">Причина: ${d.lastPause.reason || "—"}</span>`;
         } else {
           lastPauseId = null;
           pBtn.style.display = "none";
-          pInfo.textContent = "Открытых голосований за экстренную паузу сейчас нет.";
+          pInfo.textContent = "Открытых голосований за экстренную паузу нет (окно 24 ч, антиспам активен).";
         }
 
         if (!d.proposals || d.proposals.length === 0) {
@@ -997,6 +1005,30 @@
       } catch (e) {
         alert("Ошибка сети: " + e);
       }
+    }
+
+
+    function updateDaoDescBytes() {
+      const txt = document.getElementById("daoNewDesc").value || "";
+      const bytes = new TextEncoder().encode(txt).length;
+      const el = document.getElementById("daoDescCounter");
+      el.textContent = `${bytes} / 256 байт`;
+      el.style.color = bytes > 256 ? "#f87171" : "#94a3b8";
+    }
+
+    function submitPauseWithReason(targetState) {
+      const reason = (document.getElementById("daoPauseReason").value || "").trim();
+      const bytes = new TextEncoder().encode(reason).length;
+      if (!reason) {
+        alert("Укажите обязательную причину остановки или запуска моста!");
+        return;
+      }
+      if (bytes > 256) {
+        alert(`Причина слишком длинная (${bytes} байт, максимум 256 байт).`);
+        return;
+      }
+      const label = targetState ? "ЭКСТРЕННУЮ ОСТАНОВКУ" : "ВОЗОБНОВЛЕНИЕ работы";
+      daoTx({action: "pause_submit", targetState, reason}, `Инициировать ${label} моста (кворум 22%)?\nПричина: ${reason}`);
     }
 
     function submitNewDao() {
