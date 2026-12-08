@@ -198,6 +198,7 @@
       transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.55s cubic-bezier(0.4, 0, 0.2, 1), border-top-color 0.2s ease 0.4s !important;
     }
     [data-tip] { position: relative; }
+    [data-tip].tip-left::after { right: auto; left: 0; }
     [data-tip]::after {
       content: attr(data-tip);
       position: absolute;
@@ -351,8 +352,8 @@
             <textarea id="cfgText" rows="9"></textarea>
             <div class="row" style="margin-top:8px; margin-bottom:0; gap:6px; flex-wrap:wrap; align-items:center;">
               <button id="t_btnSave" class="btn-start" onclick="saveCfg()">Сохранить настройки</button>
-              <button id="btnAlarmToggle" class="btn-sec" style="box-sizing:border-box; width:32px; height:32px; min-width:32px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border-color:#f59e0b; color:#fde68a;" data-tip="Звук тревоги: ВКЛ (нажмите, чтобы отключить)." onclick="toggleAlarmSetting()" aria-label="Звук тревоги"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
-              <button id="t_btnTestAlarm" class="btn-sec" style="box-sizing:border-box; width:32px; height:32px; min-width:32px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center;" data-tip="Включить тестовый корабельный сигнал тревоги." onclick="toggleTestAlarm(this)" aria-label="Тест или отключение сигнала тревоги"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+              <button id="btnAlarmToggle" class="btn-sec tip-left" style="box-sizing:border-box; width:32px; height:32px; min-width:32px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; font-size:16px; line-height:1; border-color:#f59e0b;" data-tip="Системный звук тревоги: ВКЛ." onclick="toggleAlarmSetting()" aria-label="Звук тревоги">🔔</button>
+              <button id="t_btnTestAlarm" class="btn-sec tip-left" style="box-sizing:border-box; width:32px; height:32px; min-width:32px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; font-size:16px; line-height:1;" data-tip="Включить тестовый звуковой сигнал тревоги (нажмите повторно для остановки)." onclick="toggleTestAlarm(this)" aria-label="Тест или отключение сигнала тревоги">🔊</button>
             </div>
           </div>
         </div>
@@ -1252,20 +1253,21 @@
       const m = txt.match(/^ALARM_SOUND_ENABLED=(.*)$/m);
       const off = m && ["0", "false", "no", "off"].includes(m[1].trim().toLowerCase());
       btn.style.borderColor = off ? "#475569" : "#f59e0b";
-      btn.style.color = off ? "#94a3b8" : "#fde68a";
+      btn.textContent = off ? "🔕" : "🔔";
       btn.setAttribute("data-tip", off
-        ? (lang === "en" ? "Alarm Sound: OFF (click to enable)" : "Звук тревоги: ВЫКЛ (нажмите, чтобы включить)")
-        : (lang === "en" ? "Alarm Sound: ON (click to disable)" : "Звук тревоги: ВКЛ (нажмите, чтобы отключить)")
+        ? (lang === "en"
+            ? "System Alarm Sound: OFF. Background Oracle daemon will stay silent on emergency Optimism bridge pause events (banner and log still update). Click to enable sound."
+            : "Системный звук тревоги: ВЫКЛ. Фоновый демон Оракула не будет включать звуковой сигнал при экстренных событиях моста в сети Optimism (останутся баннер в пульте и запись в логе). Нажмите, чтобы включить звук.")
+        : (lang === "en"
+            ? "System Alarm Sound: ON. If any validator initiates an emergency bridge halt in Optimism, the background Oracle daemon will immediately trigger a continuous audio alarm and OS alert — even when the browser is closed. Click to mute."
+            : "Системный звук тревоги: ВКЛ. Если один из валидаторов инициирует экстренную остановку моста в сети Optimism, фоновый демон Оракула сразу включит непрерывный звуковой сигнал и системное уведомление ОС — даже если браузер полностью закрыт. Нажмите, чтобы отключить звук.")
       );
-      btn.innerHTML = off
-        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>'
-        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
     }
 
     function syncSpeakerBtn() {
       const btn = document.getElementById("t_btnTestAlarm");
       if (!btn) return;
-      btn.className = _alarmCurrentlyActive ? "btn-stop" : "btn-sec";
+      btn.className = _alarmCurrentlyActive ? "btn-stop tip-left" : "btn-sec tip-left";
       btn.style.width = "32px";
       btn.style.height = "32px";
       btn.style.minWidth = "32px";
@@ -1273,13 +1275,13 @@
       btn.style.display = "inline-flex";
       btn.style.alignItems = "center";
       btn.style.justifyContent = "center";
+      btn.style.fontSize = "16px";
+      btn.style.lineHeight = "1";
+      btn.textContent = _alarmCurrentlyActive ? "🔇" : "🔊";
       btn.setAttribute("data-tip", _alarmCurrentlyActive
-        ? (lang === "en" ? "Stop active alarm signal" : "Остановить сигнал тревоги")
-        : (lang === "en" ? "Trigger test General Quarters alarm signal" : "Включить тестовый корабельный сигнал тревоги")
+        ? (lang === "en" ? "Stop active audio alarm signal." : "Остановить активный звуковой сигнал тревоги.")
+        : (lang === "en" ? "Trigger test audio alarm signal (click again to stop)." : "Включить тестовый звуковой сигнал тревоги (нажмите повторно для остановки).")
       );
-      btn.innerHTML = _alarmCurrentlyActive
-        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
-        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     }
 
     async function toggleAlarmSetting() {
