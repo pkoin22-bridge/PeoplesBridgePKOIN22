@@ -436,8 +436,12 @@
             <span id="daoPauseCounter" style="font-size:11px; color:#fca5a5;">0 / 256 байт</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
-              <button class="btn-sec" style="padding:5px 9px; font-size:11px; border-color:#dc2626; color:#fca5a5;" onclick="submitPauseWithReason(true)">⚠ Экстренная пауза</button>
-              <button class="btn-sec" style="padding:5px 9px; font-size:11px; border-color:#16a34a; color:#86efac;" onclick="submitPauseWithReason(false)">▶ Снять паузу</button>
+              <button class="btn-stop" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (1 инициатива от ноды раз в 24 ч, обязательна причина)." onclick="submitPauseWithReason(true)" aria-label="Экстренная остановка моста">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </button>
+              <button class="btn-start" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Возобновление работы моста (кворум 22% активных нод): применяется после устранения уязвимости, сверки резервов в Z-шлюзах Bastyon и подтверждения безопасности работы протокола (обязательна причина запуска)." onclick="submitPauseWithReason(false)" aria-label="Возобновление работы моста">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
             </div>
           </div>
         </div>
