@@ -366,7 +366,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             _rpc_cache["ts"] = 0.0
             self.send_response(200); self.end_headers()
         elif self.path == "/api/test_alarm":
-            play_system_alarm(True, force=True)
+            play_system_alarm(is_emergency=True, force=True)
             payload = json.dumps({"ok": True}).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(payload)
         elif self.path == "/api/dao_tx":
