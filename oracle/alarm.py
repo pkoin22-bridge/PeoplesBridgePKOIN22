@@ -78,26 +78,38 @@ def _build_red_alert_wav(is_emergency: bool = True) -> str:
                 val = int(18000 * env * math.sin(2.0 * math.pi * freq * (i / sample_rate)))
                 frames.extend(struct.pack("<h", val))
     else:
-        # Киношный клаксон "Красная тревога" (корабли / подлодки / звездолёты):
-        # Двойной нисходящий импульс "УУУ-ууу ... УУУ-ууу" (820 Гц -> 360 Гц)
+        # Классический флотский / бункерный клаксон погружения "AHOOGA" (подлодки, суда, бункеры):
+        # Хриплая электромеханическая мембрана (~215 Гц с резкими гармониками) + характерный подъём и сброс "А-УУУ-га!"
         for pulse in range(2):
-            dur = 0.48
+            dur = 0.54
             n = int(sample_rate * dur)
             phase = 0.0
             for i in range(n):
-                t = i / sample_rate
                 p = i / float(n)
-                env = min(1.0, i / (sample_rate * 0.02)) * min(1.0, (n - i) / (sample_rate * 0.04))
-                # Плавный спад частоты от 820 Гц до 360 Гц (характерный "whoop-down" клаксон)
-                freq = 820.0 - 460.0 * (p ** 0.75)
+                env = min(1.0, i / (sample_rate * 0.015)) * min(1.0, (n - i) / (sample_rate * 0.03))
+                # Контур высоты тона "А-УУУ-га": быстрый разгон мотора вверх (0..18%), плато (18..78%), резкий спад (78..100%)
+                if p < 0.18:
+                    freq = 165.0 + 65.0 * (p / 0.18)
+                elif p < 0.78:
+                    freq = 230.0 - 8.0 * ((p - 0.18) / 0.60)
+                else:
+                    freq = 222.0 - 72.0 * (((p - 0.78) / 0.22) ** 1.3)
+
                 phase += 2.0 * math.pi * freq / sample_rate
-                # Плотный тембр клаксона (основной тон + 2-я и 3-я гармоники с мягким клиппингом)
-                raw = math.sin(phase) + 0.42 * math.sin(2.0 * phase) + 0.22 * math.sin(3.0 * phase)
-                clipped = math.tanh(raw * 1.45)
-                val = int(24000 * env * clipped)
+                # Жёсткий хриплый тембр мембраны клаксона (нечётные и чётные гармоники + жёсткое насыщение)
+                horn = (
+                    1.00 * math.sin(phase)
+                    + 0.75 * math.sin(2.0 * phase)
+                    + 0.65 * math.sin(3.0 * phase)
+                    + 0.50 * math.sin(4.0 * phase)
+                    + 0.35 * math.sin(5.0 * phase)
+                    + 0.25 * math.sin(6.0 * phase)
+                )
+                clipped = math.tanh(horn * 1.9)
+                val = int(26000 * env * clipped)
                 frames.extend(struct.pack("<h", val))
             if pulse == 0:
-                frames.extend(b"\x00\x00" * int(sample_rate * 0.14))
+                frames.extend(b"\x00\x00" * int(sample_rate * 0.20))
 
     fd, wav_path = tempfile.mkstemp(prefix="pkoin22_alarm_", suffix=".wav")
     os.close(fd)
