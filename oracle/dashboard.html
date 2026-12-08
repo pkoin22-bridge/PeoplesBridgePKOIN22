@@ -849,16 +849,41 @@
     let lastPauseId = null;
 
     function toggleDaoPanel() {
-      const wrap = document.getElementById("daoWrap");
-      const btn = document.getElementById("btnDaoToggle");
       daoExpanded = !daoExpanded;
+      const wrap = document.getElementById("daoWrap");
+      const panel = document.getElementById("daoPanel");
+      const top = document.getElementById("topOracleBlock");
+      const btn = document.getElementById("btnDaoToggle");
+      wrap.classList.toggle("open", daoExpanded);
+      btn.textContent = daoExpanded
+        ? "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴"
+        : "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾";
       if (daoExpanded) {
-        wrap.classList.add("open");
-        btn.textContent = "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▴";
+        if (top) top.classList.remove("block-bounce");
+        if (panel) panel.classList.remove("block-bounce");
+        document.body.style.paddingBottom = Math.max(18, window.innerHeight - 120) + "px";
         loadDaoState();
+        setTimeout(() => {
+          smoothScrollDynamic(
+            () => btn ? Math.max(0, Math.round(btn.getBoundingClientRect().top + window.scrollY - 8)) : wrap.offsetTop,
+            900,
+            () => triggerBounce(panel)
+          );
+        }, 80);
       } else {
-        wrap.classList.remove("open");
-        btn.textContent = "⚖ DAO-ГОЛОСОВАНИЯ И УПРАВЛЕНИЕ МОСТОМ ▾";
+        if (panel) panel.classList.remove("block-bounce");
+        setTimeout(() => {
+          smoothScrollDynamic(
+            () => 0,
+            620,
+            () => {
+              if (!valOpen && !daoExpanded) {
+                document.body.style.paddingBottom = "18px";
+              }
+              triggerBounce(top);
+            }
+          );
+        }, 620);
       }
     }
 
