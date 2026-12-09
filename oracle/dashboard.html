@@ -23,7 +23,8 @@
     .stat-lbl { font-size:11px; color:var(--muted); }
     .stat-val { font-size:14px; font-weight:700; margin-top:4px; }
     .row { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
-    input, textarea { width:100%; background:#0b1120; border:0.65px solid var(--border); color:var(--text); padding:9px 11px; border-radius:8px; font-family:monospace; font-size:12px; }
+    input, textarea { width:100%; background:#0b1120; border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:8px; font-family:monospace; font-size:12px; transition:border-color 0.18s ease, box-shadow 0.18s ease; }
+    input:focus, textarea:focus, select:focus { outline:none !important; border-color:#a855f7 !important; box-shadow:inset 0 0 0 1px rgba(168,85,247,0.45) !important; }
     button { border:0.65px solid transparent; border-radius:8px; padding:9px 15px; font-weight:600; cursor:pointer; color:#fff; font-size:13px; transition:transform 0.12s ease, box-shadow 0.18s ease, background-color 0.22s ease, filter 0.18s ease; user-select:none; }
     button:hover { transform:translateY(-1px); filter:brightness(1.12); box-shadow:0 4px 12px rgba(0,0,0,0.35); }
     button:active { transform:translateY(1px) scale(0.97); box-shadow:none; }
@@ -238,7 +239,8 @@
       left: 0;
       right: auto;
     }
-    [data-tip]:hover::after {
+    [data-tip]:hover::after,
+    [data-tip]:focus-within::after {
       opacity: 1;
       visibility: visible;
       transform: translateY(0);
@@ -347,17 +349,17 @@
           <button id="btnCfg" class="btn-sec" onclick="toggleCfg()" data-tip="Настройки Оракула: адреса RPC, контракт моста и ключ валидатора (config.env)." style="box-sizing:border-box; height:32px; width:32px; min-width:32px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
-          <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; width:calc(100% - 1px);">
-              <label id="t_evmKeyLbl" for="quickEvmKey" style="font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; flex-shrink:0;">Ключ Optimism (вставить и нажать Enter):</label>
-              <div style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
+          <div id="cfgBox" class="val-hinge-panel" style="padding:10px 2px 6px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; width:100%;">
+              <label id="t_evmKeyLbl" for="quickEvmKey" style="font-size:12px; font-weight:700; font-family:monospace; color:var(--text); white-space:nowrap; flex-shrink:0;">ORACLE_EVM_PRIVATE_KEY:</label>
+              <div id="wrapEvmKey" data-tip="Вставить ключ и нажать Enter" style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
                 <input id="quickEvmKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
                 <button type="button" onclick="toggleKeyEye('quickEvmKey', this)" aria-label="Показать или скрыть ключ" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:2px 4px; color:#94a3b8; cursor:pointer; box-shadow:none; display:inline-flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; width:calc(100% - 1px);">
-              <label id="t_wifKeyLbl" for="quickWifKey" style="font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; flex-shrink:0;">Ключ Bastyon (вставить и нажать Enter):</label>
-              <div style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; width:100%;">
+              <label id="t_wifKeyLbl" for="quickWifKey" style="font-size:12px; font-weight:700; font-family:monospace; color:var(--text); white-space:nowrap; flex-shrink:0;">ORACLE_BASTYON_WIF:</label>
+              <div id="wrapWifKey" data-tip="Вставить ключ и нажать Enter" style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
                 <input id="quickWifKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
                 <button type="button" onclick="toggleKeyEye('quickWifKey', this)" aria-label="Показать или скрыть ключ" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:2px 4px; color:#94a3b8; cursor:pointer; box-shadow:none; display:inline-flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
               </div>
@@ -975,10 +977,11 @@
       if (lbl) lbl.textContent = lang === "en" ? "Desktop shortcut browser:" : "Браузер для ярлыка на Рабочем столе:";
       const sysOpt = sel.querySelector('option[value="system"]');
       if (sysOpt) sysOpt.textContent = lang === "en" ? "System default" : "Системный по умолчанию";
-      const eLbl = document.getElementById("t_evmKeyLbl");
-      if (eLbl) eLbl.textContent = lang === "en" ? "Optimism Key (paste & press Enter):" : "Ключ Optimism (вставить и нажать Enter):";
-      const wLbl = document.getElementById("t_wifKeyLbl");
-      if (wLbl) wLbl.textContent = lang === "en" ? "Bastyon Key (paste & press Enter):" : "Ключ Bastyon (вставить и нажать Enter):";
+      const tipStr = lang === "en" ? "Paste key and press Enter" : "Вставить ключ и нажать Enter";
+      const wEvm = document.getElementById("wrapEvmKey");
+      if (wEvm) wEvm.setAttribute("data-tip", tipStr);
+      const wWif = document.getElementById("wrapWifKey");
+      if (wWif) wWif.setAttribute("data-tip", tipStr);
     }
     function onBrowserSelectChange() {
       const ta = document.getElementById("cfgText");
