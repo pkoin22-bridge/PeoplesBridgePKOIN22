@@ -348,6 +348,14 @@
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
+            <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+              <label id="t_evmKeyLbl" for="quickEvmKey" style="font-size:12px; font-weight:700; color:var(--text);">Ключ Optimism (вставить и нажать Enter):</label>
+              <input id="quickEvmKey" type="password" autocomplete="off" placeholder="0x..." onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="flex:1; min-width:180px; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px;" />
+            </div>
+            <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+              <label id="t_wifKeyLbl" for="quickWifKey" style="font-size:12px; font-weight:700; color:var(--text);">Ключ Bastyon WIF (вставить и нажать Enter):</label>
+              <input id="quickWifKey" type="password" autocomplete="off" placeholder="WIF..." onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="flex:1; min-width:180px; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px;" />
+            </div>
             <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
               <label id="t_browserLbl" for="browserSelect" style="font-size:12px; font-weight:700; color:var(--text);">Браузер для ярлыка на Рабочем столе:</label>
               <select id="browserSelect" onchange="onBrowserSelectChange()" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px; cursor:pointer;">
@@ -357,16 +365,6 @@
                 <option value="firefox">Firefox</option>
                 <option value="system">Системный по умолчанию</option>
               </select>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-              <div>
-                <label id="t_evmKeyLbl" for="quickEvmKey" style="display:block; font-size:11px; color:var(--muted); margin-bottom:3px;">Ключ Optimism (Enter — вставить):</label>
-                <input id="quickEvmKey" type="password" autocomplete="off" placeholder="0x... (ORACLE_EVM_PRIVATE_KEY)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="width:100%; box-sizing:border-box; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:5px 8px; font-size:12px;" />
-              </div>
-              <div>
-                <label id="t_wifKeyLbl" for="quickWifKey" style="display:block; font-size:11px; color:var(--muted); margin-bottom:3px;">Ключ Bastyon WIF (Enter — вставить):</label>
-                <input id="quickWifKey" type="password" autocomplete="off" placeholder="WIF... (ORACLE_BASTYON_WIF)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="width:100%; box-sizing:border-box; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:5px 8px; font-size:12px;" />
-              </div>
             </div>
             <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
             <textarea id="cfgText" rows="9"></textarea>
@@ -972,9 +970,9 @@
       const sysOpt = sel.querySelector('option[value="system"]');
       if (sysOpt) sysOpt.textContent = lang === "en" ? "System default" : "Системный по умолчанию";
       const eLbl = document.getElementById("t_evmKeyLbl");
-      if (eLbl) eLbl.textContent = lang === "en" ? "Optimism Key (Enter to apply):" : "Ключ Optimism (Enter — вставить):";
+      if (eLbl) eLbl.textContent = lang === "en" ? "Optimism Key (paste & press Enter):" : "Ключ Optimism (вставить и нажать Enter):";
       const wLbl = document.getElementById("t_wifKeyLbl");
-      if (wLbl) wLbl.textContent = lang === "en" ? "Bastyon WIF Key (Enter to apply):" : "Ключ Bastyon WIF (Enter — вставить):";
+      if (wLbl) wLbl.textContent = lang === "en" ? "Bastyon WIF Key (paste & press Enter):" : "Ключ Bastyon WIF (вставить и нажать Enter):";
     }
     function onBrowserSelectChange() {
       const ta = document.getElementById("cfgText");
