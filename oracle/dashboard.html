@@ -358,6 +358,16 @@
                 <option value="system">Системный по умолчанию</option>
               </select>
             </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <div>
+                <label id="t_evmKeyLbl" for="quickEvmKey" style="display:block; font-size:11px; color:var(--muted); margin-bottom:3px;">Ключ Optimism (Enter — вставить):</label>
+                <input id="quickEvmKey" type="password" autocomplete="off" placeholder="0x... (ORACLE_EVM_PRIVATE_KEY)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="width:100%; box-sizing:border-box; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:5px 8px; font-size:12px;" />
+              </div>
+              <div>
+                <label id="t_wifKeyLbl" for="quickWifKey" style="display:block; font-size:11px; color:var(--muted); margin-bottom:3px;">Ключ Bastyon WIF (Enter — вставить):</label>
+                <input id="quickWifKey" type="password" autocomplete="off" placeholder="WIF... (ORACLE_BASTYON_WIF)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="width:100%; box-sizing:border-box; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:5px 8px; font-size:12px;" />
+              </div>
+            </div>
             <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
             <textarea id="cfgText" rows="9"></textarea>
             <div class="row" style="margin-top:8px; margin-bottom:0; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -961,6 +971,10 @@
       if (lbl) lbl.textContent = lang === "en" ? "Desktop shortcut browser:" : "Браузер для ярлыка на Рабочем столе:";
       const sysOpt = sel.querySelector('option[value="system"]');
       if (sysOpt) sysOpt.textContent = lang === "en" ? "System default" : "Системный по умолчанию";
+      const eLbl = document.getElementById("t_evmKeyLbl");
+      if (eLbl) eLbl.textContent = lang === "en" ? "Optimism Key (Enter to apply):" : "Ключ Optimism (Enter — вставить):";
+      const wLbl = document.getElementById("t_wifKeyLbl");
+      if (wLbl) wLbl.textContent = lang === "en" ? "Bastyon WIF Key (Enter to apply):" : "Ключ Bastyon WIF (Enter — вставить):";
     }
     function onBrowserSelectChange() {
       const ta = document.getElementById("cfgText");
@@ -974,7 +988,29 @@
       }
       ta.value = txt;
     }
+    function applyQuickKey(varName, inp) {
+      if (!inp) return;
+      const val = (inp.value || "").trim();
+      if (!val) return;
+      const ta = document.getElementById("cfgText");
+      if (!ta) return;
+      let txt = ta.value || "";
+      const rx = new RegExp("^" + varName + "=.*$", "m");
+      if (rx.test(txt)) {
+        txt = txt.replace(rx, varName + "=" + val);
+      } else {
+        txt = txt.trimEnd() + "\n" + varName + "=" + val + "\n";
+      }
+      ta.value = txt;
+      inp.value = "";
+      const oldPh = inp.placeholder;
+      inp.style.borderColor = "#22c55e";
+      inp.placeholder = lang === "en" ? "✓ Inserted into config!" : "✓ Вставлено в настройки!";
+      setTimeout(() => { inp.style.borderColor = "#475569"; inp.placeholder = oldPh; }, 1800);
+    }
     async function saveCfg() {
+      applyQuickKey("ORACLE_EVM_PRIVATE_KEY", document.getElementById("quickEvmKey"));
+      applyQuickKey("ORACLE_BASTYON_WIF", document.getElementById("quickWifKey"));
       onBrowserSelectChange();
       await fetch("/api/config", { method: "POST", body: document.getElementById("cfgText").value });
       alert(lang === "ru" ? "Настройки сохранены в oracle/config.env" : "Settings saved to oracle/config.env");
