@@ -348,13 +348,19 @@
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; width:100%;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; width:calc(100% - 2px);">
               <label id="t_evmKeyLbl" for="quickEvmKey" style="font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; flex-shrink:0;">Ключ Optimism (вставить и нажать Enter):</label>
-              <input id="quickEvmKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="width:auto; flex:1 1 0%; min-width:0; background:#0b1120; color:#f8fafc; border:0.65px solid #334155; border-radius:6px; padding:5px 8px; font-family:monospace; font-size:12px;" />
+              <div style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
+                <input id="quickEvmKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
+                <button type="button" onclick="toggleKeyEye('quickEvmKey', this)" aria-label="Показать или скрыть ключ" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:2px 4px; color:#94a3b8; cursor:pointer; box-shadow:none; display:inline-flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; width:100%;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; width:calc(100% - 2px);">
               <label id="t_wifKeyLbl" for="quickWifKey" style="font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; flex-shrink:0;">Ключ Bastyon (вставить и нажать Enter):</label>
-              <input id="quickWifKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="width:auto; flex:1 1 0%; min-width:0; background:#0b1120; color:#f8fafc; border:0.65px solid #334155; border-radius:6px; padding:5px 8px; font-family:monospace; font-size:12px;" />
+              <div style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
+                <input id="quickWifKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
+                <button type="button" onclick="toggleKeyEye('quickWifKey', this)" aria-label="Показать или скрыть ключ" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:2px 4px; color:#94a3b8; cursor:pointer; box-shadow:none; display:inline-flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
             </div>
             <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
               <label id="t_browserLbl" for="browserSelect" style="font-size:12px; font-weight:700; color:var(--text);">Браузер для ярлыка на Рабочем столе:</label>
@@ -985,6 +991,16 @@
         txt = txt.trimEnd() + "\nVALIDATOR_BROWSER=" + sel.value + "\n";
       }
       ta.value = txt;
+    }
+        function toggleKeyEye(inpId, btn) {
+      const inp = document.getElementById(inpId);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.style.color = show ? "#38bdf8" : "#94a3b8";
+      btn.innerHTML = show
+        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     }
     function applyQuickKey(varName, inp) {
       if (!inp) return;
