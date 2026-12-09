@@ -348,14 +348,14 @@
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; width:calc(100% - 2px);">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; width:calc(100% - 1px);">
               <label id="t_evmKeyLbl" for="quickEvmKey" style="font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; flex-shrink:0;">Ключ Optimism (вставить и нажать Enter):</label>
               <div style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
                 <input id="quickEvmKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
                 <button type="button" onclick="toggleKeyEye('quickEvmKey', this)" aria-label="Показать или скрыть ключ" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:2px 4px; color:#94a3b8; cursor:pointer; box-shadow:none; display:inline-flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; width:calc(100% - 2px);">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; width:calc(100% - 1px);">
               <label id="t_wifKeyLbl" for="quickWifKey" style="font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; flex-shrink:0;">Ключ Bastyon (вставить и нажать Enter):</label>
               <div style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
                 <input id="quickWifKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
