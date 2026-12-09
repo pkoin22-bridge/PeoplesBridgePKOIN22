@@ -977,11 +977,6 @@
       if (lbl) lbl.textContent = lang === "en" ? "Desktop shortcut browser:" : "Браузер для ярлыка на Рабочем столе:";
       const sysOpt = sel.querySelector('option[value="system"]');
       if (sysOpt) sysOpt.textContent = lang === "en" ? "System default" : "Системный по умолчанию";
-      const tipStr = lang === "en" ? "Paste key and press Enter" : "Вставить ключ и нажать Enter";
-      const wEvm = document.getElementById("wrapEvmKey");
-      if (wEvm) wEvm.setAttribute("data-tip", tipStr);
-      const wWif = document.getElementById("wrapWifKey");
-      if (wWif) wWif.setAttribute("data-tip", tipStr);
     }
     function onBrowserSelectChange() {
       const ta = document.getElementById("cfgText");
