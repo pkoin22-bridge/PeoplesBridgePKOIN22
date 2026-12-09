@@ -348,13 +348,13 @@
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
-            <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+            <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap; max-width:100%; box-sizing:border-box; padding-right:4px;">
               <label id="t_evmKeyLbl" for="quickEvmKey" style="font-size:12px; font-weight:700; color:var(--text);">Ключ Optimism (вставить и нажать Enter):</label>
-              <input id="quickEvmKey" type="password" autocomplete="off" placeholder="0x..." onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="flex:1 1 110px; min-width:110px; max-width:100%; box-sizing:border-box; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px;" />
+              <input id="quickEvmKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="flex:1 1 80px; width:120px; min-width:80px; max-width:calc(100% - 12px); box-sizing:border-box; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px;" />
             </div>
-            <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+            <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap; max-width:100%; box-sizing:border-box; padding-right:4px;">
               <label id="t_wifKeyLbl" for="quickWifKey" style="font-size:12px; font-weight:700; color:var(--text);">Ключ Bastyon (вставить и нажать Enter):</label>
-              <input id="quickWifKey" type="password" autocomplete="off" placeholder="5... / K... / L..." onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="flex:1 1 110px; min-width:110px; max-width:100%; box-sizing:border-box; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px;" />
+              <input id="quickWifKey" type="password" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="flex:1 1 80px; width:120px; min-width:80px; max-width:calc(100% - 12px); box-sizing:border-box; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px;" />
             </div>
             <div style="display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
               <label id="t_browserLbl" for="browserSelect" style="font-size:12px; font-weight:700; color:var(--text);">Браузер для ярлыка на Рабочем столе:</label>
