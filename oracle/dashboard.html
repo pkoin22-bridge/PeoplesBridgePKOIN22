@@ -997,7 +997,7 @@
       if (!el) {
         el = document.createElement("div");
         el.id = "rootKeyCursorTip";
-        el.style.cssText = "position:fixed; z-index:2147483647; pointer-events:none; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:6px 11px; font-size:12.5px; font-weight:500; box-shadow:0 8px 20px rgba(0,0,0,0.7); display:none; white-space:nowrap;";
+        el.style.cssText = "position:fixed; z-index:2147483647; pointer-events:none; font-family:system-ui,sans-serif; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:8px 13px; font-size:13.5px; font-weight:500; line-height:1.35; box-shadow:0 10px 24px rgba(0,0,0,0.6); display:none; white-space:nowrap;";
         document.documentElement.appendChild(el);
       }
       el.textContent = lang === "en" ? "Paste key and press Enter" : "Вставить ключ и нажать Enter";
