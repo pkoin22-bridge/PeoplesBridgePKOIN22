@@ -350,19 +350,17 @@
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 2px 6px;">
-            <div id="rowEvmKey" style="position:relative; z-index:20; display:flex; align-items:center; gap:8px; margin-bottom:6px; width:100%;">
+            <div id="rowEvmKey" style="display:flex; align-items:center; gap:8px; margin-bottom:6px; width:100%;">
               <label id="t_evmKeyLbl" for="quickEvmKey" style="font-size:12px; font-weight:700; font-family:monospace; color:var(--text); white-space:nowrap; flex-shrink:0;">ORACLE_EVM_PRIVATE_KEY:</label>
               <div id="wrapEvmKey" style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
-                <div id="tipEvmKey" style="position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:500; box-shadow:0 8px 20px rgba(0,0,0,0.65); white-space:nowrap; pointer-events:none; opacity:0; visibility:hidden; transition:opacity 0.14s ease, visibility 0.14s ease; z-index:999;">Вставить ключ и нажать Enter</div>
-                <input id="quickEvmKey" type="password" onfocus="setFieldTip('Evm', true)" onblur="setFieldTip('Evm', false)" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
+                <input id="quickEvmKey" type="password" onmouseenter="moveCursorKeyTip(event, this)" onmousemove="moveCursorKeyTip(event, this)" onmouseleave="leaveCursorKeyTip()" onfocus="focusFieldKeyTip(this)" onblur="blurFieldKeyTip(this)" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_EVM_PRIVATE_KEY', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
                 <button type="button" onclick="toggleKeyEye('quickEvmKey', this)" aria-label="Показать или скрыть ключ" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:2px 4px; color:#94a3b8; cursor:pointer; box-shadow:none; display:inline-flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
               </div>
             </div>
-            <div id="rowWifKey" style="position:relative; z-index:21; display:flex; align-items:center; gap:8px; margin-bottom:8px; width:100%;">
+            <div id="rowWifKey" style="display:flex; align-items:center; gap:8px; margin-bottom:8px; width:100%;">
               <label id="t_wifKeyLbl" for="quickWifKey" style="font-size:12px; font-weight:700; font-family:monospace; color:var(--text); white-space:nowrap; flex-shrink:0;">ORACLE_BASTYON_WIF:</label>
               <div id="wrapWifKey" style="position:relative; flex:1 1 0%; min-width:0; display:flex; align-items:center;">
-                <div id="tipWifKey" style="position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:500; box-shadow:0 8px 20px rgba(0,0,0,0.65); white-space:nowrap; pointer-events:none; opacity:0; visibility:hidden; transition:opacity 0.14s ease, visibility 0.14s ease; z-index:999;">Вставить ключ и нажать Enter</div>
-                <input id="quickWifKey" type="password" onfocus="setFieldTip('Wif', true)" onblur="setFieldTip('Wif', false)" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
+                <input id="quickWifKey" type="password" onmouseenter="moveCursorKeyTip(event, this)" onmousemove="moveCursorKeyTip(event, this)" onmouseleave="leaveCursorKeyTip()" onfocus="focusFieldKeyTip(this)" onblur="blurFieldKeyTip(this)" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();applyQuickKey('ORACLE_BASTYON_WIF', this);}" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 28px 5px 8px; font-family:monospace; font-size:12px;" />
                 <button type="button" onclick="toggleKeyEye('quickWifKey', this)" aria-label="Показать или скрыть ключ" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:2px 4px; color:#94a3b8; cursor:pointer; box-shadow:none; display:inline-flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
               </div>
             </div>
@@ -997,18 +995,54 @@
       }
       ta.value = txt;
     }
-            function setFieldTip(which, on) {
-      ["Evm", "Wif"].forEach(k => {
-        const tip = document.getElementById("tip" + k + "Key");
-        const row = document.getElementById("row" + k + "Key");
-        const inp = document.getElementById("quick" + k + "Key");
-        if (!tip) return;
-        tip.textContent = lang === "en" ? "Paste key and press Enter" : "Вставить ключ и нажать Enter";
-        const isFocused = (k === which && on) || (inp && document.activeElement === inp);
-        tip.style.opacity = isFocused ? "1" : "0";
-        tip.style.visibility = isFocused ? "visible" : "hidden";
-        if (row) row.style.zIndex = isFocused ? "60" : "20";
-      });
+            let _activeKeyInp = null;
+    let _hoverKeyInp = null;
+    function getRootKeyTip() {
+      let el = document.getElementById("rootKeyCursorTip");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "rootKeyCursorTip";
+        el.style.cssText = "position:fixed; z-index:2147483647; pointer-events:none; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:6px 11px; font-size:12.5px; font-weight:500; box-shadow:0 8px 20px rgba(0,0,0,0.7); display:none; white-space:nowrap;";
+        document.documentElement.appendChild(el);
+      }
+      el.textContent = lang === "en" ? "Paste key and press Enter" : "Вставить ключ и нажать Enter";
+      return el;
+    }
+    function moveCursorKeyTip(ev, inp) {
+      _hoverKeyInp = inp;
+      const el = getRootKeyTip();
+      el.style.display = "block";
+      const w = el.offsetWidth || 185;
+      const h = el.offsetHeight || 30;
+      el.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, ev.clientX - w / 2)) + "px";
+      el.style.top = Math.max(8, ev.clientY - h - 14) + "px";
+    }
+    function leaveCursorKeyTip() {
+      _hoverKeyInp = null;
+      if (_activeKeyInp) {
+        focusFieldKeyTip(_activeKeyInp);
+      } else {
+        const el = document.getElementById("rootKeyCursorTip");
+        if (el) el.style.display = "none";
+      }
+    }
+    function focusFieldKeyTip(inp) {
+      _activeKeyInp = inp;
+      if (_hoverKeyInp) return;
+      const el = getRootKeyTip();
+      el.style.display = "block";
+      const r = inp.getBoundingClientRect();
+      const w = el.offsetWidth || 185;
+      const h = el.offsetHeight || 30;
+      el.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+      el.style.top = Math.max(8, r.top - h - 8) + "px";
+    }
+    function blurFieldKeyTip(inp) {
+      if (_activeKeyInp === inp) _activeKeyInp = null;
+      if (!_hoverKeyInp && !_activeKeyInp) {
+        const el = document.getElementById("rootKeyCursorTip");
+        if (el) el.style.display = "none";
+      }
     }
     function toggleKeyEye(inpId, btn) {
       const inp = document.getElementById(inpId);
@@ -1034,7 +1068,7 @@
         txt = txt.trimEnd() + "\n" + varName + "=" + val + "\n";
       }
       ta.value = txt;
-      inp.value = ""; inp.blur(); setFieldTip("Evm", false); setFieldTip("Wif", false);
+      inp.value = ""; _activeKeyInp = null; _hoverKeyInp = null; inp.blur(); const kt = document.getElementById("rootKeyCursorTip"); if (kt) kt.style.display = "none";
       const oldPh = inp.placeholder;
       inp.style.borderColor = "#22c55e";
       inp.placeholder = lang === "en" ? "✓ Inserted into config!" : "✓ Вставлено в настройки!";
