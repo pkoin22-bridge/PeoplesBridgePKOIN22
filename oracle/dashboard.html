@@ -720,7 +720,7 @@
       document.getElementById("t_btnCheck").textContent = t.btnCheck; document.getElementById("t_btnCheck").setAttribute("data-tip", t.tipCheck);
       document.getElementById("t_trancheHead").textContent = t.trancheHead;
       document.getElementById("daemonBadge").textContent = isRun ? t.runOn : t.runOff;
-      syncValBtn(); syncLogBtn(); applyDaoLang(); const lb2 = document.getElementById("logBox"); if (lb2) lb2.textContent = window._rawLog ? trText(window._rawLog, LOG_PAIRS) : t.logWait; const cf2 = document.getElementById("cfgText"); if (cfgOpen && cf2 && window._rawCfg) cf2.value = trText(window._rawCfg, CFG_PAIRS);
+      syncValBtn(); syncLogBtn(); applyDaoLang(); const lb2 = document.getElementById("logBox"); if (lb2) lb2.textContent = window._rawLog ? trText(window._rawLog, LOG_PAIRS) : t.logWait; const cf2 = document.getElementById("cfgText"); if (cfgOpen && cf2 && window._rawCfg) cf2.value = trText(window._rawCfg, CFG_PAIRS); syncBrowserSelectFromCfg();
     }
 
     function toggleLang() {
@@ -1073,7 +1073,11 @@
       applyQuickKey("ORACLE_EVM_PRIVATE_KEY", document.getElementById("quickEvmKey"));
       applyQuickKey("ORACLE_BASTYON_WIF", document.getElementById("quickWifKey"));
       onBrowserSelectChange();
-      await fetch("/api/config", { method: "POST", body: document.getElementById("cfgText").value });
+      let cfgToSave = document.getElementById("cfgText").value;
+      for (let i = 0; i < CFG_PAIRS.length; i++) {
+        cfgToSave = cfgToSave.split(CFG_PAIRS[i][1]).join(CFG_PAIRS[i][0]);
+      }
+      await fetch("/api/config", { method: "POST", body: cfgToSave });
       alert(lang === "ru" ? "Настройки сохранены в oracle/config.env" : "Settings saved to oracle/config.env");
       cfgOpen = false;
       const wrap = document.getElementById("cfgWrap"), lb = document.getElementById("logBox");
@@ -1123,7 +1127,13 @@
       ["Ошибка итерации демона:", "Daemon loop error:"],
       ["Ожидание запуска...", "Waiting to start..."]
     ];
-    const CFG_PAIRS = [];
+    const CFG_PAIRS = [
+      ["# Подключение к локальной ноде Bastyon (оставьте COOKIE_PATH пустым для автопоиска)", "# Local Bastyon node connection (leave COOKIE_PATH empty for auto-detection)"],
+      ["# Мультисиг-хранилище моста на блокчейне Bastyon (22-of-33 P2SH/P2WSH)", "# Bridge multisig vault on Bastyon blockchain (22-of-33 P2SH/P2WSH)"],
+      ["# Приватный ключ оракула в сети Bastyon (формат WIF)", "# Oracle private key on Bastyon network (WIF format)"],
+      ["# Подключение к сети Optimism (OP Sepolia или OP Mainnet)", "# Optimism network connection (OP Sepolia or OP Mainnet)"],
+      ["# Список нестейкающих Z-шлюзов через запятую (5 x 1.2M PKOIN, 11/15)", "# Comma-separated list of non-staking Z-vaults (5 x 1.2M PKOIN, 11/15)"]
+    ];
     const saved = localStorage.getItem("pkoin22_val_addr");
     if (saved) document.getElementById("nodeAddr").value = saved;
     pollStatus().then(() => loadTranches());
