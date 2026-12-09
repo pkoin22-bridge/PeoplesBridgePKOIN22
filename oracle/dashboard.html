@@ -348,6 +348,16 @@
         </div>
         <div id="cfgWrap" class="val-hinge-wrap cfg-hinge-wrap">
           <div id="cfgBox" class="val-hinge-panel" style="padding:10px 0 6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+              <label id="t_browserLbl" for="browserSelect" style="font-size:12px; font-weight:700; color:var(--text);">Браузер для ярлыка на Рабочем столе:</label>
+              <select id="browserSelect" onchange="onBrowserSelectChange()" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px; cursor:pointer;">
+                <option value="brave">Brave</option>
+                <option value="chrome">Google Chrome</option>
+                <option value="chromium">Chromium</option>
+                <option value="firefox">Firefox</option>
+                <option value="system">Системный по умолчанию</option>
+              </select>
+            </div>
             <div id="t_cfgTitle" style="font-size:12px; font-weight:700; margin-bottom:6px;">Конфигурация ноды (oracle/config.env):</div>
             <textarea id="cfgText" rows="9"></textarea>
             <div class="row" style="margin-top:8px; margin-bottom:0; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -933,14 +943,39 @@
       if (cfgOpen) {
         try {
           const r = await fetch("/api/config");
-          window._rawCfg = await r.text(); syncAlarmBtnFromCfg(); document.getElementById("cfgText").value = trText(window._rawCfg, CFG_PAIRS);
+          window._rawCfg = await r.text(); document.getElementById("cfgText").value = trText(window._rawCfg, CFG_PAIRS); syncAlarmBtnFromCfg(); syncBrowserSelectFromCfg();
         } catch (e) {}
         setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
       } else {
         setTimeout(() => triggerBounce(document.querySelector("#topOracleBlock .card")), 540);
       }
     }
+    function syncBrowserSelectFromCfg() {
+      const txt = document.getElementById("cfgText")?.value || "";
+      const sel = document.getElementById("browserSelect");
+      if (!sel) return;
+      const m = txt.match(/^VALIDATOR_BROWSER=(.*)$/m);
+      const val = m ? m[1].trim().toLowerCase() : "brave";
+      sel.value = ["brave", "chrome", "chromium", "firefox", "system"].includes(val) ? val : "brave";
+      const lbl = document.getElementById("t_browserLbl");
+      if (lbl) lbl.textContent = lang === "en" ? "Desktop shortcut browser:" : "Браузер для ярлыка на Рабочем столе:";
+      const sysOpt = sel.querySelector('option[value="system"]');
+      if (sysOpt) sysOpt.textContent = lang === "en" ? "System default" : "Системный по умолчанию";
+    }
+    function onBrowserSelectChange() {
+      const ta = document.getElementById("cfgText");
+      const sel = document.getElementById("browserSelect");
+      if (!ta || !sel) return;
+      let txt = ta.value || "";
+      if (/^VALIDATOR_BROWSER=.*$/m.test(txt)) {
+        txt = txt.replace(/^VALIDATOR_BROWSER=.*$/m, "VALIDATOR_BROWSER=" + sel.value);
+      } else {
+        txt = txt.trimEnd() + "\nVALIDATOR_BROWSER=" + sel.value + "\n";
+      }
+      ta.value = txt;
+    }
     async function saveCfg() {
+      onBrowserSelectChange();
       await fetch("/api/config", { method: "POST", body: document.getElementById("cfgText").value });
       alert(lang === "ru" ? "Настройки сохранены в oracle/config.env" : "Settings saved to oracle/config.env");
       cfgOpen = false;
