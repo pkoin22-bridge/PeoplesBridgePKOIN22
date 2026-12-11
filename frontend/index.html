@@ -1049,5 +1049,51 @@
 
 
   <script src="./planetarium.js?v=65"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Убираем дублирующий системный title только если у элемента есть data-tooltip
+  document.querySelectorAll('[data-tooltip][title]').forEach(el => {
+    el.removeAttribute('title');
+  });
+});
+
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest('button, [role="button"], .btn');
+  if (btn) {
+    btn.classList.add('hide-tip');
+  }
+  const field = e.target.closest('input, textarea, select');
+  if (field) {
+    field.classList.add('hide-tip');
+    // Гарантируем, что поле получит фокус и выделится
+    requestAnimationFrame(() => field.focus());
+  }
+}, true);
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button, [role="button"], .btn');
+  if (btn) btn.blur();
+}, true);
+
+document.addEventListener('pointerleave', (e) => {
+  if (e.target && e.target.classList) {
+    e.target.classList.remove('hide-tip');
+  }
+}, true);
+</script>
+<style>
+.hide-tip::before,
+.hide-tip::after,
+input:focus::before,
+input:focus::after,
+textarea:focus::before,
+textarea:focus::after {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+</style>
+
 </body>
 </html>
