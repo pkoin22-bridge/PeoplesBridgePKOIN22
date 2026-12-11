@@ -1002,7 +1002,15 @@
       el.textContent = lang === "en" ? "Paste key and press Enter" : "Вставить ключ и нажать Enter";
       return el;
     }
+    function hideRootKeyTip() {
+      const el = document.getElementById("rootKeyCursorTip");
+      if (el) el.style.display = "none";
+    }
     function moveCursorKeyTip(ev, inp) {
+      if (_activeKeyInp === inp || document.activeElement === inp) {
+        hideRootKeyTip();
+        return;
+      }
       _hoverKeyInp = inp;
       const el = getRootKeyTip();
       el.style.display = "block";
@@ -1013,30 +1021,16 @@
     }
     function leaveCursorKeyTip() {
       _hoverKeyInp = null;
-      if (_activeKeyInp) {
-        focusFieldKeyTip(_activeKeyInp);
-      } else {
-        const el = document.getElementById("rootKeyCursorTip");
-        if (el) el.style.display = "none";
-      }
+      hideRootKeyTip();
     }
     function focusFieldKeyTip(inp) {
       _activeKeyInp = inp;
-      if (_hoverKeyInp) return;
-      const el = getRootKeyTip();
-      el.style.display = "block";
-      const r = inp.getBoundingClientRect();
-      const w = el.offsetWidth || 185;
-      const h = el.offsetHeight || 30;
-      el.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
-      el.style.top = Math.max(8, r.top - h - 8) + "px";
+      _hoverKeyInp = null;
+      hideRootKeyTip();
     }
     function blurFieldKeyTip(inp) {
       if (_activeKeyInp === inp) _activeKeyInp = null;
-      if (!_hoverKeyInp && !_activeKeyInp) {
-        const el = document.getElementById("rootKeyCursorTip");
-        if (el) el.style.display = "none";
-      }
+      hideRootKeyTip();
     }
     function toggleKeyEye(inpId, btn) {
       const inp = document.getElementById(inpId);
