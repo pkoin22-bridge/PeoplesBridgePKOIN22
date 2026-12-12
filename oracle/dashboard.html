@@ -1288,7 +1288,7 @@
       const txt = document.getElementById("daoNewDesc").value || "";
       const bytes = new TextEncoder().encode(txt).length;
       const el = document.getElementById("daoDescCounter");
-      el.textContent = `${bytes} / 256 ${(DAO_I18N[lang] || DAO_I18N.ru).bytesWord}`;
+      el.textContent = `${bytes} / 512 ${(DAO_I18N[lang] || DAO_I18N.ru).bytesWord}`;
       el.style.color = bytes > 512 ? "#f87171" : "#94a3b8";
     }
 
@@ -1296,7 +1296,7 @@
       const txt = document.getElementById("daoPauseReason").value || "";
       const bytes = new TextEncoder().encode(txt).length;
       const el = document.getElementById("daoPauseCounter");
-      el.textContent = `${bytes} / 256 ${(DAO_I18N[lang] || DAO_I18N.ru).bytesWord}`;
+      el.textContent = `${bytes} / 512 ${(DAO_I18N[lang] || DAO_I18N.ru).bytesWord}`;
       el.style.color = bytes > 512 ? "#f87171" : "#fca5a5";
     }
 
