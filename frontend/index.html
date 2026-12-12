@@ -962,12 +962,19 @@
       try {
         if (window.BastyonSdk) {
           bastyonSdk = new window.BastyonSdk();
-          bastyonSdk.init().then(() => {
-            bastyonSdk.emit('loaded');
+          try { bastyonSdk.emit('loaded'); } catch (_) {}
+          bastyonSdk.init().then((appInfo) => {
+            try { bastyonSdk.emit('loaded'); } catch (_) {}
             if (stEl) stEl.textContent = currentLang === "ru" ? "Bastyon SDK: Подключён ✓" : "Bastyon SDK: Connected ✓";
-          }).catch(() => {});
+          }).catch((err) => {
+            if (stEl) stEl.textContent = "Bastyon SDK init err: " + (err && err.message ? err.message : String(err));
+          });
+        } else {
+          if (stEl) stEl.textContent = "Bastyon SDK: script not loaded";
         }
-      } catch (_) {}
+      } catch (e) {
+        if (stEl) stEl.textContent = "Bastyon SDK err: " + (e.message || e);
+      }
     }
 
     async function sendViaBastyonSdk() {
