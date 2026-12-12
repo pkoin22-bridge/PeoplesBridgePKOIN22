@@ -190,6 +190,7 @@
     }
 
   </style>
+  <script src="https://bastyon.com/js/lib/apps/sdk.js"></script>
 </head>
 <body>
 
@@ -962,6 +963,7 @@
         if (window.BastyonSdk) {
           bastyonSdk = new window.BastyonSdk();
           bastyonSdk.init().then(() => {
+            bastyonSdk.emit('loaded');
             if (stEl) stEl.textContent = currentLang === "ru" ? "Bastyon SDK: Подключён ✓" : "Bastyon SDK: Connected ✓";
           }).catch(() => {});
         }
