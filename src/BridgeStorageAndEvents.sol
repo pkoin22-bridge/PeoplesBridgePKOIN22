@@ -64,6 +64,8 @@ abstract contract BridgeStorageAndEvents {
     uint256 public releaseNonce;
 
     uint256 public constant PAUSE_WINDOW = 24 hours;
+    uint256 public constant EMERGENCY_MIN_TENURE = 44 days;
+    uint256 public constant EMERGENCY_REASON_WINDOW = 1 hours;
     struct PauseProposal {
         bool pauseAction;
         uint256 createdAt;
@@ -78,6 +80,8 @@ abstract contract BridgeStorageAndEvents {
     mapping(address => uint256) public lastPauseProposalAt;
     mapping(address => uint256) public lastPauseProposalId;
     mapping(address => uint256) public falseAlarmCount;
+    mapping(address => uint256) public nodeRegisteredAt;
+    mapping(uint256 => bool) public pauseReasonSubmitted;
 
     enum DaoProposalType { GeneralGovernance, CommissionRate, RewardShareSplit, ArchitectureUpgrade }
 
@@ -117,6 +121,9 @@ abstract contract BridgeStorageAndEvents {
     event NodeRewardsClaimed(address indexed validator, uint256 amount);
     event LiquidityPioneerUpdated(address indexed pioneer, bool status);
     event PauseProposalSubmitted(uint256 indexed propId, bool pauseAction, address indexed proposer, string reason);
+    event EmergencyFreezeTriggered(uint256 indexed propId, address indexed proposer, uint256 reasonDeadline);
+    event PauseReasonSubmitted(uint256 indexed propId, address indexed proposer, string reason);
+    event PauseFalseAlarmSlashed(address indexed wallet, uint256 indexed propId, uint256 forfeitedDeposit);
     event DaoProposalSubmitted(uint256 indexed propId, uint8 indexed pType, uint256 newValue, address indexed targetAddress, address proposer, string description);
     event DaoProposalVoted(uint256 indexed propId, address indexed validator, uint256 votesCount, uint256 requiredVotes);
     event DaoQuorumReached(uint256 indexed propId, uint256 votesCount, uint256 unlockTimestamp);

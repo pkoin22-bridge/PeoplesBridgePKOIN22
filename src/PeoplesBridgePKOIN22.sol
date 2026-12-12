@@ -155,77 +155,108 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
         emit ReleaseRequested(currentNonce, msg.sender, _amount, _bastyonAddress);
     }
 
-    function getPauseCooldown(address _node) public view returns (uint256) {
+    function _effectiveFalseAlarms(address _node) internal view returns (uint256) {
         uint256 strikes = falseAlarmCount[_node];
         uint256 prevId = lastPauseProposalId[_node];
-        if (prevId > 0 && !pauseProposals[prevId].isExecuted) {
-            strikes += 1;
+        if (prevId > 0) {
+            PauseProposal storage prev = pauseProposals[prevId];
+            if (prev.pauseAction && !prev.isExecuted) {
+                strikes += 1;
+            }
         }
-        if (strikes == 0) return 24 hours;
-        if (strikes == 1) return 3 days;
-        if (strikes == 2) return 7 days;
-        if (strikes == 3) return 14 days;
-        if (strikes == 4) return 21 days;
-        uint256 months = strikes - 4;
-        if (months >= 12) return 365 days;
-        return months * 30 days;
+        return strikes;
     }
 
-    function submitPauseProposal(bool _freeze, string calldata _reason) external onlyActiveNode returns (uint256) {
-        require(bytes(_reason).length > 0 && bytes(_reason).length <= 512, "Bridge: Pause reason required (1..512 chars)");
-        if (pauseProposalNonce > 0) {
-            PauseProposal storage prev = pauseProposals[pauseProposalNonce];
-            require(prev.isExecuted || block.timestamp >= prev.createdAt + PAUSE_WINDOW, "Bridge: Active pause proposal < 24h");
+    function getPauseCooldown(address _node) public view returns (uint256) {
+        uint256 strikes = _effectiveFalseAlarms(_node);
+        if (strikes == 0) return 0;
+        if (strikes == 1) return 24 hours;
+        if (strikes == 2) return 3 days;
+        if (strikes == 3) return 7 days;
+        return 30 days;
+    }
+
+    function triggerEmergencyFreeze() external onlyActiveNode returns (uint256) {
+        require(!mintFrozen, "Bridge: Already frozen");
+        require(nodeRegisteredAt[msg.sender] > 0 && block.timestamp >= nodeRegisteredAt[msg.sender] + EMERGENCY_MIN_TENURE, "Bridge: 44-day node tenure required");
+        uint256 prevOwnId = lastPauseProposalId[msg.sender];
+        if (prevOwnId > 0 && pauseProposals[prevOwnId].pauseAction && !pauseProposals[prevOwnId].isExecuted) {
+            uint256 newStrikes = falseAlarmCount[msg.sender] + 1;
+            if (newStrikes >= 5) {
+                falseAlarmCount[msg.sender] = 0;
+                lastPauseProposalId[msg.sender] = 0;
+                _slashFalseAlarmDeposit(msg.sender, prevOwnId);
+                return 0;
+            }
+            falseAlarmCount[msg.sender] = newStrikes;
         }
         uint256 cooldown = getPauseCooldown(msg.sender);
-        require(
-            lastPauseProposalAt[msg.sender] == 0 || block.timestamp >= lastPauseProposalAt[msg.sender] + cooldown,
-            "Bridge: Pause proposal cooldown active"
-        );
-        uint256 prevOwnId = lastPauseProposalId[msg.sender];
-        if (prevOwnId > 0 && !pauseProposals[prevOwnId].isExecuted) {
-            falseAlarmCount[msg.sender] += 1;
-        }
-
+        require(cooldown == 0 || lastPauseProposalAt[msg.sender] == 0 || block.timestamp >= lastPauseProposalAt[msg.sender] + cooldown, "Bridge: Pause cooldown active");
         lastPauseProposalAt[msg.sender] = block.timestamp;
         uint256 propId = ++pauseProposalNonce;
         lastPauseProposalId[msg.sender] = propId;
-        pauseProposals[propId] = PauseProposal({
-            pauseAction: _freeze,
-            createdAt: block.timestamp,
-            votesCount: 1,
-            isExecuted: false,
-            reason: _reason,
-            proposer: msg.sender
-        });
+        pauseProposals[propId] = PauseProposal({pauseAction: true, createdAt: block.timestamp, votesCount: 0, isExecuted: false, reason: "", proposer: msg.sender});
         hasVotedPause[propId][msg.sender] = true;
-        emit PauseProposalSubmitted(propId, _freeze, msg.sender, _reason);
+        mintFrozen = true;
+        emit CircuitBreakerUpdated(true);
+        emit EmergencyFreezeTriggered(propId, msg.sender, block.timestamp + EMERGENCY_REASON_WINDOW);
+        return propId;
+    }
+
+    function submitPauseReason(uint256 _propId, string calldata _reason) external onlyActiveNode {
+        PauseProposal storage prop = pauseProposals[_propId];
+        require(prop.pauseAction && prop.proposer == msg.sender, "Bridge: Only freeze initiator");
+        require(!pauseReasonSubmitted[_propId] && block.timestamp <= prop.createdAt + EMERGENCY_REASON_WINDOW, "Bridge: Reason window closed");
+        require(bytes(_reason).length > 0 && bytes(_reason).length <= 512, "Bridge: Pause reason required (1..512 chars)");
+        prop.reason = _reason;
+        pauseReasonSubmitted[_propId] = true;
+        emit PauseReasonSubmitted(_propId, msg.sender, _reason);
+        emit PauseProposalSubmitted(_propId, true, msg.sender, _reason);
+    }
+
+    function submitPauseProposal(bool _freeze, string calldata _reason) external onlyActiveNode returns (uint256) {
+        require(!_freeze && mintFrozen, "Bridge: Bridge is not frozen");
+        require(bytes(_reason).length > 0 && bytes(_reason).length <= 512, "Bridge: Unfreeze reason required (1..512 chars)");
+        uint256 propId = ++pauseProposalNonce;
+        pauseProposals[propId] = PauseProposal({pauseAction: false, createdAt: block.timestamp, votesCount: 1, isExecuted: false, reason: _reason, proposer: msg.sender});
+        hasVotedPause[propId][msg.sender] = true;
+        emit PauseProposalSubmitted(propId, false, msg.sender, _reason);
         return propId;
     }
 
     function approvePauseProposal(uint256 _propId) external onlyActiveNode {
         PauseProposal storage prop = pauseProposals[_propId];
-        require(!prop.isExecuted, "Bridge: Already executed");
-        require(block.timestamp < prop.createdAt + PAUSE_WINDOW, "Bridge: Pause proposal expired (>24h)");
-        require(!hasVotedPause[_propId][msg.sender], "Bridge: Already voted");
-
+        require(!prop.isExecuted && block.timestamp < prop.createdAt + PAUSE_WINDOW, "Bridge: Proposal closed");
+        require(msg.sender != prop.proposer && !hasVotedPause[_propId][msg.sender], "Bridge: Invalid voter");
+        if (prop.pauseAction) require(mintFrozen && pauseReasonSubmitted[_propId], "Bridge: Wait for initiator reason");
+        else require(mintFrozen, "Bridge: Bridge already active");
         hasVotedPause[_propId][msg.sender] = true;
         prop.votesCount += 1;
-
         uint256 req = (currentActiveCount * 22) / 100;
         if (req < 22) req = 22;
         if (req > 55) req = 55;
-
         if (prop.votesCount >= req) {
             prop.isExecuted = true;
-            if (prop.proposer != address(0)) {
-                falseAlarmCount[prop.proposer] = 0;
+            if (prop.pauseAction) {
+                if (prop.proposer != address(0)) falseAlarmCount[prop.proposer] = 0;
+            } else {
+                for (uint256 i = _propId - 1; i >= 1; i--) {
+                    PauseProposal storage pf = pauseProposals[i];
+                    if (pf.pauseAction) {
+                        if (!pf.isExecuted && pf.proposer != address(0)) {
+                            uint256 ns = falseAlarmCount[pf.proposer] + 1;
+                            lastPauseProposalId[pf.proposer] = 0;
+                            if (ns >= 5) { falseAlarmCount[pf.proposer] = 0; _slashFalseAlarmDeposit(pf.proposer, i); }
+                            else falseAlarmCount[pf.proposer] = ns;
+                        }
+                        break;
+                    }
+                }
+                mintFrozen = false;
+                emit CircuitBreakerUpdated(false);
             }
-            mintFrozen = prop.pauseAction;
-            emit CircuitBreakerUpdated(mintFrozen);
         }
     }
-
 
     function submitDaoProposal(
         uint8 _pType,

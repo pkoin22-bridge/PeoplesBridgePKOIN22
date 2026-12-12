@@ -220,71 +220,74 @@ contract BridgeAndVaultTest is Test {
 
     function test_EmergencyPauseGradualCooldownAndReset() public {
         address spammer = vm.addr(1001);
-        assertEq(bridge.getPauseCooldown(spammer), 24 hours);
-
-        // Ожидаемая плавная лестница после каждой холостой тревоги (не набравшей 22% кворума):
-        // 1-я: 3 дня, 2-я: 7 дней, 3-я: 14 дней, 4-я: 21 день, далее строго по +30 дней до 365 дней
-        uint256[16] memory expected = [
-            uint256(3 days),
-            7 days,
-            14 days,
-            21 days,
-            30 days,
-            60 days,
-            90 days,
-            120 days,
-            150 days,
-            180 days,
-            210 days,
-            240 days,
-            270 days,
-            300 days,
-            330 days,
-            365 days
-        ];
-
-        // Первая холостая тревога (базовый кулдаун 24ч)
         vm.prank(spammer);
-        bridge.submitPauseProposal(true, "False alarm #0");
-        assertEq(bridge.getPauseCooldown(spammer), 3 days);
+        vm.expectRevert("Bridge: 44-day node tenure required");
+        bridge.triggerEmergencyFreeze();
 
-        // Нельзя нажать повторно раньше истечения 3 суток
-        vm.warp(block.timestamp + 2 days);
+        vm.warp(block.timestamp + 44 days + 1);
+        assertEq(bridge.getPauseCooldown(spammer), 0);
+
+        // 1. Обоснованная тревога: мгновенная пауза -> причина в 1ч -> подтверждение 22 другими нодами -> сброс
         vm.prank(spammer);
-        vm.expectRevert("Bridge: Pause proposal cooldown active");
-        bridge.submitPauseProposal(true, "Too early");
-
-        // Проходим всю лестницу шаг за шагом
-        for (uint256 step = 0; step < expected.length; step++) {
-            assertEq(bridge.getPauseCooldown(spammer), expected[step]);
-            vm.warp(block.timestamp + expected[step] + 1);
-            vm.prank(spammer);
-            bridge.submitPauseProposal(true, "Unconfirmed alarm step");
-        }
-        // Потолок закреплён на 365 днях (1 год)
-        assertEq(bridge.getPauseCooldown(spammer), 365 days);
-
-        // Теперь тревога обоснована и получает поддержку кворума 22% (22 из 25 нод) -> мост остановлен, счётчик сброшен
-        vm.warp(block.timestamp + 365 days + 1);
-        vm.prank(spammer);
-        uint256 realPauseId = bridge.submitPauseProposal(true, "Verified critical incident");
-
-        for (uint256 i = 2; i <= 22; i++) {
-            vm.prank(vm.addr(1000 + i));
-            bridge.approvePauseProposal(realPauseId);
-        }
+        uint256 realId = bridge.triggerEmergencyFreeze();
         assertTrue(bridge.mintFrozen());
-        assertEq(bridge.falseAlarmCount(spammer), 0);
-        assertEq(bridge.getPauseCooldown(spammer), 24 hours);
 
-        // Возобновление работы моста кворумом 22%
-        vm.warp(block.timestamp + 24 hours + 1);
+        vm.prank(spammer);
+        vm.expectRevert("Bridge: Invalid voter");
+        bridge.approvePauseProposal(realId);
+
+        vm.prank(spammer);
+        bridge.submitPauseReason(realId, "Verified critical Z-gateway discrepancy");
+
+        for (uint256 k = 2; k <= 23; k++) {
+            vm.prank(vm.addr(1000 + k));
+            bridge.approvePauseProposal(realId);
+        }
+        assertEq(bridge.falseAlarmCount(spammer), 0);
+        assertEq(bridge.getPauseCooldown(spammer), 0);
+
+        // Разблокировка моста кворумом 22 других нод
         vm.prank(vm.addr(1002));
-        uint256 resumeId = bridge.submitPauseProposal(false, "Incident resolved and audited");
-        for (uint256 i = 3; i <= 23; i++) {
-            vm.prank(vm.addr(1000 + i));
-            bridge.approvePauseProposal(resumeId);
+        uint256 unfreezeId = bridge.submitPauseProposal(false, "Resolved");
+        for (uint256 k = 3; k <= 23; k++) {
+            vm.prank(vm.addr(1000 + k));
+            bridge.approvePauseProposal(unfreezeId);
         }
         assertFalse(bridge.mintFrozen());
+
+        // 2. Лестница 4 ложных тревог (24ч -> 3д -> 7д -> 30д) + 5-я: конфискация залога в газовый фонд моста
+        uint256[4] memory cd = [uint256(24 hours), 3 days, 7 days, 30 days];
+        for (uint256 step = 0; step < 4; step++) {
+            vm.prank(spammer);
+            bridge.triggerEmergencyFreeze();
+            assertEq(bridge.getPauseCooldown(spammer), cd[step]);
+
+            vm.prank(vm.addr(1002));
+            uint256 uf = bridge.submitPauseProposal(false, "False alarm unfreeze");
+            for (uint256 k = 3; k <= 23; k++) {
+                vm.prank(vm.addr(1000 + k));
+                bridge.approvePauseProposal(uf);
+            }
+            vm.warp(block.timestamp + cd[step] + 1);
+        }
+
+        // 5-я неподтверждённая тревога конфискует 0.01 ETH в gasPoolBalance и разрешает внести залог заново
+        uint256 gasBefore = bridge.gasPoolBalance();
+        vm.prank(spammer);
+        bridge.triggerEmergencyFreeze();
+        vm.prank(vm.addr(1002));
+        uint256 uf5 = bridge.submitPauseProposal(false, "5th false alarm");
+        for (uint256 k = 3; k <= 23; k++) {
+            vm.prank(vm.addr(1000 + k));
+            bridge.approvePauseProposal(uf5);
+        }
+        assertEq(bridge.gasPoolBalance(), gasBefore + 0.01 ether);
+
+        // Может внести залог заново, но снова нужен 30-дневный стаж
+        vm.prank(spammer);
+        bridge.registerNode{value: 0.01 ether}(keccak256("HWID_NODE_1"));
+        vm.prank(spammer);
+        vm.expectRevert("Bridge: 44-day node tenure required");
+        bridge.triggerEmergencyFreeze();
     }
 }

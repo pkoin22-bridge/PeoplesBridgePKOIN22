@@ -22,6 +22,7 @@ abstract contract BridgeNodeRegistry is BridgeStorageAndEvents, ReentrancyGuard 
         });
 
         usedHWIDs[_hwid] = true;
+        nodeRegisteredAt[msg.sender] = block.timestamp;
         lockedNodeDeposits += msg.value;
         currentActiveCount += 1;
 
@@ -48,6 +49,7 @@ abstract contract BridgeNodeRegistry is BridgeStorageAndEvents, ReentrancyGuard 
         node.status = NodeStatus.Exited;
         node.deposit = 0;
         usedHWIDs[hwid] = false;
+        nodeRegisteredAt[msg.sender] = 0;
         lockedNodeDeposits -= refund;
 
         (bool ok, ) = payable(msg.sender).call{value: refund}("");
@@ -69,6 +71,27 @@ abstract contract BridgeNodeRegistry is BridgeStorageAndEvents, ReentrancyGuard 
             accGasCompensation[_maliciousNode] = 0;
 
             emit NodeSlashed(_maliciousNode, _voteKey, forfeitedDeposit);
+        }
+    }
+
+    function _slashFalseAlarmDeposit(address _node, uint256 _propId) internal {
+        NodeInfo storage node = nodes[_node];
+        if (node.status == NodeStatus.Active || node.status == NodeStatus.Leaving) {
+            uint256 forfeitedDeposit = node.deposit;
+            bytes32 hwid = node.hwid;
+            if (node.status == NodeStatus.Active) {
+                currentActiveCount -= 1;
+            }
+            node.status = NodeStatus.None;
+            node.deposit = 0;
+            usedHWIDs[hwid] = false;
+            nodeRegisteredAt[_node] = 0;
+
+            lockedNodeDeposits -= forfeitedDeposit;
+            gasPoolBalance += forfeitedDeposit;
+            accGasCompensation[_node] = 0;
+
+            emit PauseFalseAlarmSlashed(_node, _propId, forfeitedDeposit);
         }
     }
 
