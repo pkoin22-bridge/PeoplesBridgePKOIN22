@@ -194,6 +194,8 @@ ABI = [
     {"inputs":[{"type":"uint256"}],"name":"vetoDaoProposal","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"revokeDaoVeto","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"executeDaoProposal","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[],"name":"triggerEmergencyFreeze","outputs":[{"type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"type":"uint256"},{"type":"string"}],"name":"submitPauseReason","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"type":"bool"},{"type":"string"}],"name":"submitPauseProposal","outputs":[{"type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"type":"uint256"}],"name":"approvePauseProposal","outputs":[],"stateMutability":"nonpayable","type":"function"}
 ]
@@ -259,6 +261,10 @@ elif mode == "tx":
         fn = c.functions.revokeDaoVeto(int(data["propId"]))
     elif act == "execute":
         fn = c.functions.executeDaoProposal(int(data["propId"]))
+    elif act == "emergency_freeze":
+        fn = c.functions.triggerEmergencyFreeze()
+    elif act == "pause_reason":
+        fn = c.functions.submitPauseReason(int(data["propId"]), str(data.get("reason", "")))
     elif act == "pause_submit":
         fn = c.functions.submitPauseProposal(bool(data["targetState"]), str(data.get("reason", "")))
     elif act == "pause_approve":

@@ -471,7 +471,8 @@
                 <span id="daoPauseCounter" style="font-size:11px; color:#fca5a5;">0 / 512 байт</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button id="btnPauseApprove" class="btn-start" style="display:none; padding:5px 9px; font-size:11px;" onclick="approveLastPause()">Подтвердить (#)</button>
-                  <button id="t_btnPauseStop" class="btn-stop" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Экстренная остановка моста (кворум 22% активных нод): применяется при обнаружении критической уязвимости, сбое оракулов, расхождении резервов Z-шлюзов или попытке атаки. Блокирует чеканку и вывод до устранения проблемы (обязательна причина; за неподтверждённые тревоги пауза для ноды растёт: 24 ч → 3 д → 1–3 нед → 1–12 мес)." onclick="submitPauseWithReason(true)" aria-label="Экстренная остановка моста">
+                  <button id="btnSendFreezeReason" class="btn-sec" style="display:none; padding:5px 9px; font-size:11px; border-color:#f59e0b; color:#fde68a;" onclick="sendPostFreezeReason()">📝 Отправить причину (1 ч)</button>
+                  <button id="t_btnPauseStop" class="btn-stop" style="position:relative; width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Мгновенная экстренная остановка моста (1 Оракул со стажем ≥ 44 дней, защита 5-клик): нажмите 5 раз подряд (~0.7 с) для немедленной блокировки моста, после чего в течение 1 часа запишите причину в блокчейн. Подтверждение/запуск: ≥ 22% (мин. 22 Оракула). Ложные тревоги: 24 ч → 3 д → 7 д → 30 д → конфискация залога 0.01 ETH в газовый фонд моста." onclick="handleFiveTapFreeze(this)" aria-label="Экстренная остановка моста (5 нажатий)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   </button>
                   <button id="t_btnPauseResume" class="btn-start" style="width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center;" data-tip="Возобновление работы моста (кворум 22% активных нод): применяется после устранения уязвимости, сверки резервов в Z-шлюзах Bastyon и подтверждения безопасности работы протокола (обязательна причина запуска)." onclick="submitPauseWithReason(false)" aria-label="Возобновление работы моста">
@@ -1307,7 +1308,59 @@
       if (box) box.style.display = "none";
     }
 
+    let _freezeTapCount = 0;
+    let _freezeTapTimer = null;
+
+    function handleFiveTapFreeze(btn) {
+      _freezeTapCount += 1;
+      clearTimeout(_freezeTapTimer);
+      if (_freezeTapCount < 5) {
+        const left = 5 - _freezeTapCount;
+        btn.style.boxShadow = "0 0 0 2px #ef4444";
+        btn.innerHTML = `<span style="font-weight:800; font-size:13px; color:#fff;">${left}</span>`;
+        _freezeTapTimer = setTimeout(() => {
+          _freezeTapCount = 0;
+          btn.style.boxShadow = "";
+          btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+        }, 3000);
+        return;
+      }
+      _freezeTapCount = 0;
+      btn.style.boxShadow = "";
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+
+      daoTx({ action: "emergency_freeze" }, "");
+      const reasonBtn = document.getElementById("btnSendFreezeReason");
+      if (reasonBtn) reasonBtn.style.display = "inline-block";
+      const reasonEl = document.getElementById("daoPauseReason");
+      if (reasonEl) {
+        reasonEl.focus();
+        reasonEl.style.borderColor = "#f59e0b";
+      }
+    }
+
+    function sendPostFreezeReason() {
+      const reasonEl = document.getElementById("daoPauseReason");
+      const reason = (reasonEl?.value || "").trim();
+      const bytes = new TextEncoder().encode(reason).length;
+      if (!reason || bytes > 512) {
+        if (reasonEl) reasonEl.focus();
+        alert(lang === "en" ? "Enter pause reason (1–512 bytes)!" : "Укажите причину остановки (1–512 байт)!");
+        return;
+      }
+      if (!lastPauseId) {
+        alert(lang === "en" ? "Refresh DAO status first to get freeze ID." : "Сначала нажмите ↻ Обновить для получения номера остановки.");
+        return;
+      }
+      daoTx({ action: "pause_reason", propId: lastPauseId, reason }, "");
+    }
+
     function submitPauseWithReason(targetState) {
+      if (targetState) {
+        const btn = document.getElementById("t_btnPauseStop");
+        if (btn) handleFiveTapFreeze(btn);
+        return;
+      }
       const box = document.getElementById("daoPauseConfirmBox");
       const txtEl = document.getElementById("daoPauseConfirmText");
       const cancelBtn = document.getElementById("btnPauseCancel");
@@ -1316,23 +1369,12 @@
       const reason = (reasonEl?.value || "").trim();
       const bytes = new TextEncoder().encode(reason).length;
 
-      if (!reason) {
+      if (!reason || bytes > 512) {
         if (reasonEl) reasonEl.focus();
         if (box && txtEl) {
           txtEl.innerHTML = lang === "en"
-            ? "<b>Reason required:</b> please enter the reason for halting or resuming the bridge above (1–512 bytes)."
-            : "<b>Требуется причина:</b> укажите обязательную причину остановки или запуска моста в поле выше (1–512 байт).";
-          if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Close" : "Понятно";
-          if (okBtn) okBtn.style.display = "none";
-          box.style.display = "block";
-        }
-        return;
-      }
-      if (bytes > 512) {
-        if (box && txtEl) {
-          txtEl.innerHTML = lang === "en"
-            ? `<b>Reason too long:</b> ${bytes} bytes (max 512 bytes).`
-            : `<b>Причина слишком длинная:</b> ${bytes} байт (максимум 512 байт).`;
+            ? "<b>Reason required:</b> enter the reason for resuming the bridge above (1–512 bytes)."
+            : "<b>Требуется причина:</b> укажите причину возобновления работы моста в поле выше (1–512 байт).";
           if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Close" : "Понятно";
           if (okBtn) okBtn.style.display = "none";
           box.style.display = "block";
@@ -1340,16 +1382,16 @@
         return;
       }
 
-      _pendingPauseAction = { targetState, reason };
+      _pendingPauseAction = { targetState: false, reason };
       if (box && txtEl) {
         txtEl.innerHTML = lang === "en"
-          ? `<b>Confirm ${targetState ? "EMERGENCY BRIDGE HALT" : "BRIDGE RESUME"} (22% quorum)?</b><br><span style="color:#fde68a;">Reason:</span> ${reason.replace(/</g, "&lt;")}<br><span style="color:#f87171; font-weight:700; font-size:11px;">Note: unconfirmed false alarms increase your node's cooldown (24h → 3d → 1–3w → 1–12m).</span>`
-          : `<b>Подтвердить ${targetState ? "ЭКСТРЕННУЮ ОСТАНОВКУ МОСТА" : "ВОЗОБНОВЛЕНИЕ РАБОТЫ МОСТА"} (кворум 22%)?</b><br><span style="color:#fde68a;">Причина:</span> ${reason.replace(/</g, "&lt;")}<br><span style="color:#f87171; font-weight:700; font-size:11px;">Напоминание: за неподтверждённую тревогу кулдаун вашей ноды вырастет (24 ч → 3 д → 1–3 нед → 1–12 мес).</span>`;
+          ? `<b>Confirm BRIDGE RESUME (≥ 22% / min 22 Oracles)?</b><br><span style="color:#fde68a;">Reason:</span> ${reason.replace(/</g, "&lt;")}`
+          : `<b>Подтвердить ВОЗОБНОВЛЕНИЕ РАБОТЫ МОСТА (кворум ≥ 22%, мин. 22 Оракула)?</b><br><span style="color:#fde68a;">Причина:</span> ${reason.replace(/</g, "&lt;")}`;
         if (cancelBtn) cancelBtn.textContent = lang === "en" ? "Cancel" : "Отмена";
         if (okBtn) {
           okBtn.style.display = "inline-block";
-          okBtn.className = targetState ? "btn-stop" : "btn-start";
-          okBtn.textContent = lang === "en" ? "🚨 Confirm & Send" : "🚨 Подтвердить отправку";
+          okBtn.className = "btn-start";
+          okBtn.textContent = lang === "en" ? "▶ Confirm & Send" : "▶ Подтвердить отправку";
         }
         box.style.display = "block";
       }
