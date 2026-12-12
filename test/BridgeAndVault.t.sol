@@ -256,7 +256,7 @@ contract BridgeAndVaultTest is Test {
         assertFalse(bridge.mintFrozen());
 
         // 2. Лестница 4 ложных тревог (24ч -> 3д -> 7д -> 30д) + 5-я: конфискация залога в газовый фонд моста
-        uint256[4] memory cd = [uint256(24 hours), 3 days, 7 days, 30 days];
+        uint256[4] memory cd = [uint256(24 hours), 3 days, 7 days, 44 days];
         for (uint256 step = 0; step < 4; step++) {
             vm.prank(spammer);
             bridge.triggerEmergencyFreeze();

@@ -173,7 +173,7 @@ contract PeoplesBridgePKOIN22 is ERC20, ERC20Burnable, BridgeMerkleVerifier {
         if (strikes == 1) return 24 hours;
         if (strikes == 2) return 3 days;
         if (strikes == 3) return 7 days;
-        return 30 days;
+        return 44 days;
     }
 
     function triggerEmergencyFreeze() external onlyActiveNode returns (uint256) {
